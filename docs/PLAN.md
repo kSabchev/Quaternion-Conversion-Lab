@@ -5,7 +5,8 @@ Stack: TypeScript + Vite, static site, no backend.
 
 ## Status (9 December 2026)
 
-M0–M6 are done; M7 is ready but not live (the GitHub Pages workflow runs once `main` is pushed to GitHub).
+M0–M7 are done. `.github/workflows/deploy.yml` checks every push and deploys `develop` (the default branch) to
+https://ksabchev.github.io/Quaternion-Conversion-Lab/.
 Beyond the original plan, the site also has:
 
 - **Accuracy study** (was a stretch goal): error against q4 from 1 to 10⁻¹⁰ when always starting from q4 versus
@@ -386,7 +387,7 @@ Each milestone ends in a working state that could be shown on its own.
 - README: what it is, how to run, screenshots, link to the live site, expected results
 - **Done when:** a public URL serves the built site
 - *Status: `.github/workflows/deploy.yml` runs lint, format check, type check, unit and browser tests, then deploys
-  `main` to GitHub Pages. Needs the repository on GitHub with Pages set to "GitHub Actions".*
+  `develop` (the default branch) to GitHub Pages: https://ksabchev.github.io/Quaternion-Conversion-Lab/*
 
 ### Stretch
 - 3D rotation view (three.js) in the explorer

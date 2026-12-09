@@ -26,7 +26,7 @@ npm run build      # type check + static site in dist/
 ```
 
 The site is static: `dist/` can be hosted anywhere. `.github/workflows/deploy.yml` runs every check on each push and
-deploys `main` to GitHub Pages (set *Settings → Pages → Source* to *GitHub Actions*). To build for Pages by hand:
+deploys `develop` (the default branch) to GitHub Pages (set *Settings → Pages → Source* to *GitHub Actions*). To build for Pages by hand:
 `BASE_PATH=/<repository-name>/ npm run build`.
 
 **Line endings.** `.gitattributes` keeps every text file in LF, also in Windows checkouts. Without it Git converts
