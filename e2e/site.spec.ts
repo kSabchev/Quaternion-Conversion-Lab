@@ -46,7 +46,7 @@ test('the 1M run fills the Problem 12-2 table with the expected shares', async (
   // Sorting speeds up every method (~2.2–3× locally). When all methods shared one worker, the second one tested
   // sometimes showed ~0.96×. Timing on shared CI runners is too noisy, so this check runs only locally.
   if (!process.env.CI) {
-    const speedups = await page.locator('#insights-body table tbody td:last-child').allInnerTexts();
+    const speedups = await page.locator('#insights-body table tbody td:last-child').allTextContents();
     expect(speedups).toHaveLength(3);
     for (const s of speedups) expect(parseFloat(s)).toBeGreaterThan(1.3);
   }
@@ -191,7 +191,10 @@ test('glossary terms explain themselves on focus', async ({ page }) => {
 
 test('predict-then-run: answers are marked, and the run fills in measured values', async ({ page }) => {
   await page.goto('/');
-  const q1 = page.locator('#quiz [data-q="shepperd4"]');
+  // the quiz is an optional panel: closed until opened
+  const q1 = page.locator('#quiz li[data-q="shepperd4"]');
+  await expect(q1).toBeHidden();
+  await page.locator('#quiz .extra__summary').click();
   await q1.locator('[data-opt="0"]').click();
   await expect(q1.locator('.is-wrong')).toHaveText(/0 %/);
   await expect(q1.locator('.is-correct')).toHaveText(/25 %/);
@@ -218,8 +221,57 @@ test('guided tour loads the 180° preset and the 3D view explains it', async ({ 
 
 test('theory shows the selector source code next to the pseudocode', async ({ page }) => {
   await page.goto('/');
-  const code = page.locator('.algo[data-method="shepperd"] .code-details');
+  const code = page.locator('.algo[data-method="shepperd"] .extra');
   await code.locator('summary').click();
   await expect(code.locator('code')).toContainText('export function selectShepperd');
-  await expect(page.locator('.worked')).toContainText('Solve set 1');
+  await expect(page.locator('.worked__steps')).toContainText('Solve set 1');
+});
+
+test('deep-dive panels are labelled by reader and the level filter hides them', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const expert = page.locator('.extra[data-level="expert"]');
+  const n = await expert.count();
+  expect(n).toBeGreaterThan(1);
+  // every panel starts closed and carries its level chip
+  await expect(page.locator('details.extra[open]')).toHaveCount(0);
+  await expect(page.locator('[data-level-count="expert"]')).toHaveText(String(n));
+  await expect(expert.first().locator('.lvl')).toHaveText(/Expert/i);
+
+  // hide the expert level: the panels go, and the choice survives a reload
+  const chip = page.locator('[data-level-toggle="expert"]');
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  await expect(expert.first()).toBeHidden();
+  await page.reload();
+  await expect(page.locator('[data-level-toggle="expert"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(expert.first()).toBeHidden();
+  await page.locator('[data-level-toggle="expert"]').click();
+  await expect(expert.first()).toBeVisible();
+
+  // expand all opens every panel; the chart inside a panel that was closed gets a size
+  await quickRun(page);
+  await page.locator('[data-extras="open"]').click();
+  await expect(page.locator('details.extra:not([open])')).toHaveCount(0);
+  const sweep = page.locator('#insights-extras canvas').first();
+  await expect.poll(() => sweep.evaluate((c: HTMLCanvasElement) => c.clientHeight)).toBeGreaterThan(100);
+  await page.locator('[data-extras="close"]').click();
+  await expect(page.locator('details.extra[open]')).toHaveCount(0);
+
+  // Bulgarian names on the chips, also for panels written in index.html
+  await page.locator('#lang-toggle').click();
+  await expect(page.locator('#insights-extras .lvl__name')).toHaveText('Студент');
+  await expect(page.locator('#insights-extras .extra__title')).toContainText('дяловете');
+  expect(errors).toEqual([]);
+});
+
+test('phone: the section menu jumps and closes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('.mobile-nav');
+  await expect(menu).toBeVisible();
+  await menu.locator('summary').click();
+  await menu.locator('a[href="#results"]').click();
+  await expect(menu).not.toHaveAttribute('open', '');
+  await expect(page).toHaveURL(/#results$/);
 });

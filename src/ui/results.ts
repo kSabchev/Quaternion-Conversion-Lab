@@ -5,6 +5,10 @@ import { normConstraintSet1, normConstraintShares } from '../core/theory';
 import { $, dtex, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { term } from './glossary';
+import { extra } from './extra';
+
+/** Keep the speed panel open across re-renders (language switch, new run). */
+const speedOpen = () => (document.getElementById('speed-panel') as HTMLDetailsElement | null)?.open ?? false;
 import { fmtInt, fmtMs, fmtPct, fmtSci, fmtSeconds } from '../util/format';
 
 const SET_ROWS = [
@@ -233,36 +237,52 @@ export function renderInsights(r: RunResult | null): void {
 
   $('#insights-body').innerHTML = `
   <div class="grid-3 insights-grid">
-    <article class="card insight">
+    <article class="card insight" id="insight-shepperd">
       <h3>Shepperd = max value</h3>
       <p class="big">${agree}</p>
       <p class="muted">agreement on the current batch</p>
-      <p>Substituting eq. (15) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:</p>
-      ${dtex('\\operatorname{Tr}(C) - c_{11} = c_{22} + c_{33} = 2\\,(q_4^2 - q_1^2)')}
-      ${dtex('c_{11} - c_{22} = 2\\,(q_1^2 - q_2^2)')}
-      <p>So Shepperd picks the largest ${tex('|q_i|')}, like max value, using only comparisons. By symmetry each set gets
-      ${tex('\\tfrac14')} of uniformly random rotations. The two differ only on exact ties (see the 90° preset in the Explorer).</p>
+      <p>Shepperd's comparisons pick the largest ${tex('|q_i|')}, the same set as max value, without a square root.</p>
+      ${extra(
+        'student',
+        'Proof',
+        `<p>Substituting eq. (15) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:</p>
+        ${dtex('\\operatorname{Tr}(C) - c_{11} = c_{22} + c_{33} = 2\\,(q_4^2 - q_1^2)')}
+        ${dtex('c_{11} - c_{22} = 2\\,(q_1^2 - q_2^2)')}
+        <p>So Shepperd picks the largest ${tex('|q_i|')}, like max value, using only comparisons. By symmetry each set gets
+        ${tex('\\tfrac14')} of uniformly random rotations. The two differ only on exact ties (see the 90° preset in the Explorer).</p>`,
+      )}
     </article>
     <article class="card insight">
       <h3>Norm constraint favours ${tex('q_4')}</h3>
       <p class="big">${fmtPct(p[0])}</p>
       <p class="muted">predicted share of set 1 at k = ${k}</p>
-      <p>It takes the <em>first</em> pivot with ${tex('4q^2 > k')}, not the largest. Set 1 wins whenever ${tex('|q_4| > a = \\sqrt{k}/2 = ' + a.toFixed(3))}.
-      One component of a uniform point on the 3-sphere has density ${tex('\\tfrac{2}{\\pi}\\sqrt{1-x^2}')}, so</p>
-      ${dtex('P(\\text{set 1}) = 1 - \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big)')}
-      <p>Later sets only get the leftovers: ${fmtPct(p[1])}, ${fmtPct(p[2])} and ${fmtPct(p[3])}.</p>
+      <p>It takes the <em>first</em> pivot with ${tex('4q^2 > k')}, not the largest. Later sets only get the leftovers:
+      ${fmtPct(p[1])}, ${fmtPct(p[2])} and ${fmtPct(p[3])}.</p>
+      ${extra(
+        'student',
+        'Derivation',
+        `<p>Set 1 wins whenever ${tex('|q_4| > a = \\sqrt{k}/2 = ' + a.toFixed(3))}. One component of a uniform point on the
+        3-sphere has density ${tex('\\tfrac{2}{\\pi}\\sqrt{1-x^2}')}, so</p>
+        ${dtex('P(\\text{set 1}) = 1 - \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big)')}
+        <p>The full derivation of all four shares is under Theory → Go deeper.</p>`,
+      )}
     </article>
     <article class="card insight">
       <h3>The error branch never fires</h3>
       <p class="big">0 %</p>
       <p class="muted">for every k &lt; 1</p>
-      <p>Adding eqs. (18)–(21) gives</p>
-      ${dtex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}
-      <p>so the largest of the four is at least 1. For any ${tex('k < 1')} at least one test passes. The pivot is then at least
-      ${tex('\\sqrt{k}/2')}: ${tex(a.toFixed(3))} for k = ${k}, compared with at least ${tex('0.5')} for max value.</p>
+      <p>The pivot is at least ${tex('\\sqrt{k}/2')}: ${tex(a.toFixed(3))} for k = ${k}, compared with at least ${tex('0.5')}
+      for max value.</p>
+      ${extra(
+        'student',
+        'Proof',
+        `<p>Adding eqs. (18)–(21) gives</p>
+        ${dtex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}
+        <p>so the largest of the four is at least 1. For any ${tex('k < 1')} at least one test passes.</p>`,
+      )}
     </article>
   </div>
-  ${r ? renderSpeed(r, p[0]) : ''}`;
+  ${r ? `<div class="extras-stack">${renderSpeed(r, p[0])}</div>` : ''}`;
 }
 
 const SHORT: Record<MethodId, string> = { max: 'max value', shepperd: 'Shepperd', norm: 'norm constraint' };
@@ -283,11 +303,11 @@ function ranking(r: RunResult, key: 'selectMs' | 'convertMs'): string {
       ? `<strong>${SHORT[first.m]}</strong> is clearly fastest: its slowest repetition beat every repetition of the others.`
       : `<strong>${[first, ...tied].map((x) => SHORT[x.m]).join(' and ')}</strong> cannot be separated: their ranges overlap.`;
   const loose = rest.filter((x) => !tied.includes(x));
-  const extra =
+  const extraNote =
     tied.length > 0 && loose.length > 0
       ? ` Both are clearly faster than ${loose.map((x) => SHORT[x.m]).join(' and ')}.`
       : '';
-  return `${verdict}${extra} <span class="muted">${list}</span>`;
+  return `${verdict}${extraNote} <span class="muted">${list}</span>`;
 }
 
 const names = (ms: readonly MethodId[]) => ms.map((m) => SHORT[m]).join(' and ');
@@ -317,12 +337,13 @@ function renderSpeed(r: RunResult, pSet1: number): string {
     (m) =>
       `<tr><td>${SHORT[m]}</td><td>${fmtMs(bt[m].shuffledMs.median)}</td><td>${fmtMs(bt[m].sortedMs.median)}</td><td>${speedup(m).toFixed(2)}×</td></tr>`,
   ).join('');
-  return `<div class="card card--note" style="margin-bottom:1.25rem">
-    <h3 style="margin-bottom:.4rem">Speed</h3>
-    <p><strong>Selection only.</strong> ${ranking(r, 'selectMs')}</p>
+  return extra(
+    'expert',
+    'Speed: which method is fastest here, and why (a branch-prediction test)',
+    `<p><strong>Selection only.</strong> ${ranking(r, 'selectMs')}</p>
     <p><strong>Full conversion.</strong> ${ranking(r, 'convertMs')}</p>
     <p>Every method needs only a few additions and comparisons per matrix, so counting operations does not explain the
-    differences. One hypothesis is <em>branch prediction</em>: max value and Shepperd pick each set 25&nbsp;% of the time in
+    differences. One hypothesis is ${term('branch', '<em>branch prediction</em>')}: max value and Shepperd pick each set 25&nbsp;% of the time in
     random order, so the processor may often guess the next branch wrong, while norm constraint takes its first branch
     ${fmtPct(pSet1, 0)} of the time. To test this, the same matrices were timed again, sorted by the set each method picks.
     The work is identical, only the order changes:</p>
@@ -332,8 +353,9 @@ function renderSpeed(r: RunResult, pSet1: number): string {
     </table></div>
     <p style="margin:.75rem 0 0">${verdict}
     Timings also depend on the implementation: in the vectorised NumPy/SciPy reference (see the README), which evaluates
-    every branch for every matrix, Shepperd's selection is the fastest. Compare methods within one run and one implementation.</p>
-  </div>`;
+    every branch for every matrix, Shepperd's selection is the fastest. Compare methods within one run and one implementation.</p>`,
+    { id: 'speed-panel', open: speedOpen() },
+  );
 }
 
 /* ------------------------------------------------------------------ */

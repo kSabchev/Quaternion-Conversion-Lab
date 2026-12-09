@@ -2,6 +2,7 @@ import { L, onLangChange } from '../i18n';
 import type { RunResult } from '../worker/protocol';
 import { $ } from '../util/dom';
 import { fmtPct } from '../util/format';
+import { extra } from './extra';
 
 /**
  * "Predict, then run": short self-checks before the experiment. Picking an option reveals whether it
@@ -97,9 +98,7 @@ const picked = new Map<string, number>();
 let lastRun: RunResult | null = null;
 
 function render(): void {
-  $('#quiz').innerHTML = `
-  <section class="card quiz" aria-labelledby="quiz-title">
-    <h3 id="quiz-title">${L('Predict, then run', 'Предскажете, после пуснете')}</h3>
+  $('#quiz-body').innerHTML = `
     <p class="muted">${L(
       'Commit to an answer before running the experiment. The run below shows the measured values.',
       'Изберете отговор, преди да пуснете експеримента. След пускането тук се показват измерените стойности.',
@@ -133,12 +132,22 @@ function render(): void {
           }
         </li>`;
       }).join('')}
-    </ol>
-  </section>`;
+    </ol>`;
+}
+
+function renderPanel(): void {
+  const open = (document.querySelector('#quiz details') as HTMLDetailsElement | null)?.open ?? false;
+  $('#quiz').innerHTML = extra(
+    'enthusiast',
+    L('Predict, then run: four quick questions', 'Предскажете, после пуснете: четири кратки въпроса'),
+    '<div id="quiz-body" class="quiz"></div>',
+    { meta: L('2 min', '2 мин.'), open },
+  );
+  render();
 }
 
 export function mountQuiz(): void {
-  render();
+  renderPanel();
   $('#quiz').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-opt]');
     if (!b) return;
@@ -146,7 +155,7 @@ export function mountQuiz(): void {
     render();
     $(`#quiz [data-q="${b.dataset.q}"][data-opt="${b.dataset.opt}"]`).focus();
   });
-  onLangChange(render);
+  onLangChange(renderPanel);
 }
 
 export function showQuizResults(r: RunResult): void {

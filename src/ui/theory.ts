@@ -1,6 +1,7 @@
 import { $, dtex, escapeHtml, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { term } from './glossary';
+import { extra } from './extra';
 import { diagonalTerms } from '../core/equations';
 import { quatNorm, quatToDcm } from '../core/rotation';
 import { normConstraintShares } from '../core/theory';
@@ -60,110 +61,168 @@ const SETS: { set: 1 | 2 | 3 | 4; uses: string; pivot: string; rest: [string, st
 ];
 
 /* ------------------------------------------------------------------ */
-/* Additions for students: derivations, guarantees, worked example.     */
+/* Optional deep-dives, each in a labelled panel (see extra.ts).        */
 /* ------------------------------------------------------------------ */
 
-const GITHUB = 'https://github.com/kSabchev/Quaternion-Conversion-Lab/blob/develop/src/core/selectors.ts';
+const REPO = 'https://github.com/kSabchev/Quaternion-Conversion-Lab/blob/develop';
 
 /** The real selector function from src/core/selectors.ts, so pseudocode and code can be compared. */
 function codeOf(name: 'selectMax' | 'selectShepperd' | 'selectNorm'): string {
   const m = selectorsSource.match(new RegExp(`(?:/\\*\\*[^]*?\\*/\\n)?export function ${name}\\([^]*?\\n}\\n`));
   const src = m ? m[0].trim() : `// ${name} not found`;
-  return `<details class="code-details">
-    <summary>TypeScript used on this site</summary>
-    <pre class="code"><code>${escapeHtml(src)}</code></pre>
-    <p class="muted" style="font-size:.8rem;margin:.4rem 0 0"><a href="${GITHUB}" target="_blank" rel="noopener">src/core/selectors.ts on GitHub</a></p>
-  </details>`;
+  return extra(
+    'student',
+    'The code behind it',
+    `<pre class="code"><code>${escapeHtml(src)}</code></pre>
+    <p class="extra__foot"><a href="${REPO}/src/core/selectors.ts" target="_blank" rel="noopener">src/core/selectors.ts on GitHub</a></p>`,
+    { meta: 'TypeScript' },
+  );
 }
 
-function renderDiagonalDerivation(): string {
-  return `<details class="card info-details derivation">
-    <summary>Derivation: from eq. (15) to (17)–(27)</summary>
-    <div class="info-details__body">
-      <p>Write ${tex('S = q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1')} (eq. 8) and read the diagonal of eq. (15):</p>
-      ${dtex('c_{11} = q_4^2 + q_1^2 - q_2^2 - q_3^2,\\quad c_{22} = q_4^2 - q_1^2 + q_2^2 - q_3^2,\\quad c_{33} = q_4^2 - q_1^2 - q_2^2 + q_3^2')}
-      <p><strong>Trace, eqs. (17) and (18).</strong> Add the three: ${tex('q_4^2')} appears with + three times, every other square
-      once with + and twice with −:</p>
-      ${dtex('c_{11} + c_{22} + c_{33} = 3q_4^2 - (q_1^2 + q_2^2 + q_3^2) = 4q_4^2 - S = 4q_4^2 - 1')}
-      <p><strong>Eq. (19).</strong> Keep ${tex('c_{11}')} and subtract the other two. Now ${tex('q_1^2')} gets + three times:</p>
-      ${dtex('c_{11} - c_{22} - c_{33} = 3q_1^2 - (q_2^2 + q_3^2 + q_4^2) = 4q_1^2 - 1 \\;\\Rightarrow\\; 4q_1^2 = 1 + c_{11} - c_{22} - c_{33}')}
-      <p>Eqs. (20) and (21) follow in the same way, keeping ${tex('c_{22}')} or ${tex('c_{33}')}.</p>
-      <p><strong>Eqs. (22)–(27).</strong> Each off-diagonal pair has the same product once with + and once with −:</p>
-      ${dtex('c_{23} - c_{32} = 2(q_2q_3 + q_4q_1) - 2(q_2q_3 - q_4q_1) = 4q_4q_1')}
-      ${dtex('c_{12} + c_{21} = 2(q_1q_2 + q_4q_3) + 2(q_1q_2 - q_4q_3) = 4q_1q_2')}
-      <p>The difference of a pair isolates a product with ${tex('q_4')} (22)–(24); the sum isolates a product without it (25)–(27).
-      Every equation set divides three of these by ${tex('4\\times')} its pivot.</p>
+function plainWordsPanel(): string {
+  return extra(
+    'enthusiast',
+    'In plain words: what a quaternion is',
+    `<p>Every rotation in 3D can be described as <em>one turn by an angle ${tex('\\theta')} about one axis</em>. A quaternion
+    stores exactly that, in four numbers:</p>
+    <ul>
+      <li>${tex('q_4 = \\cos(\\theta/2)')} says <strong>how far</strong> to turn: 1 for no turn, 0 for half a turn (180°);</li>
+      <li>${tex('(q_1, q_2, q_3)')} points along the <strong>axis</strong>, scaled by ${tex('\\sin(\\theta/2)')}.</li>
+    </ul>
+    <p>The four numbers always have length 1. Going from the 3×3 matrix back to these four numbers means taking one square
+    root and three divisions, and dividing by a number near zero is where it can go wrong. The Explorer at the end of the page
+    lets you turn a small satellite and watch the four numbers change.</p>`,
+    { meta: '1 min' },
+  );
+}
+
+function conventionPanel(): string {
+  return extra(
+    'expert',
+    'Matrix convention: passive or active, and the lecture’s example',
+    `<p>${tex('C')} transforms <em>coordinates</em> (a ${term('passive', 'passive')} matrix): ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}
+    gives the components of ${tex('\\mathbf{r}')} in a frame rotated by ${tex('q')}. Rotating the vector itself,
+    ${tex('q\\,\\mathbf{r}\\,q^{-1}')} as in the lecture's worked example, uses the transpose: ${tex('C^{\\mathsf T}\\mathbf{r}')}.
+    The example's ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')} rotated by 60° gives
+    ${tex("C^{\\mathsf T}\\mathbf{p}_1 = (2.082,\\ 0.633,\\ 2.183) = \\mathbf{p}_1'")}. Both matrices have the same diagonal, so the
+    choice of first component is the same for either convention.</p>`,
+  );
+}
+
+function derivationPanel(): string {
+  return extra(
+    'student',
+    'Derivation: from eq. (15) to (17)–(27)',
+    `<p>Write ${tex('S = q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1')} (eq. 8) and read the diagonal of eq. (15):</p>
+    ${dtex('\\begin{aligned} c_{11} &= q_4^2 + q_1^2 - q_2^2 - q_3^2 \\\\ c_{22} &= q_4^2 - q_1^2 + q_2^2 - q_3^2 \\\\ c_{33} &= q_4^2 - q_1^2 - q_2^2 + q_3^2 \\end{aligned}')}
+    <p><strong>Trace, eqs. (17) and (18).</strong> Add the three: ${tex('q_4^2')} appears with + three times, every other square
+    once with + and twice with −:</p>
+    ${dtex('\\begin{aligned} c_{11} + c_{22} + c_{33} &= 3q_4^2 - (q_1^2 + q_2^2 + q_3^2) \\\\ &= 4q_4^2 - S = 4q_4^2 - 1 \\end{aligned}')}
+    <p><strong>Eq. (19).</strong> Keep ${tex('c_{11}')} and subtract the other two. Now ${tex('q_1^2')} gets + three times:</p>
+    ${dtex('\\begin{aligned} c_{11} - c_{22} - c_{33} &= 3q_1^2 - (q_2^2 + q_3^2 + q_4^2) = 4q_1^2 - 1 \\\\ \\Rightarrow\\; 4q_1^2 &= 1 + c_{11} - c_{22} - c_{33} \\end{aligned}')}
+    <p>Eqs. (20) and (21) follow in the same way, keeping ${tex('c_{22}')} or ${tex('c_{33}')}.</p>
+    <p><strong>Eqs. (22)–(27).</strong> Each off-diagonal pair has the same product once with + and once with −:</p>
+    ${dtex('\\begin{aligned} c_{23} - c_{32} &= 2(q_2q_3 + q_4q_1) - 2(q_2q_3 - q_4q_1) = 4q_4q_1 \\\\ c_{12} + c_{21} &= 2(q_1q_2 + q_4q_3) + 2(q_1q_2 - q_4q_3) = 4q_1q_2 \\end{aligned}')}
+    <p>The difference of a pair isolates a product with ${tex('q_4')} (22)–(24); the sum isolates a product without it (25)–(27).
+    Every equation set divides three of these by ${tex('4\\times')} its pivot.</p>`,
+    { meta: '5 min' },
+  );
+}
+
+function guaranteesPanel(): string {
+  return extra(
+    'student',
+    'Why every method is safe: the pivot guarantee',
+    `<div class="grid-2">
+      <article class="card guarantee" data-method="max">
+        <h4>Max value and Shepperd: pivot ≥ ½</h4>
+        <p>Adding eqs. (18)–(21) gives ${tex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}. Four numbers that sum to 4 cannot all be
+        below 1, so the largest is at least 1:</p>
+        ${dtex('\\max_i 4q_i^2 \\ge 1 \\;\\Rightarrow\\; |q_\\text{pivot}| \\ge \\tfrac12')}
+        <p>The other components are divided by ${tex('4|q_\\text{pivot}| \\ge 2')}: never by a small number.</p>
+      </article>
+      <article class="card guarantee" data-method="norm">
+        <h4>Norm constraint: pivot > √k / 2</h4>
+        <p>It accepts the first term with ${tex('4q^2 > k')}, so</p>
+        ${dtex('|q_\\text{pivot}| > \\tfrac{\\sqrt{k}}{2} = 0.25 \\quad (k = 0.25)')}
+        <p>Weaker than ½ but still far from zero, and it usually stops at the first test. Since the four terms sum to 4,
+        some term always exceeds any ${tex('k < 1')}, so the error branch cannot happen.</p>
+      </article>
     </div>
-  </details>`;
-}
-
-function renderGuarantees(): string {
-  return `<h3 class="subhead">What each method guarantees</h3>
-  <div class="grid-2">
-    <article class="card guarantee" data-method="max">
-      <h4>Max value and Shepperd: pivot ≥ ½</h4>
-      <p>Adding eqs. (18)–(21) gives ${tex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}. Four numbers that sum to 4 cannot all be
-      below 1, so the largest is at least 1:</p>
-      ${dtex('\\max_i 4q_i^2 \\ge 1 \\;\\Rightarrow\\; |q_\\text{pivot}| \\ge \\tfrac12')}
-      <p>The other components are divided by ${tex('4|q_\\text{pivot}| \\ge 2')}: never by a small number.</p>
-    </article>
-    <article class="card guarantee" data-method="norm">
-      <h4>Norm constraint: pivot > √k / 2</h4>
-      <p>It accepts the first term with ${tex('4q^2 > k')}, so</p>
-      ${dtex('|q_\\text{pivot}| > \\tfrac{\\sqrt{k}}{2} = 0.25 \\quad (k = 0.25)')}
-      <p>Weaker than ½ but still far from zero, and it usually stops at the first test. Since the four terms sum to 4,
-      some term always exceeds any ${tex('k < 1')}, so the error branch cannot happen.</p>
-    </article>
-  </div>
-  <div class="prose">
     <p><strong>How this connects to the results.</strong> The rounding error of a conversion grows roughly like
     ${tex('1/q_\\text{pivot}^2')} (see the accuracy chart under Insights). A pivot of at least 0.5 or 0.25 therefore costs at
     most a factor of about 4 or 16 over the best case: still at machine precision. Always starting from ${tex('q_4')} has no
-    such floor, and its error grows without bound as ${tex('q_4 \\to 0')}. The guarantee also explains the shares: max value and
-    Shepperd must find the <em>largest</em> component, which by symmetry is each one 25 % of the time; the norm constraint
-    accepts ${tex('q_4')} whenever ${tex('|q_4| > 0.25')}, which happens 68.5 % of the time.</p>
-  </div>`;
+    such floor. The guarantee also explains the shares: max value and Shepperd must find the <em>largest</em> component, which
+    by symmetry is each one 25 % of the time; the norm constraint accepts ${tex('q_4')} whenever ${tex('|q_4| > 0.25')}, which
+    happens 68.5 % of the time.</p>`,
+    { meta: '3 min' },
+  );
 }
 
 const pct = (x: number) => (100 * x).toFixed(2) + '\\,\\%';
 
-function renderShareDerivation(): string {
+/** Expected number of threshold tests of the norm constraint: 1·P1 + 2·P2 + 3·P3 + 4·P4. */
+export function expectedTests(k: number): number {
+  const p = normConstraintShares(Math.min(k, 1));
+  return p[0] + 2 * p[1] + 3 * p[2] + 4 * p[3];
+}
+
+function calculatorHtml(k: number): string {
+  const p = normConstraintShares(Math.min(k, 1));
+  return `<div class="calc__out">
+    ${p
+      .map(
+        (v, i) =>
+          `<div class="calc__cell"><span class="swatch" data-set="${i + 1}"></span>${tex(`\\text{set ${i + 1}}`)}<strong>${(100 * v).toFixed(2)} %</strong></div>`,
+      )
+      .join('')}
+    <div class="calc__cell"><span>min. pivot ${tex('\\sqrt{k}/2')}</span><strong>${(Math.sqrt(k) / 2).toFixed(3)}</strong></div>
+    <div class="calc__cell"><span>tests on average</span><strong>${expectedTests(k).toFixed(2)}</strong></div>
+  </div>`;
+}
+
+function sharesPanel(): string {
   const k = 0.25;
   const a = Math.sqrt(k) / 2;
   const [p1, p2, p3, p4] = normConstraintShares(k);
   const inner = (2 / Math.PI) * (a * Math.sqrt(1 - a * a) + Math.asin(a));
-  return `<details class="card info-details derivation">
-    <summary>Derivation: why 25 % each, and where 68.50 % comes from</summary>
-    <div class="info-details__body">
-      <p><strong>25 % for max value and Shepperd.</strong> A uniformly random rotation is made from four independent,
-      identically distributed normal numbers, normalised to length 1 (see "Random rotation matrices" below). None of the four
-      is special, so each is the largest with the same probability. Ties have probability 0. So each equation set gets
-      exactly ${tex('\\tfrac14')}. (Without the construction: multiplying by the fixed quaternions ${tex('i, j, k')} swaps the
-      components in pairs, up to sign, and the uniform distribution does not change under such a multiplication.)</p>
-      <p><strong>Norm constraint, set 1.</strong> Set 1 is chosen when ${tex('4q_4^2 > k')}, i.e. ${tex('|q_4| > a')} with
-      ${tex('a = \\sqrt{k}/2 = ' + a)}. One coordinate of a uniform point on the 3-sphere has density
-      ${tex('f(x) = \\tfrac{2}{\\pi}\\sqrt{1-x^2}')} on ${tex('[-1, 1]')}. Integrating over ${tex('[-a, a]')}:</p>
-      ${dtex(`P(|q_4| \\le a) = \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big) = ${(100 * inner).toFixed(2)}\\,\\%`)}
-      ${dtex(`P(\\text{set 1}) = 1 - ${(100 * inner).toFixed(2)}\\,\\% = ${pct(p1)}`)}
-      <p><strong>Set 2</strong> needs ${tex('|q_4| \\le a')} and ${tex('|q_1| > a')}. Two coordinates of a uniform point on the
-      3-sphere are uniform on the unit disk, so this is an area ratio: the strip ${tex('|x| \\le a')} of the disk minus the square
-      ${tex('|x|, |y| \\le a')}, divided by ${tex('\\pi')}:</p>
-      ${dtex(`P(\\text{set 2}) = ${(100 * inner).toFixed(2)}\\,\\% - \\frac{(2a)^2}{\\pi} = ${pct(p2)}`)}
-      <p><strong>Sets 3 and 4.</strong> Set 3 needs the first two to fail and ${tex('|q_2| > a')}. Three coordinates have density
-      ${tex('1/(\\pi^2\\sqrt{1-r^2})')} inside the unit ball; integrating it over the cube ${tex('|x|,|y|,|z| \\le a')} (done
-      numerically) gives ${tex(`P(\\text{set 3}) = ${pct(p3)}`)}. Set 4 takes the rest, ${tex(pct(p4))}: if all of
-      ${tex('|q_4|, |q_1|, |q_2| \\le a')} then ${tex('q_3^2 \\ge 1 - 3a^2 > a^2')}, so set 4 always passes.</p>
-      <p class="muted" style="margin:0">The Insights section checks the simulated set-1 share against this formula (3σ test), and the
-      k-sweep chart compares all four for every k.</p>
+  return extra(
+    'student',
+    'Derivation: why 25 % each, and where 68.50 % comes from',
+    `<p><strong>25 % for max value and Shepperd.</strong> A uniformly random rotation is made from four independent,
+    identically distributed normal numbers, normalised to length 1. None of the four is special, so each is the largest with
+    the same probability. Ties have probability 0. So each equation set gets exactly ${tex('\\tfrac14')}.</p>
+    <p><strong>Norm constraint, set 1.</strong> Set 1 is chosen when ${tex('4q_4^2 > k')}, i.e. ${tex('|q_4| > a')} with
+    ${tex('a = \\sqrt{k}/2 = ' + a)}. One coordinate of a uniform point on the 3-sphere has density
+    ${tex('f(x) = \\tfrac{2}{\\pi}\\sqrt{1-x^2}')} on ${tex('[-1, 1]')}. Integrating over ${tex('[-a, a]')}:</p>
+    ${dtex(`\\begin{aligned} P(|q_4| \\le a) &= \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big) = ${(100 * inner).toFixed(2)}\\,\\% \\\\ P(\\text{set 1}) &= 1 - ${(100 * inner).toFixed(2)}\\,\\% = ${pct(p1)} \\end{aligned}`)}
+    <p><strong>Set 2</strong> needs ${tex('|q_4| \\le a')} and ${tex('|q_1| > a')}. Two coordinates of a uniform point on the
+    3-sphere are uniform on the unit disk, so this is an area ratio: the strip ${tex('|x| \\le a')} of the disk minus the square
+    ${tex('|x|, |y| \\le a')}, divided by ${tex('\\pi')}:</p>
+    ${dtex(`P(\\text{set 2}) = ${(100 * inner).toFixed(2)}\\,\\% - \\frac{(2a)^2}{\\pi} = ${pct(p2)}`)}
+    <p><strong>Sets 3 and 4.</strong> Set 3 needs the first two to fail and ${tex('|q_2| > a')}. Three coordinates have density
+    ${tex('1/(\\pi^2\\sqrt{1-r^2})')} inside the unit ball; integrating it over the cube ${tex('|x|,|y|,|z| \\le a')} (done
+    numerically) gives ${tex(`P(\\text{set 3}) = ${pct(p3)}`)}. Set 4 takes the rest, ${tex(pct(p4))}: if all of
+    ${tex('|q_4|, |q_1|, |q_2| \\le a')} then ${tex('q_3^2 \\ge 1 - 3a^2 > a^2')}, so set 4 always passes.</p>
+    <div class="calc" id="share-calc">
+      <label class="calc__label" for="share-calc-k">Try another threshold: k = <output id="share-calc-out">0.25</output></label>
+      <input id="share-calc-k" type="range" min="0.05" max="1" step="0.01" value="0.25" />
+      <div id="share-calc-result">${calculatorHtml(0.25)}</div>
     </div>
-  </details>`;
+    <p class="extra__foot">The Results section tests the simulated shares against these formulas (χ² test), and the k-sweep
+    chart under Insights compares all four for every k.</p>`,
+    { meta: 'interactive' },
+  );
 }
 
 const f5 = (x: number) => x.toFixed(5);
 
-function renderWorkedExample(): string {
-  // Lecture 12, example calculation: 60° about r = (0.627507, 0.439385, 0.642788)
-  const q: Quat = [0.313754, 0.219693, 0.321394, 0.86605];
+function workedPanel(): string {
+  // Lecture 12, example calculation: 60° about r = (0.627507, 0.439385, 0.642788).
+  // The lecture rounds q to 6 digits (|q| = 1.00002), so normalise it first.
+  const raw: Quat = [0.313754, 0.219693, 0.321394, 0.86605];
+  const n = quatNorm(raw);
+  const q = raw.map((v) => v / n) as unknown as Quat;
   const C = quatToDcm(q);
   const [c11, c12, c13, c21, c22, c23, c31, c32, c33] = C;
   const T = diagonalTerms(c11, c22, c33);
@@ -173,50 +232,111 @@ function renderWorkedExample(): string {
     q3 = (c12 - c21) / (4 * q4);
   const tr = c11 + c22 + c33;
   const mat = `C = \\begin{bmatrix} ${f5(c11)} & ${f5(c12)} & ${f5(c13)} \\\\ ${f5(c21)} & ${f5(c22)} & ${f5(c23)} \\\\ ${f5(c31)} & ${f5(c32)} & ${f5(c33)} \\end{bmatrix}`;
-  return `<h3 class="subhead">Worked example: the lecture's 60° rotation, by hand</h3>
-  <div class="card worked">
-    <ol class="worked__steps">
+  const solve = (name: string, num: string, a: number, b: number, v: number) =>
+    dtex(
+      `\\begin{aligned} ${name} &= \\frac{${num}}{4q_4} \\\\ &= \\frac{${f5(a)} - (${f5(b)})}{${f5(4 * q4)}} = ${f5(v)} \\end{aligned}`,
+    );
+  return extra(
+    'student',
+    'Worked example: the lecture’s 60° rotation, by hand',
+    `<ol class="worked__steps">
       <li><p><strong>The rotation.</strong> The lecture rotates by ${tex('\\theta = 60^\\circ')} about
         ${tex('\\mathbf{r} = (0.627507,\\ 0.439385,\\ 0.642788)')}, so eq. (5) gives
-        ${tex('q = 0.86605 + 0.313754\\,i + 0.219693\\,j + 0.321394\\,k')}. Eq. (15) turns it into</p>
+        ${tex('q = 0.86605 + 0.313754\\,i + 0.219693\\,j + 0.321394\\,k')}. Its values are rounded to 6 digits
+        (${tex(`|q| = ${n.toFixed(5)}`)}), so we first divide by ${tex('|q|')}. Eq. (15) then gives</p>
         ${dtex(mat)}
         <p class="muted">Pretend we only have ${tex('C')} and must recover ${tex('q')}.</p></li>
       <li><p><strong>The four diagonal terms, eqs. (18)–(21).</strong></p>
         ${dtex(`\\begin{aligned} 4q_4^2 &= 1 + c_{11} + c_{22} + c_{33} = ${f5(T[0])} \\\\ 4q_1^2 &= 1 + c_{11} - c_{22} - c_{33} = ${f5(T[1])} \\\\ 4q_2^2 &= 1 - c_{11} + c_{22} - c_{33} = ${f5(T[2])} \\\\ 4q_3^2 &= 1 - c_{11} - c_{22} + c_{33} = ${f5(T[3])} \\end{aligned}`)}
-        <p class="muted">Check: they sum to ${f5(T[0] + T[1] + T[2] + T[3])} ≈ 4.</p></li>
+        <p class="muted">Check: they sum to ${f5(T[0] + T[1] + T[2] + T[3])}.</p></li>
       <li><p><strong>Choose the pivot.</strong> Max value: the largest term is ${tex('4q_4^2')}, set 1. Shepperd:
         ${tex(`\\operatorname{Tr}(C) = ${f5(tr)}`)} is larger than every diagonal element, set 1. Norm constraint:
         ${tex(`4q_4^2 = ${f5(T[0])} > k = 0.25`)} at the first test, set 1. All three agree; ${tex('q_4')} is large because
         60° is a small rotation.</p></li>
       <li><p><strong>Solve set 1.</strong></p>
         ${dtex(`q_4 = \\tfrac12\\sqrt{${f5(T[0])}} = ${f5(q4)}`)}
-        ${dtex(`q_1 = \\frac{c_{23} - c_{32}}{4q_4} = \\frac{${f5(c23)} - (${f5(c32)})}{${f5(4 * q4)}} = ${f5(q1)}`)}
-        ${dtex(`q_2 = \\frac{c_{31} - c_{13}}{4q_4} = \\frac{${f5(c31)} - (${f5(c13)})}{${f5(4 * q4)}} = ${f5(q2)}`)}
-        ${dtex(`q_3 = \\frac{c_{12} - c_{21}}{4q_4} = \\frac{${f5(c12)} - (${f5(c21)})}{${f5(4 * q4)}} = ${f5(q3)}`)}</li>
-      <li><p><strong>Check.</strong> We got back the lecture's quaternion, and
-        ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. The lecture's values are rounded to 6 digits, so the last digit
-        can differ. Try the same matrix in the Explorer: type it into the grid and watch each method's steps.</p></li>
-    </ol>
-  </div>`;
+        ${solve('q_1', 'c_{23} - c_{32}', c23, c32, q1)}
+        ${solve('q_2', 'c_{31} - c_{13}', c31, c13, q2)}
+        ${solve('q_3', 'c_{12} - c_{21}', c12, c21, q3)}</li>
+      <li><p><strong>Check.</strong> The result equals the normalised lecture quaternion, and
+        ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Try the same rotation in the Explorer with the axis-and-angle
+        controls, or type the matrix into the grid.</p></li>
+    </ol>`,
+    { meta: '5 min' },
+  );
 }
 
-function renderPitfalls(): string {
-  return `<aside class="card pitfalls" aria-labelledby="pitfalls-title">
-    <h4 id="pitfalls-title"><span class="note__icon" aria-hidden="true">!</span> Common pitfalls</h4>
-    <ul>
+function pythonPanel(): string {
+  const code = `import numpy as np
+from scipy.spatial.transform import Rotation
+
+N = 1_000_000
+C = Rotation.random(N, random_state=12345).as_matrix().transpose(0, 2, 1)  # eq. (15) is passive: C = active.T
+d = np.stack([C[:, 0, 0], C[:, 1, 1], C[:, 2, 2]], axis=1)
+T = np.stack([1 + d.sum(1),                          # 4 q4²  (18)
+              1 + d[:, 0] - d[:, 1] - d[:, 2],       # 4 q1²  (19)
+              1 - d[:, 0] + d[:, 1] - d[:, 2],       # 4 q2²  (20)
+              1 - d[:, 0] - d[:, 1] + d[:, 2]], 1)   # 4 q3²  (21)
+
+max_set = T.argmax(1) + 1                            # max value (= Shepperd)
+k = 0.25
+norm_set = np.argmax(T > k, axis=1) + 1              # first term above k
+for s in range(1, 5):
+    print(s, f"{np.mean(max_set == s):.2%}", f"{np.mean(norm_set == s):.2%}")`;
+  return extra(
+    'student',
+    'Reproduce it in Python (SciPy)',
+    `<p>The same experiment in a few lines of NumPy. The full reference, with timings and a statistical comparison against a
+    CSV exported from this site, is <a href="${REPO}/python/reference.py" target="_blank" rel="noopener">python/reference.py</a>.</p>
+    <pre class="code"><code>${escapeHtml(code)}</code></pre>`,
+    { meta: 'code' },
+  );
+}
+
+function haarPanel(): string {
+  return extra(
+    'expert',
+    'How “uniformly random” rotations are generated',
+    `<p>"Uniformly random" means distributed according to the ${term('haar', 'Haar measure')} on the rotation group SO(3): the
+    distribution that does not change when every sample is rotated by the same fixed rotation. For unit quaternions this is the
+    uniform distribution on the 3-sphere ${tex('S^3')}. Draw four independent standard normal numbers and normalise them. Their
+    joint density depends only on the vector's length, so the direction is uniform on ${tex('S^3')}. SciPy's
+    ${tex('\\texttt{Rotation.random()}')} uses the same construction. Each quaternion is then turned into a matrix with eq. (15),
+    and a seeded generator (sfc32) makes every run repeatable.</p>`,
+  );
+}
+
+function pitfallsPanel(): string {
+  return extra(
+    'student',
+    'Common pitfalls',
+    `<ul class="pitfalls">
       <li><strong>Scalar first or last?</strong> The lecture and SciPy store ${tex('q')} scalar-last, ${tex('(q_1, q_2, q_3, q_4)')}.
         So do Unity and ROS messages, as ${tex('(x, y, z, w)')}. Eigen's constructor, MATLAB and many papers put the scalar
-        first, ${tex('(w, x, y, z)')} or ${tex('(q_0, q_1, q_2, q_3)')}. Mixing the two gives a valid-looking but wrong rotation:
-        check the order in every library you use.</li>
+        first, ${tex('(w, x, y, z)')}. Mixing the two gives a valid-looking but wrong rotation.</li>
       <li><strong>Passive or active matrix?</strong> Eq. (15) is passive: it changes coordinates. Rotating a vector uses its
         transpose. SciPy's ${tex('\\texttt{as\\_matrix()}')} returns the active one. The diagonal is the same, so the choice of
-        pivot does not change, but the off-diagonal signs do, and the recovered ${tex('q')} is conjugated if you mix them.</li>
+        pivot does not change, but the recovered ${tex('q')} is conjugated if you mix them.</li>
+      <li><strong>Ties are not rare in practice.</strong> For random rotations they have probability zero, but sensor mounting
+        matrices are often exact 90° rotations, which tie exactly. Max value and Shepperd then pick different sets: both
+        quaternions are correct, but two implementations compared in a regression test will disagree.</li>
       <li><strong>The ${tex('tmp/4')} misprint.</strong> Algorithm 2's slide computes the pivot as ${tex('tmp/4')}. With
         ${tex('tmp = 4q^2')} that gives ${tex('q^2')}, not ${tex('q')}. The pivot is ${tex('\\sqrt{tmp}/2')}.</li>
       <li><strong>Element ${tex('c_{23}')}.</strong> The slide's eq. (15) prints ${tex('2q_3q_1 + 2q_4q_1')}; it must be
         ${tex('2(q_2q_3 + q_4q_1)')}, or eqs. (22) and (27) do not hold.</li>
-    </ul>
-  </aside>`;
+    </ul>`,
+  );
+}
+
+/** Live share calculator in the shares panel. */
+function wireCalculator(): void {
+  const input = document.getElementById('share-calc-k') as HTMLInputElement | null;
+  if (!input) return;
+  input.addEventListener('input', () => {
+    const k = Number(input.value);
+    $('#share-calc-out').textContent = k.toFixed(2);
+    $('#share-calc-result').innerHTML = calculatorHtml(k);
+  });
 }
 
 function eqRow(latex: string, num: string): string {
@@ -299,6 +419,9 @@ function renderTheory(): string {
   return `
   <div class="prose">
     <h3 class="subhead" style="margin-top:0">Quaternions</h3>
+  </div>
+  ${plainWordsPanel()}
+  <div class="prose">
     <p>
       A rotation by angle ${tex('\\theta')} about the unit axis ${tex('\\mathbf{r} = (x_0, y_0, z_0)')} is the
       quaternion
@@ -316,16 +439,7 @@ function renderTheory(): string {
     </p>
   </div>
   <div class="eq-block">${eqRow(dcm, '15')}</div>
-  <div class="prose">
-    <p>
-      ${tex('C')} transforms <em>coordinates</em> (a ${term('passive', 'passive')} matrix): ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')} gives the components of
-      ${tex('\\mathbf{r}')} in a frame rotated by ${tex('q')}. Rotating the vector itself,
-      ${tex('q\\,\\mathbf{r}\\,q^{-1}')} as in the lecture's worked example, uses the transpose:
-      ${tex('C^{\\mathsf T}\\mathbf{r}')}. The example's ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')} rotated by 60° gives
-      ${tex("C^{\\mathsf T}\\mathbf{p}_1 = (2.082,\\ 0.633,\\ 2.183) = \\mathbf{p}_1'")}.
-      Both matrices have the same diagonal, so the choice of first component is the same for either convention.
-    </p>
-  </div>
+  ${conventionPanel()}
 
   <h3 class="subhead">From DCM back to quaternion</h3>
   <div class="prose">
@@ -352,7 +466,7 @@ function renderTheory(): string {
     ${eqRow('4q_4q_3 = c_{12} - c_{21}', '24')}
     ${eqRow('4q_2q_3 = c_{23} + c_{32}', '27')}
   </div>
-  ${renderDiagonalDerivation()}
+  ${derivationPanel()}
 
   <h3 class="subhead">The four equation sets</h3>
   <div class="prose"><p>Pick one ${term('pivot', 'pivot')} from (18)–(21); the other three follow from three of (22)–(27).
@@ -385,7 +499,8 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
   <span class="kw">use</span> set 3
 <span class="kw">else</span>
   <span class="kw">use</span> set 4</pre>
-      <p class="muted" style="font-size:.85rem;margin-top:.75rem">Uses only comparisons of the diagonal elements.</p>
+      <p class="muted" style="font-size:.85rem;margin-top:.75rem">Uses only comparisons of the diagonal elements. It always
+      picks the same set as max value: <a href="#insight-shepperd">see the proof under Insights</a>.</p>
       ${codeOf('selectShepperd')}
     </article>
     <article class="card algo" data-method="norm">
@@ -405,24 +520,16 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
       ${codeOf('selectNorm')}
     </article>
   </div>
-  ${renderGuarantees()}
-  ${renderShareDerivation()}
-  ${renderWorkedExample()}
 
-  <h3 class="subhead">Random rotation matrices</h3>
-  <div class="prose">
-    <p>
-      "Uniformly random" means distributed according to the ${term('haar', 'Haar measure')} on the rotation group SO(3): the
-      distribution that does not change when every sample is rotated by the same fixed rotation. For unit
-      quaternions this is the uniform distribution on the 3-sphere ${tex('S^3')}. Draw four independent standard
-      normal numbers and normalise them. Their joint density depends only on the vector's length, so the direction
-      is uniform on ${tex('S^3')}. SciPy's ${tex('\\texttt{Rotation.random()}')} uses the same construction; the
-      SciPy cross-check in the project README gives the same percentages. Each quaternion is then turned into a
-      matrix with eq. (15), and a seeded generator makes every run repeatable.
-    </p>
+  <h3 class="subhead">Go deeper</h3>
+  <div class="extras-stack">
+    ${guaranteesPanel()}
+    ${sharesPanel()}
+    ${workedPanel()}
+    ${pythonPanel()}
+    ${haarPanel()}
+    ${pitfallsPanel()}
   </div>
-
-  ${renderPitfalls()}
 
   <aside class="footnotes" aria-labelledby="notation-title">
     <h4 id="notation-title">Notation and corrections</h4>
@@ -440,5 +547,6 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
 export function mountTheory(): void {
   $('#problem-body').innerHTML = renderProblem();
   $('#theory-body').innerHTML = renderTheory();
+  wireCalculator();
   onLangChange(() => ($('#problem-body').innerHTML = renderProblem()));
 }

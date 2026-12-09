@@ -3,6 +3,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
 import './styles/components.css';
+import './styles/extras.css';
 import './styles/print.css';
 
 import { BenchmarkClient } from './worker/client';
@@ -19,6 +20,7 @@ import { $, $$ } from './util/dom';
 import { L, applyStatic, getLang, onLangChange, setLang } from './i18n';
 import { mountGlossary } from './ui/glossary';
 import { mountQuiz, showQuizResults } from './ui/quiz';
+import { mountLevelFilter, refreshLevelFilter, upgradeStaticExtras } from './ui/extra';
 import { fmtInt } from './util/format';
 
 const client = new BenchmarkClient();
@@ -118,6 +120,7 @@ async function run(): Promise<void> {
     setProgress(1, `Done: ${fmtInt(n)} rotations, seed ${seed}.`);
     showResultsTable(result);
     showQuizResults(result);
+    refreshLevelFilter();
     withCharts((c) => c.showResults(result));
     checkStale();
     connectBatch((i) => client.sample(i), result.n, result.seed);
@@ -295,12 +298,14 @@ function renderLangButton(): void {
 $('#lang-toggle').addEventListener('click', () => setLang(getLang() === 'bg' ? 'en' : 'bg'));
 onLangChange(() => {
   renderLangButton();
+  refreshLevelFilter();
   checkStale();
   withCharts((c) => c.redrawAll());
 });
 
 /* ---------------- mount ---------------- */
 
+upgradeStaticExtras();
 applyStatic();
 renderLangButton();
 mountGlossary();
@@ -311,6 +316,21 @@ renderSweepTable(null, SWEEP_KS);
 withCharts((c) => c.initCharts());
 mountExplorer(currentK);
 updateStability(currentK(), true);
+mountLevelFilter();
+
+// A chart inside a panel that was closed has no size yet: redraw when a panel opens.
+document.addEventListener(
+  'toggle',
+  (e) => {
+    const d = e.target as HTMLDetailsElement;
+    if (d.open && d.querySelector('canvas')) withCharts((c) => c.redrawAll());
+  },
+  true,
+);
+// The phone section menu closes after a jump.
+$$('.mobile-nav a').forEach((a) =>
+  a.addEventListener('click', () => (($('.mobile-nav') as HTMLDetailsElement).open = false)),
+);
 
 window.addEventListener('beforeprint', () => {
   const d = document.querySelector<HTMLDetailsElement>('.table-toggle');

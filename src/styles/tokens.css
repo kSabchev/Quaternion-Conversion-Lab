@@ -48,6 +48,11 @@
   --critical: #dc3c3d;
   --warning: #fbb315;
 
+  /* reader levels of the optional panels (shown with a bar icon + name, never colour alone) */
+  --lvl-enthusiast: #127a52;
+  --lvl-student: #1b4fa0;
+  --lvl-expert: #7b3a9a;
+
   /* type */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
@@ -87,6 +92,9 @@
     --s4: #d28e05;
     --naive: #eb6263;
     --good-ink: #53c556;
+    --lvl-enthusiast: #4cc48f;
+    --lvl-student: #6aa5f3;
+    --lvl-expert: #c08ae0;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
   }
 }
@@ -116,6 +124,9 @@
   --s4: #d28e05;
   --naive: #eb6263;
   --good-ink: #53c556;
+  --lvl-enthusiast: #4cc48f;
+  --lvl-student: #6aa5f3;
+  --lvl-expert: #c08ae0;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 

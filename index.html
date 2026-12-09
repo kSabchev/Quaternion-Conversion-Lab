@@ -36,6 +36,17 @@
           <a href="#insights" data-i18n="nav.insights">Insights</a>
           <a href="#explorer" data-i18n="nav.explorer">Explorer</a>
         </nav>
+        <details class="mobile-nav">
+          <summary data-i18n="nav.menu">Sections</summary>
+          <nav aria-label="Sections" data-i18n-label="nav.label">
+            <a href="#problem" data-i18n="nav.problem">Problem</a>
+            <a href="#theory" data-i18n="nav.theory">Theory</a>
+            <a href="#experiment" data-i18n="nav.experiment">Experiment</a>
+            <a href="#results" data-i18n="nav.results">Results</a>
+            <a href="#insights" data-i18n="nav.insights">Insights</a>
+            <a href="#explorer" data-i18n="nav.explorer">Explorer</a>
+          </nav>
+        </details>
         <div class="topbar__actions">
           <button class="lang-btn" id="lang-toggle" type="button" title="Български / English">
             <span aria-hidden="true" id="lang-label">БГ</span>
@@ -105,6 +116,7 @@
             ><span data-i18n="hero.m.norm">Algorithm 2: Norm constraint</span>
           </li>
         </ul>
+        <div class="guide" id="level-guide"></div>
       </section>
 
       <!-- 1 PROBLEM -->
@@ -190,9 +202,12 @@
           </div>
           <p class="form-error" id="run-error" role="alert" hidden></p>
         </form>
-        <details class="card info-details">
-          <summary>Why timed repetitions?</summary>
-          <div class="info-details__body">
+        <div class="extras-stack">
+          <div
+            data-extra="expert"
+            data-title="Why timed repetitions, and what the times include"
+            data-i18n-title="extra.timing"
+          >
             <p>
               A single timing in the browser is not reliable. The same work on the same matrices can take twice as long
               from one pass to the next, because of garbage collection, CPU frequency changes and other programs. One
@@ -217,7 +232,7 @@
               differ between machines and runs; compare methods within one run.
             </p>
           </div>
-        </details>
+        </div>
       </section>
 
       <!-- 4 RESULTS -->
@@ -340,26 +355,36 @@
           </details>
         </figure>
         <div id="insights-body"></div>
-        <figure class="card chart-card">
-          <div class="card__head">
-            <figcaption>
-              <h3>Norm constraint: share of each equation set as k changes</h3>
-              <p>Lines: analytic prediction · Dots: simulation on the current batch</p>
-            </figcaption>
-            <button class="btn btn--small btn--ghost" type="button" data-png="sweep">PNG</button>
+        <div class="extras-stack" id="insights-extras">
+          <div
+            data-extra="student"
+            data-title="How the norm-constraint shares change with k"
+            data-meta="chart"
+            data-i18n-title="extra.sweep"
+            data-i18n-meta="extra.chart"
+          >
+            <figure class="chart-card">
+              <div class="card__head">
+                <figcaption>
+                  <h3>Norm constraint: share of each equation set as k changes</h3>
+                  <p>Lines: analytic prediction · Dots: simulation on the current batch</p>
+                </figcaption>
+                <button class="btn btn--small btn--ghost" type="button" data-png="sweep">PNG</button>
+              </div>
+              <div class="chart-box chart-box--tall">
+                <canvas
+                  id="chart-sweep"
+                  role="img"
+                  aria-label="Line chart of norm-constraint selection shares against k"
+                ></canvas>
+              </div>
+              <details class="table-toggle">
+                <summary>Show as table</summary>
+                <div class="table-wrap" id="sweep-table"></div>
+              </details>
+            </figure>
           </div>
-          <div class="chart-box chart-box--tall">
-            <canvas
-              id="chart-sweep"
-              role="img"
-              aria-label="Line chart of norm-constraint selection shares against k"
-            ></canvas>
-          </div>
-          <details class="table-toggle">
-            <summary>Show as table</summary>
-            <div class="table-wrap" id="sweep-table"></div>
-          </details>
-        </figure>
+        </div>
       </section>
 
       <!-- 6 EXPLORER -->

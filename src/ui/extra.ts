@@ -1,0 +1,163 @@
+import { L, onLangChange } from '../i18n';
+import { $$ } from '../util/dom';
+
+/**
+ * Optional deep-dives. The core path (Problem → Results) stays visible; everything else is a collapsed panel
+ * labelled with the reader it is written for:
+ *   enthusiast — no background needed; intuition, pictures, questions
+ *   student    — derivations, worked examples, code; the level of the course
+ *   expert     — engineering and numerical detail beyond the assignment
+ * A filter at the top of the page shows or hides each level; the choice is remembered.
+ */
+
+export type Level = 'enthusiast' | 'student' | 'expert';
+export const LEVELS: readonly Level[] = ['enthusiast', 'student', 'expert'];
+
+const NAMES: Record<Level, () => string> = {
+  enthusiast: () => L('Enthusiast', 'Любител'),
+  student: () => L('Student', 'Студент'),
+  expert: () => L('Expert', 'Експерт'),
+};
+
+const BARS: Record<Level, number> = { enthusiast: 1, student: 2, expert: 3 };
+
+/** Three small bars, filled up to the level: readable without colour. */
+function bars(level: Level): string {
+  const n = BARS[level];
+  return `<svg class="lvl__bars" viewBox="0 0 12 12" aria-hidden="true">${[0, 1, 2]
+    .map(
+      (i) =>
+        `<rect x="${i * 4.2}" y="${8 - i * 3}" width="3" height="${4 + i * 3}" rx="1" ${i < n ? '' : 'class="off"'}/>`,
+    )
+    .join('')}</svg>`;
+}
+
+export function levelChip(level: Level): string {
+  return `<span class="lvl" data-level="${level}">${bars(level)}<span class="lvl__name">${NAMES[level]()}</span></span>`;
+}
+
+/**
+ * A collapsible panel for one level.
+ * `meta` is a short hint after the title, e.g. "3 min" or "interactive".
+ */
+export function extra(
+  level: Level,
+  title: string,
+  body: string,
+  opts: { id?: string; meta?: string; open?: boolean } = {},
+): string {
+  return `<details class="extra" data-level="${level}"${opts.id ? ` id="${opts.id}"` : ''}${opts.open ? ' open' : ''}>
+    <summary class="extra__summary">
+      ${levelChip(level)}
+      <span class="extra__title">${title}</span>
+      ${opts.meta ? `<span class="extra__meta">${opts.meta}</span>` : ''}
+      <span class="extra__chev" aria-hidden="true"></span>
+    </summary>
+    <div class="extra__body">${body}</div>
+  </details>`;
+}
+
+/**
+ * Turn static placeholders in index.html, <div data-extra="level" data-title="…" data-meta="…">body</div>,
+ * into panels. The body nodes are moved, not copied, so canvases and ids keep working.
+ */
+export function upgradeStaticExtras(root: ParentNode = document): void {
+  root.querySelectorAll<HTMLElement>('[data-extra]').forEach((el) => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = extra(el.dataset.extra as Level, el.dataset.title ?? '', '', {
+      meta: el.dataset.meta,
+      id: el.id || undefined,
+    });
+    const panel = tmp.firstElementChild as HTMLElement;
+    const body = panel.querySelector('.extra__body')!;
+    if (el.dataset.i18nTitle) (panel.querySelector('.extra__title') as HTMLElement).dataset.i18n = el.dataset.i18nTitle;
+    if (el.dataset.i18nMeta)
+      (panel.querySelector('.extra__meta') as HTMLElement | null)?.setAttribute('data-i18n', el.dataset.i18nMeta);
+    while (el.firstChild) body.append(el.firstChild);
+    el.replaceWith(panel);
+  });
+}
+
+/* ------------------------------ filter ------------------------------ */
+
+const KEY = 'qcl-levels';
+
+function loadShown(): Set<Level> {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (Array.isArray(v)) return new Set(v.filter((x): x is Level => LEVELS.includes(x)));
+  } catch {
+    /* ignore */
+  }
+  return new Set(LEVELS);
+}
+
+let shown = loadShown();
+
+function apply(): void {
+  for (const lv of LEVELS) document.body.classList.toggle(`hide-${lv}`, !shown.has(lv));
+  // Static panels were built once; keep their level names in the current language.
+  $$('.lvl[data-level] .lvl__name').forEach(
+    (n) => (n.textContent = NAMES[(n.parentElement as HTMLElement).dataset.level as Level]()),
+  );
+  $$('[data-level-toggle]').forEach((b) =>
+    b.setAttribute('aria-pressed', String(shown.has(b.dataset.levelToggle as Level))),
+  );
+  const counts = Object.fromEntries(LEVELS.map((lv) => [lv, $$(`.extra[data-level="${lv}"]`).length]));
+  $$('[data-level-count]').forEach((el) => (el.textContent = String(counts[el.dataset.levelCount as Level])));
+}
+
+function renderFilter(): string {
+  return `
+    <p class="guide__text">${L(
+      'The main path answers Problem 12-2. Optional deep-dives are folded away and marked by reader:',
+      'Основният път отговаря на задача 12-2. Допълнителните теми са сгънати и отбелязани според читателя:',
+    )}</p>
+    <div class="guide__controls" role="group" aria-label="${L('Show deep-dives for', 'Покажи допълнителните теми за')}">
+      ${LEVELS.map(
+        (lv) =>
+          `<button type="button" class="guide__chip" data-level-toggle="${lv}" aria-pressed="true">${levelChip(lv)}<span class="guide__count" data-level-count="${lv}"></span></button>`,
+      ).join('')}
+      <span class="guide__sep" aria-hidden="true"></span>
+      <button type="button" class="guide__link" data-extras="open">${L('Expand all', 'Разгъни всички')}</button>
+      <button type="button" class="guide__link" data-extras="close">${L('Collapse all', 'Сгъни всички')}</button>
+    </div>`;
+}
+
+export function mountLevelFilter(): void {
+  const host = document.getElementById('level-guide');
+  if (!host) return;
+  const draw = () => {
+    host.innerHTML = renderFilter();
+    apply();
+  };
+  draw();
+  host.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const chip = t.closest<HTMLElement>('[data-level-toggle]');
+    if (chip) {
+      const lv = chip.dataset.levelToggle as Level;
+      if (shown.has(lv)) shown.delete(lv);
+      else shown.add(lv);
+      try {
+        localStorage.setItem(KEY, JSON.stringify([...shown]));
+      } catch {
+        /* private mode */
+      }
+      apply();
+    }
+    const all = t.closest<HTMLElement>('[data-extras]');
+    if (all) {
+      const open = all.dataset.extras === 'open';
+      $$('details.extra').forEach((d) => {
+        if (!d.closest(`.hide-${d.dataset.level}`)) (d as HTMLDetailsElement).open = open;
+      });
+    }
+  });
+  onLangChange(draw);
+}
+
+/** Recount after sections re-render (e.g. a language switch). */
+export function refreshLevelFilter(): void {
+  apply();
+}

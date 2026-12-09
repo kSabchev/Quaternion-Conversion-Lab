@@ -20,10 +20,15 @@ For readers new to the topic or taking the course, the site also has:
 - why the conversion matters, a three-line summary above the results table, and hover definitions for the jargon;
 - a 3D view of each rotation and a guided tour of the Explorer (identity, 180°, weak pivot, ties);
 - the pivot guarantee of each method (≥ ½ for max value and Shepperd, > √k/2 for the norm constraint);
-- fold-out derivations of eqs. (17)–(27), of the 25 % shares and of the analytic 68.50 %;
+- derivations of eqs. (17)–(27), of the 25 % shares and of the analytic 68.50 %;
 - the lecture's 60° example worked by hand, "predict, then run" questions and a pitfalls box;
 - the real selector code next to each algorithm's pseudocode;
 - a Bulgarian version of the hero, the Problem section, the questions and the Results section (БГ button).
+
+The main path (Problem → Results) stays short. Everything else is a folded panel labelled by its reader:
+**Enthusiast** (intuition, no background), **Student** (derivations, worked example, code, at course level) and
+**Expert** (numerics and engineering beyond the assignment). A filter under the title hides a level; the choice is
+remembered.
 
 ## Run it
 
