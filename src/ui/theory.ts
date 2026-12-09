@@ -503,8 +503,8 @@ function renderProblem(): string {
         )}</li>
       </ol>
       <p>${L(
-        `If the pivot is close to zero, that division magnifies rounding errors. For a 180° rotation, ${tex('q_4 = \\cos 90^\\circ = 0')}, so starting from ${tex('q_4')} fails completely. There are four ways to start, the four ${term('eqset', 'equation sets')}. <strong>Which component to pick first</strong> is the question this lab answers.`,
-        `Ако опорният компонент е близо до нула, това делене усилва грешките от закръгляне. При завъртане на 180° ${tex('q_4 = \\cos 90^\\circ = 0')}, така че започването от ${tex('q_4')} се проваля напълно. Има четири възможни начала, четирите ${term('eqset', 'набора уравнения')}. <strong>Кой компонент да се избере първи</strong> е въпросът, на който отговаря тази лаборатория.`,
+        `If the pivot is close to zero, that division magnifies rounding errors. For a 180° rotation, ${tex('q_4 = \\cos 90^\\circ = 0')}, so starting from ${tex('q_4')} fails completely. There are four ways to start, the four ${term('eqset', 'equation sets')}, and each of them fails for some rotations. A rule that avoids a small start has to inspect the matrix first, and that costs time on every conversion. <strong>How much checking is enough</strong> is what the three rules below disagree on.`,
+        `Ако опорният компонент е близо до нула, това делене усилва грешките от закръгляне. При завъртане на 180° ${tex('q_4 = \\cos 90^\\circ = 0')}, така че започването от ${tex('q_4')} се проваля напълно. Има четири възможни начала, четирите ${term('eqset', 'набора уравнения')}, и всяко от тях се проваля за някои завъртания. Правило, което избягва малко начало, трябва първо да провери матрицата, а това струва време при всяко преобразуване. <strong>Колко проверка е достатъчна</strong> е въпросът, по който трите правила по-долу се различават.`,
       )}</p>
       <div class="note">
         <span class="note__icon">±</span>
@@ -577,8 +577,8 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
     </article>
   </div>
   <p class="section-foot">${L(
-    "Each rule runs on the same 1,000,000 uniformly random rotations, drawn the same way as SciPy's <code>Rotation.random()</code>. The next section shows how often each rule picks each component and how long it takes.",
-    'Всяко правило се прилага върху едни и същи 1 000 000 равномерно случайни завъртания, генерирани по същия начин като <code>Rotation.random()</code> в SciPy. Следващият раздел показва колко често всяко правило избира всеки компонент и колко време отнема.',
+    "<strong>What the experiment measures.</strong> All three rules run on the same 1,000,000 uniformly random rotations, drawn the same way as SciPy's <code>Rotation.random()</code>. How often a rule picks each component shows how it behaves: a rule that usually stops at its first test is cheaper, and the smallest component it accepts limits its accuracy. Run and results measures the shares and the time; Insights measures the accuracy.",
+    '<strong>Какво измерва експериментът.</strong> Трите правила се прилагат върху едни и същи 1 000 000 равномерно случайни завъртания, генерирани по същия начин като <code>Rotation.random()</code> в SciPy. Колко често правилото избира всеки компонент показва как се държи то: правило, което обикновено спира на първата проверка, е по-евтино, а най-малкият компонент, който приема, ограничава точността му. „Пускане и резултати“ измерва дяловете и времето, а „Изводи“ — точността.',
   )}</p>`;
 }
 

@@ -80,7 +80,7 @@ main {
 }
 .section-num {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
   color: var(--accent);
   font-weight: 600;
 }
@@ -118,6 +118,13 @@ main {
   font-size: 1.2rem;
   color: var(--text-secondary);
   max-width: 62ch;
+}
+.hero .lede {
+  color: var(--text-primary);
+  margin-bottom: 0.9rem;
+}
+.hero .hero__why {
+  color: var(--text-secondary);
 }
 .hero__actions {
   display: flex;

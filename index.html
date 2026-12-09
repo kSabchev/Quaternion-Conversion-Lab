@@ -106,10 +106,15 @@
           experiment are on the website.
         </p>
         <h1 id="hero-title" data-i18n="hero.title">Which quaternion component<br />gets picked first?</h1>
+        <p class="lede" data-i18n="hero.lede">
+          Turning a rotation matrix into a quaternion means computing one of its four components first and dividing by
+          it to get the other three. If that component is close to zero, the division blows up rounding errors, and at
+          zero it fails. So every implementation needs a rule for which component to compute first.
+        </p>
         <p class="hero__why" data-i18n="hero.why">
-          Spacecraft, drones, phones and game engines all keep track of which way they point. Sensors and star trackers
-          often report that orientation as a rotation matrix, but software prefers quaternions, so this conversion runs
-          constantly.
+          Spacecraft, drones, phones and game engines run this conversion constantly. This lab compares three common
+          rules on one million random rotations: how often each picks each component, how fast it is, and whether the
+          faster rules give up accuracy.
         </p>
         <div class="hero__actions">
           <button class="btn btn--primary" type="button" data-action="quick-run" data-i18n="hero.run">
