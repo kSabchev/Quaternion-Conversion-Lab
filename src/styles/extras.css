@@ -397,3 +397,11 @@ body.present .guide {
     font-size: 0.86em;
   }
 }
+
+/* tables inside panels */
+.extra__body .table-wrap {
+  margin: 0.75rem 0 1rem;
+}
+.data--text :is(td, th) {
+  text-align: left;
+}

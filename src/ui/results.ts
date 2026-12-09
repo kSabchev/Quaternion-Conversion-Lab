@@ -1,7 +1,7 @@
 import type { RunResult } from '../worker/protocol';
 import type { Counts } from '../core/batch';
 import { METHODS, METHOD_LABELS, type MethodId } from '../core/types';
-import { normConstraintSet1, normConstraintShares } from '../core/theory';
+import { expectedTests, normConstraintSet1, normConstraintShares } from '../core/theory';
 import { $, dtex, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { term } from './glossary';
@@ -282,8 +282,63 @@ export function renderInsights(r: RunResult | null): void {
       )}
     </article>
   </div>
-  ${r ? `<div class="extras-stack">${renderSpeed(r, p[0])}</div>` : ''}`;
+  <div class="extras-stack">${costPanel(r, k)}${r ? renderSpeed(r, p[0]) : ''}</div>`;
 }
+
+const COST_KS = [0.1, 0.25, 0.5, 0.75, 0.95];
+
+/** Operation counts of the three selection rules, the k trade-off, and what the measured times mean in practice. */
+function costPanel(r: RunResult | null, k: number): string {
+  const e = expectedTests(Math.min(k, 1));
+  const kRows = COST_KS.map((kk) => {
+    const ek = expectedTests(kk);
+    return `<tr${kk === k ? ' class="is-current"' : ''}><td>${kk}</td><td>${(Math.sqrt(kk) / 2).toFixed(3)}</td><td>${fmtPct(normConstraintSet1(kk))}</td><td>${ek.toFixed(2)}</td><td>${(3 * ek).toFixed(1)}</td></tr>`;
+  }).join('');
+  let scale = '';
+  if (r) {
+    const ns = METHODS.map((m) => (r.methods[m].convertMs.median * 1e6) / r.n);
+    const lo = Math.min(...ns),
+      hi = Math.max(...ns);
+    scale = `<p><strong>In practice.</strong> Here one full conversion took ${lo.toFixed(0)}–${hi.toFixed(0)} ns. An attitude
+      loop at 10–100 Hz converts 10–100 matrices a second: at most ${((hi * 100) / 1000).toFixed(1)} µs of computing per
+      second, about ${(((hi * 100) / 1e9) * 1e6).toFixed(0)} parts per million of one core. The choice between the rules is
+      about accuracy and robustness, not speed; speed matters for batch work (Monte Carlo, star-catalogue processing,
+      millions of matrices).</p>`;
+  }
+  return extra(
+    'expert',
+    'Cost model: operation counts, expected tests and the choice of k',
+    `<p>All three rules read only the diagonal of ${tex('C')}. Counting the selection as written in the
+    selector code (a compiler may share common sums):</p>
+    <div class="table-wrap"><table class="data data--compact data--text">
+      <thead><tr><th>Selection</th><th>additions</th><th>comparisons</th><th>data-dependent?</th></tr></thead>
+      <tbody>
+        <tr><td>Max value</td><td>12 (8 with shared sums)</td><td>3</td><td>no: always the same work</td></tr>
+        <tr><td>Shepperd</td><td>2 (the trace)</td><td>3–6</td><td>yes: 4 exits</td></tr>
+        <tr><td>Norm constraint, k = ${k}</td><td>3 per test: ${(3 * e).toFixed(1)} expected, 12 worst</td>
+          <td>1 per test: ${e.toFixed(2)} expected, 4 worst</td><td>yes: usually the first exit</td></tr>
+      </tbody>
+    </table></div>
+    <p>After the selection every method does the same work: the pivot term (3 additions), one square root, one division,
+    4 multiplications and 3 additions for the off-diagonal pairs. The rules differ by only a few additions and
+    comparisons, too little to explain the measured differences; those come mostly from
+    ${term('branch', 'branch prediction')} (see the speed panel).</p>
+    <p><strong>Choosing k.</strong> A larger k guarantees a larger pivot (${tex('\\ge \\sqrt{k}/2')}), but set 1 passes less
+    often, so more tests run on average. The expected number of tests is
+    ${tex('E[\\text{tests}] = 1\\cdot P_1 + 2P_2 + 3P_3 + 4P_4')}:</p>
+    <div class="table-wrap"><table class="data data--compact">
+      <thead><tr><th>k</th><th>min. pivot ${tex('\\sqrt{k}/2')}</th><th>P(set 1)</th><th>E[tests]</th><th>E[additions]</th></tr></thead>
+      <tbody>${kRows}</tbody>
+    </table></div>
+    <p class="extra__foot">The worst case for the norm constraint is 4 tests (12 additions), reached when ${tex('q_4, q_1, q_2')}
+    are all small. Even then the pivot is at least ${tex('\\sqrt{1 - 3k/4}')} ≥ 0.5 for k ≤ 1: the guarantee, not the speed,
+    is what k buys.</p>
+    ${scale}`,
+    { id: 'cost-panel', meta: 'tables', open: costOpen() },
+  );
+}
+
+const costOpen = () => (document.getElementById('cost-panel') as HTMLDetailsElement | null)?.open ?? false;
 
 const SHORT: Record<MethodId, string> = { max: 'max value', shepperd: 'Shepperd', norm: 'norm constraint' };
 

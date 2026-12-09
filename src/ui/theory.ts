@@ -4,7 +4,7 @@ import { term } from './glossary';
 import { extra } from './extra';
 import { diagonalTerms } from '../core/equations';
 import { quatNorm, quatToDcm } from '../core/rotation';
-import { normConstraintShares } from '../core/theory';
+import { expectedTests, normConstraintShares } from '../core/theory';
 import type { Quat } from '../core/types';
 // Vite's ?raw import has a default export (the file's text); the import plugin cannot see it.
 // oxlint-disable-next-line import/default
@@ -160,12 +160,6 @@ function guaranteesPanel(): string {
 }
 
 const pct = (x: number) => (100 * x).toFixed(2) + '\\,\\%';
-
-/** Expected number of threshold tests of the norm constraint: 1·P1 + 2·P2 + 3·P3 + 4·P4. */
-export function expectedTests(k: number): number {
-  const p = normConstraintShares(Math.min(k, 1));
-  return p[0] + 2 * p[1] + 3 * p[2] + 4 * p[3];
-}
 
 function calculatorHtml(k: number): string {
   const p = normConstraintShares(Math.min(k, 1));

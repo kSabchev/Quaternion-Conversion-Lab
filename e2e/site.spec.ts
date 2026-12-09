@@ -42,11 +42,11 @@ test('the 1M run fills the Problem 12-2 table with the expected shares', async (
   await expect(page.locator('#verification .badge')).toHaveCount(4);
   await expect(page.locator('#verification .badge--bad')).toHaveCount(0);
   // the branch-prediction table is rendered
-  await expect(page.locator('#insights-body table')).toContainText('sorted by set');
+  await expect(page.locator('#speed-panel table')).toContainText('sorted by set');
   // Sorting speeds up every method (~2.2–3× locally). When all methods shared one worker, the second one tested
   // sometimes showed ~0.96×. Timing on shared CI runners is too noisy, so this check runs only locally.
   if (!process.env.CI) {
-    const speedups = await page.locator('#insights-body table tbody td:last-child').allTextContents();
+    const speedups = await page.locator('#speed-panel table tbody td:last-child').allTextContents();
     expect(speedups).toHaveLength(3);
     for (const s of speedups) expect(parseFloat(s)).toBeGreaterThan(1.3);
   }
@@ -260,8 +260,8 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
 
   // Bulgarian names on the chips, also for panels written in index.html
   await page.locator('#lang-toggle').click();
-  await expect(page.locator('#insights-extras .lvl__name')).toHaveText('Студент');
-  await expect(page.locator('#insights-extras .extra__title')).toContainText('дяловете');
+  await expect(page.locator('#insights-extras .lvl__name').first()).toHaveText('Студент');
+  await expect(page.locator('#insights-extras .extra__title').first()).toContainText('дяловете');
   expect(errors).toEqual([]);
 });
 

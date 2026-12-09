@@ -1165,3 +1165,8 @@ pre.code {
   font-size: 0.8rem;
   margin: 0;
 }
+
+/* the row for the current k in a table */
+.data tr.is-current td {
+  background: var(--accent-soft);
+}

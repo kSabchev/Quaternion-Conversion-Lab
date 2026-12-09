@@ -69,6 +69,12 @@ function computeShares(k: number): [number, number, number, number] {
   return [1 - pNot1, pNot1 - pSquare, pSquare - pCube, pCube];
 }
 
+/** Expected number of threshold tests of the norm constraint: 1·P1 + 2·P2 + 3·P3 + 4·P4. */
+export function expectedTests(k: number): number {
+  const p = normConstraintShares(Math.min(k, 1));
+  return p[0] + 2 * p[1] + 3 * p[2] + 4 * p[3];
+}
+
 /** Closed form for set 1 only: 1 − (2/π)(a√(1 − a²) + asin a), a = √k / 2. */
 export function normConstraintSet1(k: number): number {
   const a = Math.sqrt(k) / 2;
