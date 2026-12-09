@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { normConstraintSet1, normConstraintShares } from '../src/core/theory';
+
+describe('analytic norm-constraint shares', () => {
+  it('k = 0.25 gives ≈ 68.50 / 23.54 / 6.65 / 1.31 %', () => {
+    const p = normConstraintShares(0.25);
+    expect(p[0]).toBeCloseTo(0.6850, 4);
+    expect(p[1]).toBeCloseTo(0.2354, 4);
+    expect(p[2]).toBeCloseTo(0.0665, 3);
+    expect(p[3]).toBeCloseTo(0.0131, 3);
+  });
+
+  it('shares sum to 1 for k in (0, 1]', () => {
+    for (const k of [0.05, 0.25, 0.5, 0.75, 1]) {
+      const p = normConstraintShares(k);
+      expect(p.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10);
+      expect(Math.min(...p)).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('closed form for set 1 agrees', () => {
+    expect(normConstraintShares(0.6)[0]).toBeCloseTo(normConstraintSet1(0.6), 12);
+  });
+});
