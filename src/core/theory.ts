@@ -44,11 +44,23 @@ function cubeProbability(a: number, n = 72): number {
   return (8 * sum * h * h * h) / (Math.PI * Math.PI);
 }
 
+const shareCache = new Map<number, [number, number, number, number]>();
+
 /**
  * Probability that the norm-constraint algorithm picks each equation set,
  * for 0 < k ≤ 1. Returns [P(set 1), P(set 2), P(set 3), P(set 4)].
+ * Each evaluation integrates numerically (about 1 ms), so results are cached by k.
  */
 export function normConstraintShares(k: number): [number, number, number, number] {
+  const cached = shareCache.get(k);
+  if (cached) return [...cached];
+  const value = computeShares(k);
+  if (shareCache.size > 2000) shareCache.clear();
+  shareCache.set(k, value);
+  return [...value];
+}
+
+function computeShares(k: number): [number, number, number, number] {
   if (!(k > 0 && k <= 1)) throw new RangeError('k must be in (0, 1]');
   const a = Math.sqrt(k) / 2; // ≤ 0.5, so the square and cube below stay inside the disk/ball
   const pNot1 = stripArea(a) / Math.PI; // P(|q4| ≤ a)

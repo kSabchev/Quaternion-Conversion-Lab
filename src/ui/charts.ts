@@ -1,13 +1,26 @@
 import {
-  BarController, BarElement, CategoryScale, Chart, Filler, Legend, LinearScale,
-  LineController, LineElement, PointElement, ScatterController, Tooltip,
-  type ChartConfiguration, type Plugin,
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart,
+  Filler,
+  Legend,
+  LinearScale,
+  LogarithmicScale,
+  LineController,
+  LineElement,
+  PointElement,
+  ScatterController,
+  Tooltip,
+  type ChartConfiguration,
+  type Plugin,
 } from 'chart.js';
 import type { RunResult } from '../worker/protocol';
 import type { Counts } from '../core/batch';
 import { METHODS, METHOD_LABELS, type MethodId } from '../core/types';
 import { normConstraintShares, UNIFORM_SHARE } from '../core/theory';
 import { cssVar } from '../util/dom';
+import type { StabilityPoint } from '../core/stability';
 import { fmtMs, fmtPct } from '../util/format';
 
 declare module 'chart.js' {
@@ -21,8 +34,18 @@ declare module 'chart.js' {
 }
 
 Chart.register(
-  BarController, BarElement, CategoryScale, LinearScale, LineController, LineElement,
-  PointElement, ScatterController, Tooltip, Legend, Filler,
+  BarController,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  LogarithmicScale,
+  LineController,
+  LineElement,
+  PointElement,
+  ScatterController,
+  Tooltip,
+  Legend,
+  Filler,
 );
 
 /* ------------------------------------------------------------------ */
@@ -30,9 +53,14 @@ Chart.register(
 /* ------------------------------------------------------------------ */
 
 interface Theme {
-  surface: string; text: string; text2: string; grid: string; axis: string;
+  surface: string;
+  text: string;
+  text2: string;
+  grid: string;
+  axis: string;
   method: Record<MethodId, string>;
   set: [string, string, string, string];
+  naive: string;
   font: string;
 }
 
@@ -45,6 +73,7 @@ function readTheme(): Theme {
     axis: cssVar('--axis'),
     method: { max: cssVar('--m-max'), shepperd: cssVar('--m-shepperd'), norm: cssVar('--m-norm') },
     set: [cssVar('--s1'), cssVar('--s2'), cssVar('--s3'), cssVar('--s4')],
+    naive: cssVar('--naive'),
     font: cssVar('--font-sans'),
   };
 }
@@ -111,7 +140,13 @@ const endLabelPlugin: Plugin = {
       ctx.fillStyle = ds.borderColor as string;
       ctx.fillRect(x, y - 1, 10, 2);
       ctx.fillStyle = opts.color ?? '#333';
-      ctx.fillText(String(ds.label).replace(' (theory)', ''), x + 14, y);
+      ctx.fillText(
+        String(ds.label)
+          .replace(' (theory)', '')
+          .replace(/ \(.*\)$/, ''),
+        x + 14,
+        y,
+      );
     });
     ctx.restore();
   },
@@ -159,8 +194,13 @@ function baseOptions(t: Theme) {
         position: 'top' as const,
         align: 'start' as const,
         labels: {
-          color: t.text2, boxWidth: 10, boxHeight: 10, useBorderRadius: true, borderRadius: 3,
-          font: { family: t.font, size: 12 }, padding: 14,
+          color: t.text2,
+          boxWidth: 10,
+          boxHeight: 10,
+          useBorderRadius: true,
+          borderRadius: 3,
+          font: { family: t.font, size: 12 },
+          padding: 14,
         },
       },
       tooltip: {
@@ -235,7 +275,9 @@ function drawShares(r: RunResult, t: Theme): void {
       scales: {
         x: { ...axisStyle(t), grid: { display: false } },
         y: {
-          ...axisStyle(t), beginAtZero: true, suggestedMax: 70,
+          ...axisStyle(t),
+          beginAtZero: true,
+          suggestedMax: 70,
           ticks: { ...axisStyle(t).ticks, callback: (v: string | number) => `${v} %` },
         },
       },
@@ -265,15 +307,17 @@ function drawTiming(r: RunResult, t: Theme): void {
     type: 'bar',
     data: {
       labels: METHODS.map((m) => SHORT_METHOD[m]),
-      datasets: [{
-        label: timeMode === 'convert' ? 'Full conversion' : 'Selection only',
-        data: METHODS.map((m) => r.methods[m][key].median),
-        backgroundColor: METHODS.map((m) => t.method[m]),
-        hoverBackgroundColor: METHODS.map((m) => t.method[m]),
-        borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
-        borderSkipped: false,
-        maxBarThickness: 24,
-      }],
+      datasets: [
+        {
+          label: timeMode === 'convert' ? 'Full conversion' : 'Selection only',
+          data: METHODS.map((m) => r.methods[m][key].median),
+          backgroundColor: METHODS.map((m) => t.method[m]),
+          hoverBackgroundColor: METHODS.map((m) => t.method[m]),
+          borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
+          borderSkipped: false,
+          maxBarThickness: 24,
+        },
+      ],
     },
     options: {
       ...base,
@@ -281,7 +325,8 @@ function drawTiming(r: RunResult, t: Theme): void {
       scales: {
         x: { ...axisStyle(t), grid: { display: false } },
         y: {
-          ...axisStyle(t), beginAtZero: true,
+          ...axisStyle(t),
+          beginAtZero: true,
           ticks: { ...axisStyle(t).ticks, callback: (v: string | number) => `${v} ms` },
         },
       },
@@ -305,7 +350,7 @@ function drawTiming(r: RunResult, t: Theme): void {
   });
 }
 
-export const SWEEP_KS = Array.from({ length: 20 }, (_, i) => +(0.05 * (i + 1)).toFixed(2));
+export { SWEEP_KS } from './constants';
 
 function drawSweep(t: Theme): void {
   const base = baseOptions(t);
@@ -352,12 +397,21 @@ function drawSweep(t: Theme): void {
       interaction: { mode: 'nearest', intersect: false, axis: 'xy' },
       scales: {
         x: {
-          ...axisStyle(t), type: 'linear', min: 0.05, max: 1,
+          ...axisStyle(t),
+          type: 'linear',
+          min: 0.05,
+          max: 1,
           title: { display: true, text: 'threshold k', color: t.text2, font: { family: t.font, size: 11 } },
-          ticks: { ...axisStyle(t).ticks, stepSize: 0.05, callback: (v: string | number) => (+v * 100) % 25 === 0 || +v === 0.05 ? (+v).toFixed(2) : '' },
+          ticks: {
+            ...axisStyle(t).ticks,
+            stepSize: 0.05,
+            callback: (v: string | number) => ((+v * 100) % 25 === 0 || +v === 0.05 ? (+v).toFixed(2) : ''),
+          },
         },
         y: {
-          ...axisStyle(t), min: 0, max: 100,
+          ...axisStyle(t),
+          min: 0,
+          max: 100,
           ticks: { ...axisStyle(t).ticks, callback: (v: string | number) => `${v} %` },
         },
       },
@@ -370,9 +424,15 @@ function drawSweep(t: Theme): void {
             // one legend entry per equation set (the theory lines); dots share the color
             filter: (item) => String(item.text).endsWith('(theory)'),
             generateLabels: (chart) =>
-              Chart.defaults.plugins.legend.labels.generateLabels(chart)
+              Chart.defaults.plugins.legend.labels
+                .generateLabels(chart)
                 .filter((l) => String(l.text).endsWith('(theory)'))
-                .map((l) => ({ ...l, text: String(l.text).replace(' (theory)', ''), fillStyle: l.strokeStyle, lineWidth: 0 })),
+                .map((l) => ({
+                  ...l,
+                  text: String(l.text).replace(' (theory)', ''),
+                  fillStyle: l.strokeStyle,
+                  lineWidth: 0,
+                })),
           },
         },
         endLabels: { enabled: true, color: t.text2 },
@@ -422,6 +482,120 @@ export function initCharts(): void {
   drawSweep(readTheme());
 }
 
+/* ------------------------------------------------------------------ */
+/* Numerical stability: error vs pivot size                             */
+/* ------------------------------------------------------------------ */
+
+let lastStability: { points: StabilityPoint[]; k: number } | null = null;
+const FLOOR = 1e-17; // errors of exactly 0 are drawn at this floor on the log axis
+
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+/** "10⁻⁸" for exact powers of ten whose exponent is a multiple of `every`, else no label. */
+function powerLabel(v: number, every: number): string {
+  const e = Math.round(Math.log10(v));
+  if (Math.abs(v / 10 ** e - 1) > 1e-6 || e % every !== 0) return '';
+  if (e === 0) return '1';
+  return '10' + (e < 0 ? '⁻' : '') + String(Math.abs(e)).replace(/\d/g, (d) => SUP[+d]);
+}
+
+function drawStability(t: Theme): void {
+  if (!lastStability) return;
+  const { points, k } = lastStability;
+  const base = baseOptions(t);
+  const series = [
+    { key: 'forced1' as const, label: 'Always set 1 (q4 first)', color: t.naive, style: 'triangle' as const },
+    { key: 'max' as const, label: 'Max value / Shepperd', color: t.method.max, style: 'circle' as const },
+    { key: 'norm' as const, label: `Norm constraint (k = ${k})`, color: t.method.norm, style: 'rect' as const },
+  ];
+  replace('stability', 'chart-stability', {
+    type: 'line',
+    data: {
+      datasets: series.map((sr) => ({
+        label: sr.label,
+        data: points.map((p) => ({ x: p.q4, y: Math.max(FLOOR, p[sr.key]) })),
+        borderColor: sr.color,
+        backgroundColor: sr.color,
+        borderWidth: 2,
+        pointStyle: sr.style,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        pointBorderColor: t.surface,
+        pointBorderWidth: 1.5,
+        pointHitRadius: 8,
+        tension: 0,
+      })),
+    },
+    options: {
+      ...base,
+      interaction: { mode: 'nearest', intersect: false, axis: 'x' },
+      scales: {
+        x: {
+          ...axisStyle(t),
+          type: 'logarithmic',
+          min: 1e-10,
+          max: 1,
+          reverse: true,
+          grid: {
+            ...axisStyle(t).grid,
+            color: (c: { tick?: { value: number } }) =>
+              c.tick && powerLabel(c.tick.value, 2) ? t.grid : 'transparent',
+          },
+          title: {
+            display: true,
+            text: 'scalar part q4 of the rotation (log scale, smaller to the right)',
+            color: t.text2,
+            font: { family: t.font, size: 11 },
+          },
+          ticks: {
+            ...axisStyle(t).ticks,
+            maxRotation: 0,
+            autoSkip: false,
+            callback: (v: string | number) => powerLabel(+v, 2),
+          },
+        },
+        y: {
+          ...axisStyle(t),
+          type: 'logarithmic',
+          min: FLOOR,
+          max: 10,
+          grid: {
+            ...axisStyle(t).grid,
+            color: (c: { tick?: { value: number } }) =>
+              c.tick && powerLabel(c.tick.value, 4) ? t.grid : 'transparent',
+          },
+          title: {
+            display: true,
+            text: 'error ‖q − q_true‖ (median, log scale)',
+            color: t.text2,
+            font: { family: t.font, size: 11 },
+          },
+          ticks: { ...axisStyle(t).ticks, autoSkip: false, callback: (v: string | number) => powerLabel(+v, 4) },
+        },
+      },
+      plugins: {
+        ...base.plugins,
+        // two lines run together at machine precision, so end labels would collide: legend + marker shapes identify them
+        legend: { ...base.plugins.legend, labels: { ...base.plugins.legend.labels, usePointStyle: true } },
+        tooltip: {
+          ...base.plugins.tooltip,
+          callbacks: {
+            title: (items) => `q4 = ${(items[0].parsed.x ?? 0).toExponential(1)}`,
+            label: (ctx) => {
+              const raw = points[ctx.dataIndex][series[ctx.datasetIndex].key];
+              return ` ${ctx.dataset.label}: ${raw === 0 ? '0 (exact)' : raw.toExponential(2)}`;
+            },
+          },
+        },
+      },
+    },
+  } as ChartConfiguration);
+}
+
+export function showStability(points: StabilityPoint[], k: number): void {
+  lastStability = { points, k };
+  drawStability(readTheme());
+}
+
 /** Re-read CSS colors and redraw everything (theme or presentation-mode change). */
 export function redrawAll(): void {
   const t = readTheme();
@@ -430,6 +604,7 @@ export function redrawAll(): void {
     drawTiming(lastResult, t);
   }
   drawSweep(t);
+  drawStability(t);
 }
 
 export function chartPng(id: string): string | null {

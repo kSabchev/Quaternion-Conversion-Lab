@@ -4,7 +4,7 @@ import { normConstraintSet1, normConstraintShares } from '../src/core/theory';
 describe('analytic norm-constraint shares', () => {
   it('k = 0.25 gives ≈ 68.50 / 23.54 / 6.65 / 1.31 %', () => {
     const p = normConstraintShares(0.25);
-    expect(p[0]).toBeCloseTo(0.6850, 4);
+    expect(p[0]).toBeCloseTo(0.685, 4);
     expect(p[1]).toBeCloseTo(0.2354, 4);
     expect(p[2]).toBeCloseTo(0.0665, 3);
     expect(p[3]).toBeCloseTo(0.0131, 3);

@@ -13,7 +13,11 @@ describe('known matrices', () => {
   });
 
   it('180° about x, y, z → sets 2, 3, 4 (q4 = 0 avoided)', () => {
-    const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as const;
+    const axes = [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ] as const;
     axes.forEach((axis, i) => {
       const m = quatToDcm(axisAngleToQuat(axis, Math.PI));
       expect(selectMax(m[0], m[4], m[8])).toBe(i + 2);

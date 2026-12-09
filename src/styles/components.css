@@ -46,7 +46,10 @@ figure.card {
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    transform 0.1s,
+    box-shadow 0.15s;
   white-space: nowrap;
 }
 .btn:active {
@@ -136,13 +139,27 @@ figure.card {
   flex-shrink: 0;
   background: var(--sw, var(--text-muted));
 }
-.swatch[data-method='max'] { --sw: var(--m-max); }
-.swatch[data-method='shepperd'] { --sw: var(--m-shepperd); }
-.swatch[data-method='norm'] { --sw: var(--m-norm); }
-.swatch[data-set='1'] { --sw: var(--s1); }
-.swatch[data-set='2'] { --sw: var(--s2); }
-.swatch[data-set='3'] { --sw: var(--s3); }
-.swatch[data-set='4'] { --sw: var(--s4); }
+.swatch[data-method='max'] {
+  --sw: var(--m-max);
+}
+.swatch[data-method='shepperd'] {
+  --sw: var(--m-shepperd);
+}
+.swatch[data-method='norm'] {
+  --sw: var(--m-norm);
+}
+.swatch[data-set='1'] {
+  --sw: var(--s1);
+}
+.swatch[data-set='2'] {
+  --sw: var(--s2);
+}
+.swatch[data-set='3'] {
+  --sw: var(--s3);
+}
+.swatch[data-set='4'] {
+  --sw: var(--s4);
+}
 
 .chip {
   display: inline-flex;
@@ -479,17 +496,31 @@ table.data .sub {
   margin: 0.35em 0;
   font-size: 0.92em;
 }
-.set-card[data-set='1'] { --sw: var(--s1); }
-.set-card[data-set='2'] { --sw: var(--s2); }
-.set-card[data-set='3'] { --sw: var(--s3); }
-.set-card[data-set='4'] { --sw: var(--s4); }
+.set-card[data-set='1'] {
+  --sw: var(--s1);
+}
+.set-card[data-set='2'] {
+  --sw: var(--s2);
+}
+.set-card[data-set='3'] {
+  --sw: var(--s3);
+}
+.set-card[data-set='4'] {
+  --sw: var(--s4);
+}
 
 .algo {
   border-top: 4px solid var(--sw);
 }
-.algo[data-method='max'] { --sw: var(--m-max); }
-.algo[data-method='shepperd'] { --sw: var(--m-shepperd); }
-.algo[data-method='norm'] { --sw: var(--m-norm); }
+.algo[data-method='max'] {
+  --sw: var(--m-max);
+}
+.algo[data-method='shepperd'] {
+  --sw: var(--m-shepperd);
+}
+.algo[data-method='norm'] {
+  --sw: var(--m-norm);
+}
 .algo h4 {
   font-size: 1rem;
   margin-bottom: 0.15rem;
@@ -679,9 +710,15 @@ table.data .sub {
 .trace-card {
   border-top: 4px solid var(--sw);
 }
-.trace-card[data-method='max'] { --sw: var(--m-max); }
-.trace-card[data-method='shepperd'] { --sw: var(--m-shepperd); }
-.trace-card[data-method='norm'] { --sw: var(--m-norm); }
+.trace-card[data-method='max'] {
+  --sw: var(--m-max);
+}
+.trace-card[data-method='shepperd'] {
+  --sw: var(--m-shepperd);
+}
+.trace-card[data-method='norm'] {
+  --sw: var(--m-norm);
+}
 .trace-card h4 {
   font-size: 0.95rem;
   margin-bottom: 0.75rem;
@@ -769,4 +806,105 @@ table.data .sub {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.1rem;
+}
+
+/* collapsible explanatory note */
+.info-details {
+  margin-top: 1.25rem;
+  padding: 0;
+}
+.info-details > summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 1rem 1.5rem;
+  list-style-position: inside;
+}
+.info-details > summary:hover {
+  color: var(--accent);
+}
+.info-details__body {
+  padding: 0 1.5rem 1.25rem;
+  max-width: 78ch;
+  font-size: 0.95rem;
+}
+.info-details__body ul {
+  padding-left: 1.2rem;
+  margin: 0 0 0.9rem;
+}
+.info-details__body li {
+  margin-bottom: 0.4rem;
+}
+
+/* results out of date */
+.stale {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: color-mix(in srgb, var(--warning) 18%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--warning) 60%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+}
+.stale p {
+  margin: 0;
+  flex: 1;
+}
+.stale__icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-weight: 800;
+  font-size: 0.8rem;
+  background: var(--warning);
+  color: #0b0b0b;
+}
+#results-body.is-stale .card,
+#results-body.is-stale .badges {
+  opacity: 0.55;
+}
+
+/* notation footnotes */
+.footnotes {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  max-width: 80ch;
+}
+.footnotes h4 {
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+  color: var(--text-primary);
+}
+.footnotes ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.footnotes li {
+  margin-bottom: 0.3rem;
+}
+
+.chart-note {
+  font-size: 0.88rem;
+  margin: 0.9rem 0 0;
+  max-width: 85ch;
+}
+table.data--compact {
+  font-size: 0.85rem;
+  max-width: 560px;
+}
+table.data--compact th,
+table.data--compact td {
+  padding: 0.4rem 0.6rem;
+}
+
+/* elements given display:flex/grid must still honour the hidden attribute */
+[hidden] {
+  display: none !important;
 }

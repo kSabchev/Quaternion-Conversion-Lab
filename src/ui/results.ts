@@ -16,7 +16,9 @@ let timeMode: 'convert' | 'select' = 'convert';
 let last: RunResult | null = null;
 
 function methodHeader(m: MethodId, k: number): string {
-  const label = m === 'norm' ? `${METHOD_LABELS[m]}, k = ${k}` : METHOD_LABELS[m];
+  // keep equation ranges like "(18)–(21)" on one line in the header
+  const base = METHOD_LABELS[m].replace(/\((\d+)\)–\((\d+)\)/, '<span style="white-space:nowrap">($1)–($2)</span>');
+  const label = m === 'norm' ? `${base}, k = ${k}` : base;
   return `<th scope="col"><span class="th-inner"><span class="swatch" data-method="${m}"></span>${label}</span></th>`;
 }
 
@@ -31,20 +33,26 @@ export function renderTable(r: RunResult): string {
   };
   const errors = r.methods.norm.counts[0];
 
-  const rows = SET_ROWS.map(({ set, label, pivot }) => `
+  const rows = SET_ROWS.map(
+    ({ set, label, pivot }) => `
     <tr>
       <th scope="row"><span class="th-inner" style="justify-content:flex-start"><span class="swatch" data-set="${set}"></span><span>${label} (${tex(pivot)})</span></span></th>
       ${METHODS.map((m) => {
         const p = pct(m, set);
-        return `<td class="${top(m) === set && m === 'norm' ? 'is-top' : ''}">
+        const ci = 1.96 * Math.sqrt((p * (1 - p)) / r.n);
+        return `<td title="${fmtPct(p)} ± ${fmtPct(ci, 3)} (95 % confidence, ${fmtInt(r.methods[m].counts[set])} of ${fmtInt(r.n)})" class="${top(m) === set && m === 'norm' ? 'is-top' : ''}">
           <span class="cell-bar"><span>${fmtPct(p)}</span>
             <span class="cell-bar__track" aria-hidden="true"><span class="cell-bar__fill" style="--sw:var(--m-${m});width:${(p * 100).toFixed(1)}%;display:block"></span></span>
           </span></td>`;
       }).join('')}
-    </tr>`).join('');
+    </tr>`,
+  ).join('');
 
-  const errorRow = errors > 0 ? `
-    <tr><th scope="row">Error branch</th><td>–</td><td>–</td><td>${fmtPct(errors / r.n)}</td></tr>` : '';
+  const errorRow =
+    errors > 0
+      ? `
+    <tr><th scope="row">Error branch</th><td>–</td><td>–</td><td>${fmtPct(errors / r.n)}</td></tr>`
+      : '';
 
   return `
   <table class="data">
@@ -54,7 +62,7 @@ export function renderTable(r: RunResult): string {
       ${rows}
       ${errorRow}
       <tr class="row-time">
-        <th scope="row">Calculation time [s]<span class="sub">${timeMode === 'convert' ? 'selection + quaternion' : 'selection only'}, median of ${r.reps}</span></th>
+        <th scope="row">Calculation time [s]<span class="sub">${timeMode === 'convert' ? 'choose the set and solve q' : 'choose the set and count it'}, all N matrices, median of ${r.reps}; excludes generating the matrices</span></th>
         ${METHODS.map((m) => {
           const s = r.methods[m][key];
           return `<td>${fmtSeconds(s.median)}<span class="sub">${fmtMs(s.min)}–${fmtMs(s.max)} ms</span></td>`;
@@ -66,7 +74,9 @@ export function renderTable(r: RunResult): string {
 
 function renderFootnote(r: RunResult): string {
   const ua = navigator.userAgent.match(/(Firefox|Edg|Chrome|Safari)\/[\d.]+/)?.[0]?.replace('Edg', 'Edge') ?? 'browser';
-  return `N = ${fmtInt(r.n)} uniformly random rotations · seed ${r.seed} · generation ${fmtSeconds(r.generateMs)} s ·
+  const ci25 = 1.96 * Math.sqrt((0.25 * 0.75) / r.n);
+  return `N = ${fmtInt(r.n)} uniformly random rotations · seed ${r.seed} · statistical uncertainty of a 25 % share: ±${fmtPct(ci25, 3)} (95 % confidence), so differences between the 25 % columns are noise ·
+    generation ${fmtSeconds(r.generateMs)} s ·
     ${r.reps} timed repetitions after a warm-up, median shown, range below · ${ua} · ${new Date(r.finishedAt).toLocaleString()}`;
 }
 
@@ -83,11 +93,24 @@ function renderVerification(r: RunResult): string {
   const checked = r.methods.max.verification.checked;
   const p1 = normConstraintSet1(Math.min(r.k, 1));
   const sim1 = r.methods.norm.counts[1] / r.n;
+  const sigma1 = Math.sqrt((p1 * (1 - p1)) / r.n);
   return [
-    badge(worstSign < 1e-9, `Recovered q = ±q<sub>true</sub> (${fmtInt(checked)} checked)`, `max error ${fmtSci(worstSign)}`),
+    badge(
+      worstSign < 1e-9,
+      `Recovered q = ±q<sub>true</sub> (${fmtInt(checked)} checked)`,
+      `max error ${fmtSci(worstSign)}`,
+    ),
     badge(worstNorm < 1e-9, 'Unit length |q| = 1', `max error ${fmtSci(worstNorm)}`),
-    badge(r.agreementShepperdMax === 1, 'Shepperd picks the same set as max value', fmtPct(r.agreementShepperdMax, 4) + ' of samples'),
-    badge(Math.abs(sim1 - p1) < 4 / Math.sqrt(r.n), `Norm constraint set 1 vs theory (${fmtPct(p1)})`, `${fmtPct(sim1)} simulated`),
+    badge(
+      r.agreementShepperdMax === 1,
+      'Shepperd picks the same set as max value',
+      fmtPct(r.agreementShepperdMax, 4) + ' of samples',
+    ),
+    badge(
+      Math.abs(sim1 - p1) < 3 * sigma1,
+      `Norm constraint set 1: theory ${fmtPct(p1)}, pass within 3σ`,
+      `${fmtPct(sim1)} (${((sim1 - p1) / sigma1).toFixed(1)}σ, σ = ${fmtPct(sigma1, 3)})`,
+    ),
   ].join('');
 }
 
@@ -119,8 +142,6 @@ export function renderInsights(r: RunResult | null): void {
   const a = Math.sqrt(k) / 2;
   const p = normConstraintShares(Math.min(k, 1));
   const agree = r ? fmtPct(r.agreementShepperdMax, 4) : '—';
-  const sel = r ? METHODS.map((m) => r.methods[m].selectMs.median) : null;
-  const fastest = sel ? METHODS[sel.indexOf(Math.min(...sel))] : null;
 
   $('#insights-body').innerHTML = `
   <div class="grid-3 insights-grid">
@@ -153,36 +174,92 @@ export function renderInsights(r: RunResult | null): void {
       ${tex('\\sqrt{k}/2')}: ${tex(a.toFixed(3))} for k = ${k}, compared with at least ${tex('0.5')} for max value.</p>
     </article>
   </div>
-  ${r && fastest ? `<div class="card card--note" style="margin-bottom:1.25rem">
-    <h3 style="margin-bottom:.4rem">Speed</h3>
-    <p>On this run, the fastest selection was <strong>${SHORT[fastest]}</strong>.
-    Selection only: ${METHODS.map((m) => `${SHORT[m]} ${fmtMs(r.methods[m].selectMs.median)}&nbsp;ms`).join(' · ')}.
-    Full conversion: ${METHODS.map((m) => `${SHORT[m]} ${fmtMs(r.methods[m].convertMs.median)}&nbsp;ms`).join(' · ')}.</p>
-    <p style="margin:0">Counting operations does not explain these times. Every method needs only a few additions and comparisons
-    per matrix, and the processor handles those quickly. The likely cost is <em>branch prediction</em>.
-    Max value and Shepperd choose each set 25&nbsp;% of the time, at random, so the processor often guesses the next
-    branch wrong and has to start again. Norm constraint takes its first branch ${fmtPct(p[0], 0)} of the time, which is
-    easy to predict, so it can run fastest even though its pivot is often smaller. Browser timings vary between runs and machines;
-    compare methods within one run.</p>
-  </div>` : ''}`;
+  ${r ? renderSpeed(r, p[0]) : ''}`;
 }
 
 const SHORT: Record<MethodId, string> = { max: 'max value', shepperd: 'Shepperd', norm: 'norm constraint' };
+
+/**
+ * Name a fastest method only when its slowest repetition beats every repetition of
+ * the others; otherwise report which methods cannot be separated.
+ */
+function ranking(r: RunResult, key: 'selectMs' | 'convertMs'): string {
+  const xs = METHODS.map((m) => ({ m, s: r.methods[m][key] })).sort((a, b) => a.s.median - b.s.median);
+  const [first, ...rest] = xs;
+  const list = xs
+    .map((x) => `${SHORT[x.m]} ${fmtMs(x.s.median)}&nbsp;ms (${fmtMs(x.s.min)}–${fmtMs(x.s.max)})`)
+    .join(' · ');
+  const tied = rest.filter((x) => x.s.min <= first.s.max);
+  const verdict =
+    tied.length === 0
+      ? `<strong>${SHORT[first.m]}</strong> is clearly fastest: its slowest repetition beat every repetition of the others.`
+      : `<strong>${[first, ...tied].map((x) => SHORT[x.m]).join(' and ')}</strong> cannot be separated: their ranges overlap.`;
+  const loose = rest.filter((x) => !tied.includes(x));
+  const extra =
+    tied.length > 0 && loose.length > 0
+      ? ` Both are clearly faster than ${loose.map((x) => SHORT[x.m]).join(' and ')}.`
+      : '';
+  return `${verdict}${extra} <span class="muted">${list}</span>`;
+}
+
+const names = (ms: readonly MethodId[]) => ms.map((m) => SHORT[m]).join(' and ');
+
+function renderSpeed(r: RunResult, pSet1: number): string {
+  const bt = r.branchTest;
+  const speedup = (m: MethodId) => bt[m].shuffledMs.median / bt[m].sortedMs.median;
+  const helped = METHODS.filter((m) => speedup(m) > 1.3);
+  const flat = METHODS.filter((m) => speedup(m) < 1.15);
+  const verdict = [
+    helped.length
+      ? `Sorting made ${helped.map((m) => `${SHORT[m]} ${speedup(m).toFixed(1)}×`).join(' and ')} faster with identical work, so branch
+         mispredictions cost ${helped.length > 1 ? 'these methods' : 'this method'} a large share of ${helped.length > 1 ? 'their' : 'its'} time.`
+      : 'Sorting did not clearly speed up any method on this run.',
+    flat.length
+      ? `${names(flat)} did not get faster, so ${flat.length > 1 ? 'their' : 'its'} time goes elsewhere. One possible reason is that
+         the JavaScript compiler turned ${flat.length > 1 ? 'their' : 'its'} simple comparisons into branch-free instructions.`
+      : '',
+  ].join(' ');
+  const rows = METHODS.map(
+    (m) =>
+      `<tr><td>${SHORT[m]}</td><td>${fmtMs(bt[m].shuffledMs.median)}</td><td>${fmtMs(bt[m].sortedMs.median)}</td><td>${speedup(m).toFixed(2)}×</td></tr>`,
+  ).join('');
+  return `<div class="card card--note" style="margin-bottom:1.25rem">
+    <h3 style="margin-bottom:.4rem">Speed</h3>
+    <p><strong>Selection only.</strong> ${ranking(r, 'selectMs')}</p>
+    <p><strong>Full conversion.</strong> ${ranking(r, 'convertMs')}</p>
+    <p>Every method needs only a few additions and comparisons per matrix, so counting operations does not explain the
+    differences. One hypothesis is <em>branch prediction</em>: max value and Shepperd pick each set 25&nbsp;% of the time in
+    random order, so the processor may often guess the next branch wrong, while norm constraint takes its first branch
+    ${fmtPct(pSet1, 0)} of the time. To test this, the same matrices were timed again, sorted by the set each method picks.
+    The work is identical, only the order changes:</p>
+    <div class="table-wrap"><table class="data data--compact">
+      <thead><tr><th>Selection only</th><th>random order [ms]</th><th>sorted by set [ms]</th><th>speed-up</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <p style="margin:.75rem 0 0">${verdict}
+    Timings also depend on the implementation: in the vectorised NumPy/SciPy reference (see the README), which evaluates
+    every branch for every matrix, Shepperd's selection is the fastest. Compare methods within one run and one implementation.</p>
+  </div>`;
+}
 
 /* ------------------------------------------------------------------ */
 /* Sweep table (accessible alternative to the chart)                    */
 /* ------------------------------------------------------------------ */
 
-export function renderSweepTable(sweep: { n: number; points: { k: number; counts: Counts }[] } | null, ks: number[]): void {
-  const rows = ks.map((k) => {
-    const th = normConstraintShares(k);
-    const pt = sweep?.points.find((p) => p.k === k);
-    return `<tr><td>${k.toFixed(2)}</td>${[0, 1, 2, 3].map((s) => `<td>${pt ? fmtPct(pt.counts[s + 1] / sweep!.n) : '—'}<span class="sub">theory ${fmtPct(th[s])}</span></td>`).join('')}</tr>`;
-  }).join('');
+export function renderSweepTable(
+  sweep: { n: number; points: { k: number; counts: Counts }[] } | null,
+  ks: number[],
+): void {
+  const rows = ks
+    .map((k) => {
+      const th = normConstraintShares(k);
+      const pt = sweep?.points.find((p) => p.k === k);
+      return `<tr><td>${k.toFixed(2)}</td>${[0, 1, 2, 3].map((s) => `<td>${pt ? fmtPct(pt.counts[s + 1] / sweep!.n) : '—'}<span class="sub">theory ${fmtPct(th[s])}</span></td>`).join('')}</tr>`;
+    })
+    .join('');
   $('#sweep-table').innerHTML = `
   <table class="data">
     <thead><tr><th>k</th>${['Set 1 (q₄)', 'Set 2 (q₁)', 'Set 3 (q₂)', 'Set 4 (q₃)'].map((h, i) => `<th><span class="th-inner"><span class="swatch" data-set="${i + 1}"></span>${h}</span></th>`).join('')}</tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
 }
-

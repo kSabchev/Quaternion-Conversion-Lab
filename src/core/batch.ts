@@ -14,9 +14,15 @@ import type { MethodId } from './types';
 export interface Batch {
   n: number;
   seed: number;
-  c11: Float64Array; c12: Float64Array; c13: Float64Array;
-  c21: Float64Array; c22: Float64Array; c23: Float64Array;
-  c31: Float64Array; c32: Float64Array; c33: Float64Array;
+  c11: Float64Array;
+  c12: Float64Array;
+  c13: Float64Array;
+  c21: Float64Array;
+  c22: Float64Array;
+  c23: Float64Array;
+  c31: Float64Array;
+  c32: Float64Array;
+  c33: Float64Array;
   /** True quaternions of the first `verifyCount` samples, interleaved [q1,q2,q3,q4,…]. */
   qTrue: Float64Array;
   verifyCount: number;
@@ -36,10 +42,17 @@ export function generateBatch(
   const rng = new Rng(seed);
   const mk = () => new Float64Array(n);
   const b: Batch = {
-    n, seed,
-    c11: mk(), c12: mk(), c13: mk(),
-    c21: mk(), c22: mk(), c23: mk(),
-    c31: mk(), c32: mk(), c33: mk(),
+    n,
+    seed,
+    c11: mk(),
+    c12: mk(),
+    c13: mk(),
+    c21: mk(),
+    c22: mk(),
+    c23: mk(),
+    c31: mk(),
+    c32: mk(),
+    c33: mk(),
     verifyCount: Math.min(n, verifyCount),
     qTrue: new Float64Array(4 * Math.min(n, verifyCount)),
   };
@@ -47,10 +60,16 @@ export function generateBatch(
   for (let i = 0; i < n; i++) {
     let q1: number, q2: number, q3: number, q4: number, norm: number;
     do {
-      q1 = rng.gaussian(); q2 = rng.gaussian(); q3 = rng.gaussian(); q4 = rng.gaussian();
+      q1 = rng.gaussian();
+      q2 = rng.gaussian();
+      q3 = rng.gaussian();
+      q4 = rng.gaussian();
       norm = Math.sqrt(q1 * q1 + q2 * q2 + q3 * q3 + q4 * q4);
     } while (norm < 1e-12);
-    q1 /= norm; q2 /= norm; q3 /= norm; q4 /= norm;
+    q1 /= norm;
+    q2 /= norm;
+    q3 /= norm;
+    q4 /= norm;
     // eq. (15), corrected c23
     b.c11[i] = q4 * q4 + q1 * q1 - q2 * q2 - q3 * q3;
     b.c12[i] = 2 * (q1 * q2 + q4 * q3);
@@ -62,7 +81,10 @@ export function generateBatch(
     b.c32[i] = 2 * (q2 * q3 - q4 * q1);
     b.c33[i] = q4 * q4 - q1 * q1 - q2 * q2 + q3 * q3;
     if (i < b.verifyCount) {
-      b.qTrue[4 * i] = q1; b.qTrue[4 * i + 1] = q2; b.qTrue[4 * i + 2] = q3; b.qTrue[4 * i + 3] = q4;
+      b.qTrue[4 * i] = q1;
+      b.qTrue[4 * i + 1] = q2;
+      b.qTrue[4 * i + 2] = q3;
+      b.qTrue[4 * i + 3] = q4;
     }
     if (onProgress && (i + 1) % chunk === 0) onProgress(i + 1);
   }
@@ -142,10 +164,15 @@ export function verify(b: Batch, method: MethodId, k: number): Verification {
   let maxNormError = 0;
   let checked = 0;
   for (let i = 0; i < b.verifyCount; i++) {
-    const c11 = b.c11[i], c22 = b.c22[i], c33 = b.c33[i];
-    const s = method === 'max' ? selectMax(c11, c22, c33)
-      : method === 'shepperd' ? selectShepperd(c11, c22, c33)
-      : selectNorm(c11, c22, c33, k);
+    const c11 = b.c11[i],
+      c22 = b.c22[i],
+      c33 = b.c33[i];
+    const s =
+      method === 'max'
+        ? selectMax(c11, c22, c33)
+        : method === 'shepperd'
+          ? selectShepperd(c11, c22, c33)
+          : selectNorm(c11, c22, c33, k);
     if (s === 0) continue;
     solveSetInto(s, c11, b.c12[i], b.c13[i], b.c21[i], c22, b.c23[i], b.c31[i], b.c32[i], c33, q);
     const t = b.qTrue;
@@ -254,6 +281,72 @@ export function benchmark(
     };
   }
   return { n: b.n, seed: b.seed, k, reps, agreementShepperdMax: agreementShepperdMax(b), methods };
+}
+
+/* --------------------------- branch-prediction test --------------------------- */
+
+export interface BranchTest {
+  /** Median selection time on the batch in random order, ms. */
+  shuffledMs: TimingStats;
+  /** Median selection time on the same matrices sorted by the set this method picks, ms. */
+  sortedMs: TimingStats;
+}
+
+/**
+ * Hypothesis: max value and Shepperd are slow because the chosen set is random
+ * (25 % each), so the processor mispredicts the branch often. If so, sorting the
+ * matrices by chosen set (same work, predictable branches) should make them faster.
+ * Only the diagonal is needed for selection, so only c11, c22, c33 are reordered.
+ */
+export function branchPredictionTest(
+  b: Batch,
+  k: number,
+  reps: number,
+  now: () => number = () => performance.now(),
+): Record<MethodId, BranchTest> {
+  const result = {} as Record<MethodId, BranchTest>;
+  for (const m of ORDER) {
+    // counting sort of sample indices by the set this method picks
+    const { n, c11, c22, c33 } = b;
+    const sel = new Uint8Array(n);
+    const start = new Int32Array(6);
+    for (let i = 0; i < n; i++) {
+      const s =
+        m === 'max'
+          ? selectMax(c11[i], c22[i], c33[i])
+          : m === 'shepperd'
+            ? selectShepperd(c11[i], c22[i], c33[i])
+            : selectNorm(c11[i], c22[i], c33[i], k);
+      sel[i] = s;
+      start[s + 1]++;
+    }
+    for (let s = 1; s < 6; s++) start[s] += start[s - 1];
+    const s11 = new Float64Array(n),
+      s22 = new Float64Array(n),
+      s33 = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const j = start[sel[i]]++;
+      s11[j] = c11[i];
+      s22[j] = c22[i];
+      s33[j] = c33[i];
+    }
+    const sorted = { ...b, c11: s11, c22: s22, c33: s33 } as Batch;
+
+    runSelection(b, m, k); // warm-up
+    runSelection(sorted, m, k);
+    const sh: number[] = [],
+      so: number[] = [];
+    for (let r = 0; r < reps; r++) {
+      let t0 = now();
+      runSelection(b, m, k);
+      sh.push(now() - t0);
+      t0 = now();
+      runSelection(sorted, m, k);
+      so.push(now() - t0);
+    }
+    result[m] = { shuffledMs: stats(sh), sortedMs: stats(so) };
+  }
+  return result;
 }
 
 /** Norm-constraint shares for several k values on an existing batch. */

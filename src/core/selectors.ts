@@ -14,9 +14,17 @@ export function selectMax(c11: number, c22: number, c33: number): EquationSet {
   const t4 = 1 - c11 - c22 + c33;
   let best: EquationSet = 1;
   let bestT = t1;
-  if (t2 > bestT) { best = 2; bestT = t2; }
-  if (t3 > bestT) { best = 3; bestT = t3; }
-  if (t4 > bestT) { best = 4; }
+  if (t2 > bestT) {
+    best = 2;
+    bestT = t2;
+  }
+  if (t3 > bestT) {
+    best = 3;
+    bestT = t3;
+  }
+  if (t4 > bestT) {
+    best = 4;
+  }
   return best;
 }
 
@@ -40,9 +48,12 @@ export function selectNorm(c11: number, c22: number, c33: number, k: number): Se
 
 export function select(method: MethodId, m: Dcm, k: number): Selection {
   switch (method) {
-    case 'max': return selectMax(m[0], m[4], m[8]);
-    case 'shepperd': return selectShepperd(m[0], m[4], m[8]);
-    case 'norm': return selectNorm(m[0], m[4], m[8], k);
+    case 'max':
+      return selectMax(m[0], m[4], m[8]);
+    case 'shepperd':
+      return selectShepperd(m[0], m[4], m[8]);
+    case 'norm':
+      return selectNorm(m[0], m[4], m[8], k);
   }
 }
 
@@ -82,7 +93,9 @@ export function traceMax(m: Dcm): Trace {
 }
 
 export function traceShepperd(m: Dcm): Trace {
-  const c11 = m[0], c22 = m[4], c33 = m[8];
+  const c11 = m[0],
+    c22 = m[4],
+    c33 = m[8];
   const tr = c11 + c22 + c33;
   const steps: TraceStep[] = [];
   const s1 = tr > c11 && tr > c22 && tr > c33;
@@ -133,8 +146,11 @@ export function traceNorm(m: Dcm, k: number): Trace {
 
 export function trace(method: MethodId, m: Dcm, k: number): Trace {
   switch (method) {
-    case 'max': return traceMax(m);
-    case 'shepperd': return traceShepperd(m);
-    case 'norm': return traceNorm(m, k);
+    case 'max':
+      return traceMax(m);
+    case 'shepperd':
+      return traceShepperd(m);
+    case 'norm':
+      return traceNorm(m, k);
   }
 }

@@ -39,6 +39,9 @@
   --s3: #ee7fac; /* q2 */
   --s4: #f2a600; /* q3 */
 
+  /* naive strategy in the stability chart (always set 1) */
+  --naive: #ec4647;
+
   /* status (always with icon + label) */
   --good: #0aac23;
   --good-ink: #006c10;
@@ -82,6 +85,7 @@
     --s2: #0aac23;
     --s3: #e24d8b;
     --s4: #d28e05;
+    --naive: #eb6263;
     --good-ink: #53c556;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
   }
@@ -110,6 +114,7 @@
   --s2: #0aac23;
   --s3: #e24d8b;
   --s4: #d28e05;
+  --naive: #eb6263;
   --good-ink: #53c556;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
 }

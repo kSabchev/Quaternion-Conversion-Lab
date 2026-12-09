@@ -17,6 +17,10 @@
   .hero__methods,
   #experiment,
   #explorer,
+  #theory,
+  .hero .lede,
+  .stale,
+  .table-toggle,
   .export-row,
   .seg,
   [data-png],
@@ -49,11 +53,40 @@
     border: 0;
     min-height: 0 !important;
   }
-  #theory {
+  .print-only {
+    display: block !important;
+  }
+  #insights {
     break-before: page;
   }
-  #results {
-    break-before: page;
+  .insights-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.6rem;
+  }
+  .insight {
+    padding: 0.8rem;
+    font-size: 9pt;
+  }
+  .insight .big {
+    font-size: 16pt;
+  }
+  .card {
+    padding: 0.8rem 1rem;
+  }
+  .section-head {
+    margin-bottom: 0.6rem;
+  }
+  .section-head h2 {
+    font-size: 16pt;
+  }
+  #problem .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  #problem .prose {
+    display: none;
+  }
+  .chart-box--tall {
+    height: 250px;
   }
   .card,
   figure,

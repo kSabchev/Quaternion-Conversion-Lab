@@ -1,4 +1,5 @@
-import type { BenchmarkResult, Counts } from '../core/batch';
+import type { BenchmarkResult, BranchTest, Counts } from '../core/batch';
+import type { MethodId } from '../core/types';
 import type { Dcm, Quat } from '../core/types';
 
 export type WorkerRequest =
@@ -9,10 +10,12 @@ export type WorkerRequest =
 export interface RunResult extends BenchmarkResult {
   generateMs: number;
   finishedAt: string;
+  /** Selection time on random vs sorted order (branch-prediction test). */
+  branchTest: Record<MethodId, BranchTest>;
 }
 
 export type WorkerResponse =
-  | { type: 'progress'; id: number; phase: 'generate' | 'benchmark'; done: number; total: number }
+  | { type: 'progress'; id: number; phase: 'generate' | 'benchmark' | 'branch'; done: number; total: number }
   | { type: 'result'; id: number; result: RunResult }
   | { type: 'sweep'; id: number; n: number; points: { k: number; counts: Counts }[] }
   | { type: 'sample'; id: number; dcm: Dcm; q: Quat | null }

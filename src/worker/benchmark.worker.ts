@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { benchmark, generateBatch, sweepNorm, type Batch } from '../core/batch';
+import { benchmark, branchPredictionTest, generateBatch, sweepNorm, type Batch } from '../core/batch';
 import type { Dcm, Quat } from '../core/types';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
@@ -28,10 +28,20 @@ function handle(req: WorkerRequest): void {
         }
       });
       const generateMs = performance.now() - t0;
-      const result = benchmark(batch, req.k, req.reps, () => performance.now(), (done, total) =>
-        post({ type: 'progress', id: req.id, phase: 'benchmark', done, total }),
+      const result = benchmark(
+        batch,
+        req.k,
+        req.reps,
+        () => performance.now(),
+        (done, total) => post({ type: 'progress', id: req.id, phase: 'benchmark', done, total }),
       );
-      post({ type: 'result', id: req.id, result: { ...result, generateMs, finishedAt: new Date().toISOString() } });
+      post({ type: 'progress', id: req.id, phase: 'branch', done: 0, total: 1 });
+      const branchTest = branchPredictionTest(batch, req.k, req.reps);
+      post({
+        type: 'result',
+        id: req.id,
+        result: { ...result, generateMs, branchTest, finishedAt: new Date().toISOString() },
+      });
       return;
     }
     case 'sweep': {
@@ -44,22 +54,24 @@ function handle(req: WorkerRequest): void {
       const i = Math.max(0, Math.min(batch.n - 1, req.index | 0));
       const b = batch;
       const dcm: Dcm = [b.c11[i], b.c12[i], b.c13[i], b.c21[i], b.c22[i], b.c23[i], b.c31[i], b.c32[i], b.c33[i]];
-      const q: Quat | null = i < b.verifyCount
-        ? [b.qTrue[4 * i], b.qTrue[4 * i + 1], b.qTrue[4 * i + 2], b.qTrue[4 * i + 3]]
-        : null;
+      const q: Quat | null =
+        i < b.verifyCount ? [b.qTrue[4 * i], b.qTrue[4 * i + 1], b.qTrue[4 * i + 2], b.qTrue[4 * i + 3]] : null;
       post({ type: 'sample', id: req.id, dcm, q });
       return;
     }
   }
 }
 
-self.onmessage = (e: MessageEvent<WorkerRequest>) => {
+self.addEventListener('message', (e: MessageEvent<WorkerRequest>) => {
   try {
     handle(e.data);
   } catch (err) {
-    const message = err instanceof RangeError
-      ? 'Not enough memory for this many samples. Try a smaller N.'
-      : err instanceof Error ? err.message : String(err);
+    const message =
+      err instanceof RangeError
+        ? 'Not enough memory for this many samples. Try a smaller N.'
+        : err instanceof Error
+          ? err.message
+          : String(err);
     post({ type: 'error', id: e.data.id, message });
   }
-};
+});

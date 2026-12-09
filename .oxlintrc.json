@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "env": { "browser": true, "worker": true, "es2022": true },
+  "rules": {
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    // targetOrigin applies to window.postMessage, not to workers
+    "unicorn/require-post-message-target-origin": "off",
+    // the only side-effect imports are the stylesheets in main.ts
+    "import/no-unassigned-import": "off",
+    // sort/reverse are always called on copies; toSorted/toReversed need ES2023
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off"
+  },
+  "ignorePatterns": ["dist", "node_modules", "test-results", "playwright-report"]
+}

@@ -9,24 +9,44 @@ const pivotOf = { 1: 'q_4', 2: 'q_1', 3: 'q_2', 4: 'q_3' } as const;
 
 const SETS: { set: 1 | 2 | 3 | 4; uses: string; pivot: string; rest: [string, string, string] }[] = [
   {
-    set: 1, uses: '(18), (22), (23), (24)',
+    set: 1,
+    uses: '(18), (22), (23), (24)',
     pivot: 'q_4 = \\tfrac12\\sqrt{1 + c_{11} + c_{22} + c_{33}}',
-    rest: ['q_1 = \\dfrac{c_{23} - c_{32}}{4q_4}', 'q_2 = \\dfrac{c_{31} - c_{13}}{4q_4}', 'q_3 = \\dfrac{c_{12} - c_{21}}{4q_4}'],
+    rest: [
+      'q_1 = \\dfrac{c_{23} - c_{32}}{4q_4}',
+      'q_2 = \\dfrac{c_{31} - c_{13}}{4q_4}',
+      'q_3 = \\dfrac{c_{12} - c_{21}}{4q_4}',
+    ],
   },
   {
-    set: 2, uses: '(19), (22), (25), (26)',
+    set: 2,
+    uses: '(19), (22), (25), (26)',
     pivot: 'q_1 = \\tfrac12\\sqrt{1 + c_{11} - c_{22} - c_{33}}',
-    rest: ['q_4 = \\dfrac{c_{23} - c_{32}}{4q_1}', 'q_2 = \\dfrac{c_{12} + c_{21}}{4q_1}', 'q_3 = \\dfrac{c_{31} + c_{13}}{4q_1}'],
+    rest: [
+      'q_4 = \\dfrac{c_{23} - c_{32}}{4q_1}',
+      'q_2 = \\dfrac{c_{12} + c_{21}}{4q_1}',
+      'q_3 = \\dfrac{c_{31} + c_{13}}{4q_1}',
+    ],
   },
   {
-    set: 3, uses: '(20), (23), (25), (27)',
+    set: 3,
+    uses: '(20), (23), (25), (27)',
     pivot: 'q_2 = \\tfrac12\\sqrt{1 - c_{11} + c_{22} - c_{33}}',
-    rest: ['q_4 = \\dfrac{c_{31} - c_{13}}{4q_2}', 'q_1 = \\dfrac{c_{12} + c_{21}}{4q_2}', 'q_3 = \\dfrac{c_{23} + c_{32}}{4q_2}'],
+    rest: [
+      'q_4 = \\dfrac{c_{31} - c_{13}}{4q_2}',
+      'q_1 = \\dfrac{c_{12} + c_{21}}{4q_2}',
+      'q_3 = \\dfrac{c_{23} + c_{32}}{4q_2}',
+    ],
   },
   {
-    set: 4, uses: '(21), (24), (26), (27)',
+    set: 4,
+    uses: '(21), (24), (26), (27)',
     pivot: 'q_3 = \\tfrac12\\sqrt{1 - c_{11} - c_{22} + c_{33}}',
-    rest: ['q_4 = \\dfrac{c_{12} - c_{21}}{4q_3}', 'q_1 = \\dfrac{c_{31} + c_{13}}{4q_3}', 'q_2 = \\dfrac{c_{23} + c_{32}}{4q_3}'],
+    rest: [
+      'q_4 = \\dfrac{c_{12} - c_{21}}{4q_3}',
+      'q_1 = \\dfrac{c_{31} + c_{13}}{4q_3}',
+      'q_2 = \\dfrac{c_{23} + c_{32}}{4q_3}',
+    ],
   },
 ];
 
@@ -38,7 +58,7 @@ function renderProblem(): string {
   return `
   <div class="grid-2" style="margin-top:0">
     <article class="card assignment">
-      <h3>Assignment: Problem 12-2 <span class="chip">bonus</span></h3>
+      <h3>Assignment: Problem 12-2</h3>
       <p>
         Generate <strong>1,000,000 random 3×3 rotation matrices</strong> and test which first quaternion
         component gets picked by each of these methods:
@@ -89,12 +109,14 @@ function renderTheory(): string {
     2(q_1q_3 + q_4q_2) & 2(q_2q_3 - q_4q_1) & q_4^2 - q_1^2 - q_2^2 + q_3^2
   \\end{bmatrix}`;
 
-  const setCards = SETS.map((s) => `
+  const setCards = SETS.map(
+    (s) => `
     <article class="card set-card" data-set="${s.set}">
       <h4>Equation set ${s.set} <span>${tex(pivotOf[s.set])} first · ${s.uses}</span></h4>
       ${dtex(s.pivot)}
       ${s.rest.map((r) => dtex(r)).join('')}
-    </article>`).join('');
+    </article>`,
+  ).join('');
 
   return `
   <div class="prose">
@@ -105,21 +127,26 @@ function renderTheory(): string {
     </p>
   </div>
   <div class="eq-block">
-    ${eqRow('q = \\cos\\tfrac{\\theta}{2} + \\sin\\tfrac{\\theta}{2}\\,(x_0 i + y_0 j + z_0 k) = q_4 + q_1 i + q_2 j + q_3 k', '5, 7')}
+    ${eqRow('q = \\cos\\tfrac{\\theta}{2} + \\sin\\tfrac{\\theta}{2}\\,(x_0 i + y_0 j + z_0 k)', '5')}
+    ${eqRow('q = q_4 + q_1 i + q_2 j + q_3 k', '7')}
     ${eqRow('q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1, \\qquad i^2 = j^2 = k^2 = ijk = -1', '8')}
   </div>
   <div class="prose">
     <p>
       ${tex('q_4')} is the scalar part: it sets the angle. ${tex('(q_1, q_2, q_3)')} is the vector part: it sets the
-      axis. A vector is rotated by ${tex('q\\,\\mathbf{r}\\,q^{-1}')}, which is the same as multiplying by the matrix
+      axis. The quaternion corresponds to the direction cosine matrix
     </p>
   </div>
   <div class="eq-block">${eqRow(dcm, '15')}</div>
-  <div class="note">
-    <span class="note__icon">!</span>
-    <p><strong>Correction to the lecture slide.</strong> Element ${tex('c_{23}')} of eq. (15) is printed as
-    ${tex('2q_3q_1 + 2q_4q_1')}. The correct element is ${tex('2(q_2q_3 + q_4q_1)')}, which is what eqs. (22) and
-    (27) below require. This site uses the corrected matrix.</p>
+  <div class="prose">
+    <p>
+      ${tex('C')} transforms <em>coordinates</em>: ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')} gives the components of
+      ${tex('\\mathbf{r}')} in a frame rotated by ${tex('q')}. Rotating the vector itself,
+      ${tex('q\\,\\mathbf{r}\\,q^{-1}')} as in the lecture's worked example, uses the transpose:
+      ${tex('C^{\\mathsf T}\\mathbf{r}')}. The example's ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')} rotated by 60° gives
+      ${tex("C^{\\mathsf T}\\mathbf{p}_1 = (2.082,\\ 0.633,\\ 2.183) = \\mathbf{p}_1'")}.
+      Both matrices have the same diagonal, so the choice of first component is the same for either convention.
+    </p>
   </div>
 
   <h3 class="subhead">From DCM back to quaternion</h3>
@@ -200,12 +227,27 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
   <h3 class="subhead">Random rotation matrices</h3>
   <div class="prose">
     <p>
-      To be uniformly random, a rotation's quaternion must be uniform on the unit 3-sphere. Drawing four independent
-      standard normal numbers and normalising them gives exactly that, because the normal distribution looks the
-      same in every direction. SciPy's ${tex('\\texttt{Rotation.random()}')} uses an equivalent method. Each
-      quaternion is then turned into a matrix with eq. (15). A seeded generator makes every run repeatable.
+      "Uniformly random" means distributed according to the Haar measure on the rotation group SO(3): the
+      distribution that does not change when every sample is rotated by the same fixed rotation. For unit
+      quaternions this is the uniform distribution on the 3-sphere ${tex('S^3')}. Draw four independent standard
+      normal numbers and normalise them. Their joint density depends only on the vector's length, so the direction
+      is uniform on ${tex('S^3')}. SciPy's ${tex('\\texttt{Rotation.random()}')} uses the same construction; the
+      SciPy cross-check in the project README gives the same percentages. Each quaternion is then turned into a
+      matrix with eq. (15), and a seeded generator makes every run repeatable.
     </p>
-  </div>`;
+  </div>
+
+  <aside class="footnotes" aria-labelledby="notation-title">
+    <h4 id="notation-title">Notation and corrections</h4>
+    <ol>
+      <li>Eq. (15), element ${tex('c_{23}')}: the slide prints ${tex('2q_3q_1 + 2q_4q_1')}. The site uses
+        ${tex('2(q_2q_3 + q_4q_1)')}, which is what eqs. (22) and (27) require.</li>
+      <li>Algorithm 2: the slide writes the pivot as ${tex('q_4 = tmp/4')}. With ${tex('tmp = 4q_4^2')} from eq. (18) the pivot is
+        ${tex('\\sqrt{tmp}/2')}, which the site uses. The pseudocode above writes ${tex('tmp')} as ${tex('4q^2')}.</li>
+      <li>Matrix convention: eq. (15) is the coordinate-transformation (passive) matrix, see the note under it.
+        SciPy's ${tex('\\texttt{as\\_matrix()}')} returns the active matrix ${tex('C^{\\mathsf T}')} with the scalar last.</li>
+    </ol>
+  </aside>`;
 }
 
 export function mountTheory(): void {

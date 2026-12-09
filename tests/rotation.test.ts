@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
-import { axisAngleToQuat, determinant, isRotation, orthogonalityError, quatToDcm, randomQuaternion } from '../src/core/rotation';
+import {
+  axisAngleToQuat,
+  determinant,
+  isRotation,
+  orthogonalityError,
+  quatToDcm,
+  randomQuaternion,
+} from '../src/core/rotation';
 
 describe('rng', () => {
   it('is reproducible from its seed', () => {
-    const a = new Rng(42), b = new Rng(42), c = new Rng(43);
+    const a = new Rng(42),
+      b = new Rng(42),
+      c = new Rng(43);
     const xs = Array.from({ length: 5 }, () => a.uniform());
     expect(Array.from({ length: 5 }, () => b.uniform())).toEqual(xs);
     expect(Array.from({ length: 5 }, () => c.uniform())).not.toEqual(xs);
@@ -12,9 +21,14 @@ describe('rng', () => {
 
   it('gaussian has mean ≈ 0 and variance ≈ 1', () => {
     const r = new Rng(7);
-    let s = 0, s2 = 0;
+    let s = 0,
+      s2 = 0;
     const n = 200_000;
-    for (let i = 0; i < n; i++) { const g = r.gaussian(); s += g; s2 += g * g; }
+    for (let i = 0; i < n; i++) {
+      const g = r.gaussian();
+      s += g;
+      s2 += g * g;
+    }
     expect(Math.abs(s / n)).toBeLessThan(0.01);
     expect(Math.abs(s2 / n - 1)).toBeLessThan(0.01);
   });

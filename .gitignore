@@ -6,3 +6,5 @@ coverage/
 .vscode/
 # course material, not redistributed
 *.pdf
+test-results/
+playwright-report/

@@ -2,7 +2,7 @@ import type { Counts } from '../core/batch';
 import type { Dcm, Quat } from '../core/types';
 import type { RunResult, WorkerRequest, WorkerResponse } from './protocol';
 
-type Progress = (phase: 'generate' | 'benchmark', done: number, total: number) => void;
+type Progress = (phase: 'generate' | 'benchmark' | 'branch', done: number, total: number) => void;
 
 type Pending = {
   resolve: (msg: WorkerResponse) => void;
@@ -20,7 +20,7 @@ export class BenchmarkClient {
   private pending = new Map<number, Pending>();
 
   constructor() {
-    this.worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
+    this.worker.addEventListener('message', (e: MessageEvent<WorkerResponse>) => {
       const msg = e.data;
       const p = this.pending.get(msg.id);
       if (!p) return;
@@ -31,7 +31,7 @@ export class BenchmarkClient {
       this.pending.delete(msg.id);
       if (msg.type === 'error') p.reject(new Error(msg.message));
       else p.resolve(msg);
-    };
+    });
   }
 
   private request(body: RequestBody, onProgress?: Progress): Promise<WorkerResponse> {

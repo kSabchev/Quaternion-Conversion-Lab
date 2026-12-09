@@ -1,7 +1,25 @@
 # Quaternion Conversion Lab — Development Plan
 
-**Problem 12-2 (bonus), Lecture 12 "Attitude control 3 – Quaternions", ODOD 2026**
+**Problem 12-2, Lecture 12 "Attitude control 3 – Quaternions", ODOD 2026**
 Stack: TypeScript + Vite, static site, no backend.
+
+## Status (9 December 2026)
+
+M0–M6 are done; M7 is ready but not live (the GitHub Pages workflow runs once `main` is pushed to GitHub).
+Beyond the original plan, the site also has:
+
+- **Accuracy study** (was a stretch goal): error against q4 from 1 to 10⁻¹⁰ when always starting from q4 versus
+  the three selection rules. Set 1's error grows as 1/q4², not 1/q4, because the pivot comes from the cancelling sum
+  `1 + c11 + c22 + c33`.
+- **Branch-prediction test**: the same matrices timed in random order and sorted by chosen set. Sorting speeds up
+  max value (~2.4×) and norm constraint (~2.8×) but not Shepperd (~1.0×).
+- **Statistics**: 95 % confidence of every share, a 3σ theory check, and "fastest" named only when ranges do not overlap.
+- **SciPy cross-check** (`python/reference.py`): same percentages; vectorised NumPy ranks Shepperd fastest.
+- **Stale-results banner**, a "Notation and corrections" footnote, the matrix-convention note (C is passive;
+  rotating a vector uses Cᵀ), complete CSV export, Chart.js loaded lazily.
+- **Tooling**: oxlint + Prettier, 27 Vitest tests, 7 Playwright browser tests, CI workflow.
+
+Sections below are the original plan; where the implementation differs, the text says so.
 
 ---
 
@@ -50,7 +68,7 @@ c21 = 2(q1q2 − q4q3)           c22 = q4² − q1² + q2² − q3²   c23 = 2(q
 c31 = 2(q1q3 + q4q2)           c32 = 2(q2q3 − q4q1)     c33 = q4² − q1² − q2² + q3²
 ```
 
-> **Erratum:** the slide prints c23 as `2q3q1 + 2q4q1`. The correct element is `2q2q3 + 2q4q1`, as eqs. (22) and (27) require. The Theory section of the site states this correction.
+> **Erratum:** the slide prints c23 as `2q3q1 + 2q4q1`. The correct element is `2q2q3 + 2q4q1`, as eqs. (22) and (27) require. The site lists this in a "Notation and corrections" footnote at the end of Theory.
 
 ### 2.2 Diagonal equations (18)–(21)
 
@@ -92,7 +110,7 @@ The pivot is always taken positive, so the result can equal −q_true. That is v
   ```
 - **Norm constraint (Algorithm 2, k):** the first set in the order 1→2→3→4 whose `T > k`. If none passes, the result is counted as **error**.
 
-> **Note:** the extracted slide text reads `q4 = tmp/4`. By eq. (18) the correct formula is `q4 = √tmp / 2`, and the implementation uses that. This needs checking against the slide image.
+> **Note:** the extracted slide text reads `q4 = tmp/4`. By eq. (18) the correct formula is `q4 = √tmp / 2`, and the implementation uses that. Also listed in the "Notation and corrections" footnote.
 
 ### 2.6 Analytic results (shown on the site as "theory" overlays)
 
@@ -243,7 +261,7 @@ interface RunResult {
 │   is unstable (e.g. 90° rotation → q4 = 0)                   │
 ├──────────────────────────────────────────────────────────────┤
 │ 2 · THEORY — eqs (18)–(27) in KaTeX, 4 equation-set cards,   │
-│   Algorithm 1 & 2 pseudocode, erratum note for eq. (15)      │
+│   Algorithm 1 & 2 pseudocode, notation footnote              │
 ├──────────────────────────────────────────────────────────────┤
 │ 3 · EXPERIMENT                                               │
 │   N [1M ▾]  seed [12345]  k [0.25 ━━○━━]  reps [5]  [ Run ]  │
@@ -311,7 +329,11 @@ The table shows the times for **full conversion**, which is what the problem mea
 
 **Manual check:** the k-sweep points lie on the analytic curve. This is the visual proof the site is correct.
 
-**Optional external check:** a 30-line SciPy script in the README produces the reference table. It is not part of the build.
+**External check (done):** `python/reference.py` repeats the experiment with SciPy and compares with the site's CSV;
+all twelve shares agree within 2.2 standard errors. It is not part of the build.
+
+**Browser tests (done):** `e2e/site.spec.ts` (Playwright, local Chrome) covers the 1M run, the stale banner, the
+hero run, the Explorer presets, the CSV sections, the mobile layout and presentation mode at 1280×720.
 
 ---
 
@@ -320,7 +342,8 @@ The table shows the times for **full conversion**, which is what the problem mea
 Each milestone ends in a working state that could be shown on its own.
 
 ### M0 — Scaffold
-- `npm create vite@latest` (vanilla-ts), strict tsconfig, Vitest, ESLint and Prettier
+- `npm create vite@latest` (vanilla-ts), strict tsconfig, Vitest, linting and Prettier
+- *Implemented with oxlint instead of ESLint: typescript-eslint does not support TypeScript 7 yet.*
 - Folder structure from §3, design tokens, empty sections
 - **Done when:** `npm run dev`, `npm test` and `npm run build` all succeed
 
@@ -337,7 +360,7 @@ Each milestone ends in a working state that could be shown on its own.
 - **Done when:** one click produces the full Problem 12-2 table
 
 ### M4 — Theory + Insights
-- KaTeX equations, equation-set cards, algorithm pseudocode, erratum note
+- KaTeX equations, equation-set cards, algorithm pseudocode, notation footnote
 - Shepperd ≡ max derivation, k-sweep chart with the analytic curve
 - **Done when:** someone can follow the full argument without the lecture open
 
@@ -350,15 +373,19 @@ Each milestone ends in a working state that could be shown on its own.
 - Presentation mode and keyboard navigation
 - Responsive layout down to 375 px, dark mode, accessibility pass (contrast, focus, ARIA on charts, table semantics)
 - **Done when:** the printed protocol fits on 2 A4 pages, and the presentation mode works on a projector at 1280×720
+- *Result: the protocol prints on 3 A4 pages (assignment, results, insights; Theory and Explorer stay on the web).
+  Presentation mode is tested at 1280×720; → pages through sections taller than the screen.*
 
 ### M7 — Deploy
 - GitHub Actions workflow → GitHub Pages, `base` set in `vite.config.ts`
 - README: what it is, how to run, screenshots, link to the live site, expected results
 - **Done when:** a public URL serves the built site
+- *Status: `.github/workflows/deploy.yml` runs lint, format check, type check, unit and browser tests, then deploys
+  `main` to GitHub Pages. Needs the repository on GitHub with Pages set to "GitHub Actions".*
 
 ### Stretch
 - 3D rotation view (three.js) in the explorer
-- Numerical-stability panel: reconstruction error vs pivot size for every set, showing *why* a small pivot is bad
+- ~~Numerical-stability panel~~ (done, see Status)
 - A shareable URL that holds N, seed and k
 
 ---
@@ -370,5 +397,7 @@ Each milestone ends in a working state that could be shown on its own.
 | 1M × 13 Float64 buffers ≈ 104 MB on low-end devices | Store the true quaternion only for a 10k verification subset (→ 72 MB). Default to 1M with a 100k fallback offered if allocation fails |
 | Browser timings are noisy and differ between browsers | Warm-up pass, median of R reps, report the range and browser. The *relative* cost between methods is the main finding |
 | The JIT removes work it thinks is unused | Accumulate counts or a checksum from every result and show them in the UI |
-| Lecture typos (eq. 15 c23, Algorithm 2 `tmp/4`) | Implement the mathematically correct form, state each correction on the site, test against independent reconstruction |
+| Lecture typos (eq. 15 c23, Algorithm 2 `tmp/4`) | Implement the mathematically correct form, list each correction in the site's notation footnote, test against independent reconstruction |
+| Lecture's eq. (10)/(15) describe C as rotating a vector, but C is the passive matrix | The site states `C r = q⁻¹ r q` and checks Cᵀ against the lecture's worked example; the selection results do not depend on it |
+| typescript-eslint does not support TypeScript 7 | oxlint for linting; `tsc --noEmit` remains the type check |
 | Tie-breaking differs between max value and Shepperd | Document "lowest set number wins" for max value. Ties have probability zero for random data, so the 100 % agreement still holds. The 90° preset shows the difference explicitly |

@@ -8,21 +8,20 @@ import type { Dcm, EquationSet, Quat } from './types';
  *   T[3] = 4q3² = 1 − c11 − c22 + c33   (21) → set 4
  */
 export function diagonalTerms(c11: number, c22: number, c33: number): [number, number, number, number] {
-  return [
-    1 + c11 + c22 + c33,
-    1 + c11 - c22 - c33,
-    1 - c11 + c22 - c33,
-    1 - c11 - c22 + c33,
-  ];
+  return [1 + c11 + c22 + c33, 1 + c11 - c22 - c33, 1 - c11 + c22 - c33, 1 - c11 - c22 + c33];
 }
 
 /** Diagonal term T for one equation set. */
 export function pivotTerm(set: EquationSet, c11: number, c22: number, c33: number): number {
   switch (set) {
-    case 1: return 1 + c11 + c22 + c33;
-    case 2: return 1 + c11 - c22 - c33;
-    case 3: return 1 - c11 + c22 - c33;
-    case 4: return 1 - c11 - c22 + c33;
+    case 1:
+      return 1 + c11 + c22 + c33;
+    case 2:
+      return 1 + c11 - c22 - c33;
+    case 3:
+      return 1 - c11 + c22 - c33;
+    case 4:
+      return 1 - c11 - c22 + c33;
   }
 }
 
@@ -35,9 +34,15 @@ export function pivotTerm(set: EquationSet, c11: number, c22: number, c33: numbe
  */
 export function solveSetInto(
   set: EquationSet,
-  c11: number, c12: number, c13: number,
-  c21: number, c22: number, c23: number,
-  c31: number, c32: number, c33: number,
+  c11: number,
+  c12: number,
+  c13: number,
+  c21: number,
+  c22: number,
+  c23: number,
+  c31: number,
+  c32: number,
+  c33: number,
   out: Float64Array | number[],
 ): void {
   const t = pivotTerm(set, c11, c22, c33);

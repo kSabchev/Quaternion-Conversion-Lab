@@ -1,8 +1,8 @@
-import katex from 'katex';
+import { renderToString } from 'katex';
 
 /** Render LaTeX to an HTML string. Inline by default. */
 export function tex(src: string, display = false): string {
-  return katex.renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore' });
+  return renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore' });
 }
 
 /** Display-mode LaTeX. */

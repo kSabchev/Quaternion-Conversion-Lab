@@ -1,8 +1,14 @@
 import { diagonalTerms, solveSet } from '../core/equations';
 import { Rng } from '../core/rng';
 import {
-  axisAngleToQuat, dcmDistance, determinant, orthogonalityError, quatNorm,
-  quatSignlessError, quatToDcm, randomQuaternion,
+  axisAngleToQuat,
+  dcmDistance,
+  determinant,
+  orthogonalityError,
+  quatNorm,
+  quatSignlessError,
+  quatToDcm,
+  randomQuaternion,
 } from '../core/rotation';
 import { trace, type Trace } from '../core/selectors';
 import { METHODS, METHOD_LABELS, type Dcm, type EquationSet, type Quat } from '../core/types';
@@ -27,32 +33,44 @@ let batchSize = 0;
 
 const PRESETS: Preset[] = [
   {
-    id: 'random', label: 'Random',
+    id: 'random',
+    label: 'Random',
     note: 'A uniformly random rotation. After a run, it is drawn from the current batch.',
     make: () => fromQ(randomQuaternion(localRng)),
   },
   {
-    id: 'identity', label: 'Identity',
+    id: 'identity',
+    label: 'Identity',
     note: 'No rotation: q = (0, 0, 0, 1). 4q₄² = 4 and the other terms are 0, so every method picks set 1.',
     make: () => ({ dcm: [1, 0, 0, 0, 1, 0, 0, 0, 1], q: [0, 0, 0, 1] }),
   },
   {
-    id: 'x90', label: '90° about x',
-    note: 'q₄ = q₁ = 0.707, so 4q₄² = 4q₁² = 2: an exact tie. Max value keeps the first, set 1. Shepperd\'s first test is strict (Tr = 1 is not > c₁₁ = 1), so it picks set 2. Both pivots are equally good.',
-    make: () => { const q = axisAngleToQuat([1, 0, 0], 90 * deg); return { dcm: snap(quatToDcm(q)), q }; },
+    id: 'x90',
+    label: '90° about x',
+    note: "q₄ = q₁ = 0.707, so 4q₄² = 4q₁² = 2: an exact tie. Max value keeps the first, set 1. Shepperd's first test is strict (Tr = 1 is not > c₁₁ = 1), so it picks set 2. Both pivots are equally good.",
+    make: () => {
+      const q = axisAngleToQuat([1, 0, 0], 90 * deg);
+      return { dcm: snap(quatToDcm(q)), q };
+    },
   },
   {
-    id: 'z180', label: '180° about z',
+    id: 'z180',
+    label: '180° about z',
     note: 'q₄ = cos 90° = 0, so set 1 would divide by zero. All three methods avoid it and pick set 4 (q₃ = 1).',
-    make: () => { const q = axisAngleToQuat([0, 0, 1], 180 * deg); return { dcm: snap(quatToDcm(q)), q }; },
+    make: () => {
+      const q = axisAngleToQuat([0, 0, 1], 180 * deg);
+      return { dcm: snap(quatToDcm(q)), q };
+    },
   },
   {
-    id: 'diag120', label: '120° about (1,1,1)',
+    id: 'diag120',
+    label: '120° about (1,1,1)',
     note: 'q = (½, ½, ½, ½): all four terms equal 1, a four-way tie. Max value picks set 1, Shepperd falls through every test to set 4, norm constraint picks set 1. Every pivot is 0.5, so all are fine.',
     make: () => ({ dcm: [0, 1, 0, 0, 0, 1, 1, 0, 0], q: [0.5, 0.5, 0.5, 0.5] }),
   },
   {
-    id: 'weak', label: 'Weak pivot',
+    id: 'weak',
+    label: 'Weak pivot',
     note: 'q₄ = 0.3, so 4q₄² = 0.36, just above k = 0.25. Norm constraint accepts the small pivot q₄ = 0.3. Max value and Shepperd pick q₁ ≈ 0.95. With k above 0.36, norm constraint skips set 1 too.',
     make: () => fromQ(axisAngleToQuat([1, 0, 0], 2 * Math.acos(0.3))),
   },
@@ -76,7 +94,8 @@ function renderShell(): string {
       </div>
       <div class="matrix" id="matrix" role="group" aria-label="Rotation matrix C, editable">
         ${Array.from({ length: 9 }, (_, i) => {
-          const r = Math.floor(i / 3) + 1, c = (i % 3) + 1;
+          const r = Math.floor(i / 3) + 1,
+            c = (i % 3) + 1;
           return `<input type="text" inputmode="decimal" aria-label="c${r}${c}" data-i="${i}" class="${r === c ? 'is-diag' : ''}" spellcheck="false" />`;
         }).join('')}
       </div>
@@ -108,7 +127,8 @@ function writeMatrix(m: Dcm): void {
 function renderBars(m: Dcm, k: number): void {
   const T = diagonalTerms(m[0], m[4], m[8]);
   const kPct = (k / 4) * 100;
-  $('#tbars').innerHTML = T.map((t, i) => `
+  $('#tbars').innerHTML = T.map(
+    (t, i) => `
     <div class="tbar" title="${SET_NAMES[i].replace(/[_^]/g, '')} = ${t.toFixed(6)}">
       <span class="tbar__label"><span class="swatch" data-set="${i + 1}"></span>${tex(SET_NAMES[i])}<span class="eq-num">(${18 + i})</span></span>
       <span class="tbar__track">
@@ -116,7 +136,8 @@ function renderBars(m: Dcm, k: number): void {
         <span class="tbar__k" style="left:${kPct}%" aria-hidden="true"></span>
       </span>
       <span class="tbar__value">${fmtNum(t, 3)}</span>
-    </div>`).join('');
+    </div>`,
+  ).join('');
   $('#tbars-legend').innerHTML = `Scale 0 to 4. The black line marks the norm-constraint threshold k = ${k}.`;
 }
 
@@ -129,11 +150,21 @@ function stepClass(tr: Trace, i: number): string {
 function renderTraces(m: Dcm, qTrue: Quat | null, k: number): void {
   $('#traces').innerHTML = METHODS.map((method) => {
     const tr = trace(method, m, k);
-    const steps = tr.method === 'max'
-      ? `<li class="step"><span class="step__mark">→</span><span>Compare all four terms; take the largest.</span></li>` +
-        tr.steps.map((s, i) => `<li class="step ${stepClass(tr, i)}"><span class="step__mark">${s.passed ? '✓' : '·'}</span><span>${tex(s.evaluated)}</span></li>`).join('')
-      : tr.steps.map((s, i) => `<li class="step ${stepClass(tr, i)}"><span class="step__mark">${s.passed ? '✓' : '✗'}</span>
-          <span>${tex(s.condition)}<br/><span class="muted">${tex(s.evaluated)}</span>${s.passed && s.leadsTo ? ` → set ${s.leadsTo}` : ''}</span></li>`).join('');
+    const steps =
+      tr.method === 'max'
+        ? `<li class="step"><span class="step__mark">→</span><span>Compare all four terms; take the largest.</span></li>` +
+          tr.steps
+            .map(
+              (s, i) =>
+                `<li class="step ${stepClass(tr, i)}"><span class="step__mark">${s.passed ? '✓' : '·'}</span><span>${tex(s.evaluated)}</span></li>`,
+            )
+            .join('')
+        : tr.steps
+            .map(
+              (s, i) => `<li class="step ${stepClass(tr, i)}"><span class="step__mark">${s.passed ? '✓' : '✗'}</span>
+          <span>${tex(s.condition)}<br/><span class="muted">${tex(s.evaluated)}</span>${s.passed && s.leadsTo ? ` → set ${s.leadsTo}` : ''}</span></li>`,
+            )
+            .join('');
 
     let result: string;
     if (tr.result === 0) {
@@ -222,7 +253,11 @@ export function refreshExplorer(): void {
 }
 
 /** After a run, "Random" draws from the generated batch. */
-export function connectBatch(sampler: (index: number) => Promise<{ dcm: Dcm; q: Quat | null }>, n: number, seed: number): void {
+export function connectBatch(
+  sampler: (index: number) => Promise<{ dcm: Dcm; q: Quat | null }>,
+  n: number,
+  seed: number,
+): void {
   sampleFromBatch = sampler;
   batchSize = n;
   localRng = new Rng(seed ^ 0x5bd1e995);

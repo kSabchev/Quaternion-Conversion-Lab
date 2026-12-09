@@ -12,11 +12,7 @@ export type Quat = readonly [number, number, number, number];
  * Direction cosine matrix, row-major:
  * [c11, c12, c13, c21, c22, c23, c31, c32, c33].
  */
-export type Dcm = readonly [
-  number, number, number,
-  number, number, number,
-  number, number, number,
-];
+export type Dcm = readonly [number, number, number, number, number, number, number, number, number];
 
 /** Equation set from lecture page 17: 1 → q4 first, 2 → q1, 3 → q2, 4 → q3. */
 export type EquationSet = 1 | 2 | 3 | 4;

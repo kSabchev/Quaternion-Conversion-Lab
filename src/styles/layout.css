@@ -211,8 +211,15 @@ body.present .topnav,
 body.present .brand span {
   visibility: hidden;
 }
+body.present .slide,
+body.present .hero {
+  padding: 2rem 0;
+}
+body.present .hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+}
 body.present .slide {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--topbar-h, 64px));
   display: flex;
   flex-direction: column;
   justify-content: center;
