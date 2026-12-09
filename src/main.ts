@@ -21,6 +21,7 @@ import { L, applyStatic, getLang, onLangChange, setLang } from './i18n';
 import { mountGlossary } from './ui/glossary';
 import { mountQuiz, showQuizResults } from './ui/quiz';
 import { mountLevelFilter, refreshLevelFilter, upgradeStaticExtras } from './ui/extra';
+import { mountSlew } from './ui/slew';
 import { fmtInt } from './util/format';
 
 const client = new BenchmarkClient();
@@ -316,6 +317,7 @@ renderSweepTable(null, SWEEP_KS);
 withCharts((c) => c.initCharts());
 mountExplorer(currentK);
 updateStability(currentK(), true);
+mountSlew();
 mountLevelFilter();
 
 // A chart inside a panel that was closed has no size yet: redraw when a panel opens.

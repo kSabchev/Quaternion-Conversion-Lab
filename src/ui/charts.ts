@@ -23,6 +23,7 @@ import { methodLabel } from './results';
 import { normConstraintShares, UNIFORM_SHARE } from '../core/theory';
 import { cssVar } from '../util/dom';
 import type { StabilityPoint } from '../core/stability';
+import type { SlewPoint } from '../core/continuity';
 import { fmtMs, fmtPct } from '../util/format';
 
 declare module 'chart.js' {
@@ -31,7 +32,7 @@ declare module 'chart.js' {
     surface?: { color?: string };
     barValues?: { enabled?: boolean; color?: string; format?: (v: number) => string };
     endLabels?: { enabled?: boolean; color?: string };
-    kMarker?: { k?: number; color?: string };
+    kMarker?: { k?: number; color?: string; label?: string };
   }
 }
 
@@ -162,7 +163,7 @@ const endLabelPlugin: Plugin = {
 /** Vertical marker at the k used for the results table. */
 const kMarkerPlugin: Plugin = {
   id: 'kMarker',
-  afterDatasetsDraw(chart, _args, opts: { k?: number; color?: string }) {
+  afterDatasetsDraw(chart, _args, opts: { k?: number; color?: string; label?: string }) {
     if (opts.k == null) return;
     const x = chart.scales.x.getPixelForValue(opts.k);
     const { ctx, chartArea } = chart;
@@ -177,7 +178,7 @@ const kMarkerPlugin: Plugin = {
     ctx.font = `600 11px ${readTheme().font}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(`k = ${opts.k}`, x + 5, chartArea.top + 2);
+    ctx.fillText(opts.label ?? `k = ${opts.k}`, x + 5, chartArea.top + 2);
     ctx.restore();
   },
 };
@@ -612,6 +613,80 @@ export function showStability(points: StabilityPoint[], k: number): void {
   drawStability(readTheme());
 }
 
+let lastSlew: { points: SlewPoint[]; mode: 'raw' | 'fixed' } | null = null;
+
+function drawSlew(t: Theme): void {
+  if (!lastSlew) return;
+  const { points, mode } = lastSlew;
+  const base = baseOptions(t);
+  const comps = [
+    { i: 3, label: 'q4 (scalar)', color: t.set[0] },
+    { i: 0, label: 'q1', color: t.set[1] },
+  ];
+  const jump = points.find((p) => p.jump);
+  replace('slew', 'chart-slew', {
+    type: 'line',
+    data: {
+      datasets: comps.map((c) => ({
+        label: c.label,
+        data: points.map((p) => ({ x: p.deg, y: p[mode][c.i] })),
+        borderColor: c.color,
+        backgroundColor: c.color,
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHitRadius: 6,
+        tension: 0,
+        segment: {
+          borderDash: (ctx: { p1DataIndex: number }) =>
+            mode === 'raw' && points[ctx.p1DataIndex].jump ? [4, 4] : undefined,
+        },
+      })),
+    },
+    options: {
+      ...base,
+      interaction: { mode: 'index', intersect: false, axis: 'x' },
+      scales: {
+        x: {
+          ...axisStyle(t),
+          type: 'linear',
+          min: 0,
+          max: 360,
+          ticks: { ...axisStyle(t).ticks, stepSize: 45, callback: (v: string | number) => `${v}°` },
+          title: { display: true, text: 'slew angle about x', color: t.text2, font: { family: t.font, size: 11 } },
+        },
+        y: {
+          ...axisStyle(t),
+          min: -1.05,
+          max: 1.05,
+          ticks: {
+            ...axisStyle(t).ticks,
+            stepSize: 0.5,
+            callback: (v: string | number) => (Math.abs(+v * 2 - Math.round(+v * 2)) < 1e-9 ? String(+v) : ''),
+          },
+          title: { display: true, text: 'quaternion component', color: t.text2, font: { family: t.font, size: 11 } },
+        },
+      },
+      plugins: {
+        ...base.plugins,
+        kMarker: jump ? { k: jump.deg, color: t.text2, label: mode === 'raw' ? 'sign jump' : 'fixed here' } : {},
+        tooltip: {
+          ...base.plugins.tooltip,
+          callbacks: {
+            title: (items) => `${items[0].parsed.x}° · equation set ${points[items[0].dataIndex].set}`,
+            label: (ctx) => ` ${ctx.dataset.label}: ${(ctx.parsed.y ?? 0).toFixed(3)}`,
+          },
+        },
+      },
+    },
+  } as ChartConfiguration);
+}
+
+export function showSlew(points: SlewPoint[], mode: 'raw' | 'fixed'): void {
+  lastSlew = { points, mode };
+  drawSlew(readTheme());
+}
+
 /** Re-read CSS colors and redraw everything (theme or presentation-mode change). */
 export function redrawAll(): void {
   const t = readTheme();
@@ -621,6 +696,7 @@ export function redrawAll(): void {
   }
   drawSweep(t);
   drawStability(t);
+  drawSlew(t);
 }
 
 export function chartPng(id: string): string | null {

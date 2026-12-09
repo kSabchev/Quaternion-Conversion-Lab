@@ -384,6 +384,43 @@
               </details>
             </figure>
           </div>
+          <div
+            data-extra="expert"
+            data-title="Sign jumps along a slew, and the one-line fix"
+            data-meta="chart"
+            data-i18n-title="extra.slew"
+            data-i18n-meta="extra.chart"
+          >
+            <p>
+              Every method takes its pivot positive. That always gives a valid quaternion, but not always the one
+              closest to the previous sample. When the selected equation set changes, the output can jump from q to −q:
+              the same attitude, but a filter, an interpolator or a controller that differences successive quaternions
+              sees a jump of length 2.
+            </p>
+            <figure class="chart-card">
+              <div class="card__head">
+                <figcaption>
+                  <h3>A slew of 0–360° about x, converted with max value every 2°</h3>
+                  <p>q2 = q3 = 0 throughout · dashed: the step between two samples where the sign flips</p>
+                </figcaption>
+                <div class="seg" role="radiogroup" aria-label="Quaternion series shown">
+                  <button type="button" role="radio" aria-checked="true" data-slew="raw">As converted</button>
+                  <button type="button" role="radio" aria-checked="false" data-slew="fixed">With q·q_prev fix</button>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-slew" role="img" aria-label="Line chart of q4 and q1 against the slew angle"></canvas>
+              </div>
+              <p class="chart-note" id="slew-note"></p>
+            </figure>
+            <pre class="code"><code>// keep the sign closest to the previous sample
+if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(x =&gt; -x);</code></pre>
+            <p class="extra__foot">
+              Shepperd's selection behaves the same; the norm constraint jumps where it returns to set 1, which depends
+              on k. Attitude filters (e.g. a multiplicative EKF) and SLERP need this fix or an equivalent shortest-path
+              test.
+            </p>
+          </div>
         </div>
       </section>
 

@@ -265,13 +265,31 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
   expect(errors).toEqual([]);
 });
 
-test('phone: the section menu jumps and closes', async ({ page }) => {
+test('phone: run button on the first screen; the section menu jumps and closes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  // the run button is on the first screen
+  const run = await page.locator('.hero [data-action="quick-run"]').boundingBox();
+  expect(run!.y + run!.height).toBeLessThan(844);
   const menu = page.locator('.mobile-nav');
   await expect(menu).toBeVisible();
   await menu.locator('summary').click();
   await menu.locator('a[href="#results"]').click();
   await expect(menu).not.toHaveAttribute('open', '');
   await expect(page).toHaveURL(/#results$/);
+});
+
+test('sign-jump panel: the raw slew jumps at 270°, the fixed one does not', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const panel = page.locator('.extra', { has: page.locator('#chart-slew') });
+  await panel.locator('summary').click();
+  await expect(page.locator('#slew-note')).toContainText('Between 270° and 272°');
+  await page.locator('[data-slew="fixed"]').click();
+  await expect(page.locator('[data-slew="fixed"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#slew-note')).toContainText('smooth');
+  await expect
+    .poll(() => page.locator('#chart-slew').evaluate((c: HTMLCanvasElement) => c.clientHeight))
+    .toBeGreaterThan(100);
+  expect(errors).toEqual([]);
 });

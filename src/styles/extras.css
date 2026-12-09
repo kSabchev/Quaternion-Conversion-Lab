@@ -363,3 +363,37 @@ body.present .guide {
 .card .extra__meta {
   display: none;
 }
+
+/* ---------- phone: run button on the first screen, formulas that fit ---------- */
+.mobile-nav > summary {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .hero {
+    padding: 1.75rem 0 2.5rem;
+  }
+  .eyebrow {
+    font-size: 0.72rem;
+    margin-bottom: 0.6rem;
+  }
+  .hero h1 {
+    font-size: 2.05rem;
+    margin-bottom: 0.9rem;
+  }
+  .hero__why {
+    font-size: 0.97rem;
+    margin-bottom: 0.6rem;
+  }
+  .hero .lede {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .hero__actions {
+    margin: 1.25rem 0 1.5rem;
+  }
+  .katex-display {
+    font-size: 0.86em;
+  }
+}
