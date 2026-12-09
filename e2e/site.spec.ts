@@ -316,3 +316,16 @@ test('Explorer axis-and-angle slider: about x the selection switches at 90°', a
   await expect(page.locator('#preset-note')).toContainText('(1, 1, 1)');
   expect(errors).toEqual([]);
 });
+
+test('accuracy chart: single precision and the fitted error model', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await expect(page.locator('#stability-note')).toContainText('model');
+  await page.locator('[data-precision="single"]').click();
+  await expect(page.locator('#stability-prec')).toHaveText('single');
+  await expect(page.locator('#stability-note')).toContainText('single precision');
+  await expect(page.locator('#stability-note')).toContainText('of a 180° turn');
+  await page.locator('[data-precision="double"]').click();
+  await expect(page.locator('#stability-prec')).toHaveText('double');
+  expect(errors).toEqual([]);
+});

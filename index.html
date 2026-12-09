@@ -336,10 +336,16 @@
               <h3>Why the first component matters: accuracy against pivot size</h3>
               <p>
                 Rotations with a chosen scalar part q4 and a random axis (400 per point), converted back with each
-                strategy in double precision
+                strategy in <span id="stability-prec">double</span> precision
               </p>
             </figcaption>
-            <button class="btn btn--small btn--ghost" type="button" data-png="stability">PNG</button>
+            <div class="card__tools">
+              <div class="seg" role="radiogroup" aria-label="Floating-point precision">
+                <button type="button" role="radio" aria-checked="true" data-precision="double">Double (64-bit)</button>
+                <button type="button" role="radio" aria-checked="false" data-precision="single">Single (32-bit)</button>
+              </div>
+              <button class="btn btn--small btn--ghost" type="button" data-png="stability">PNG</button>
+            </div>
           </div>
           <div class="chart-box chart-box--tall">
             <canvas

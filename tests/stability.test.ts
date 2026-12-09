@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { quatSignlessDistance, stabilityStudy } from '../src/core/stability';
+import { fitSet1Model, quatSignlessDistance, solveSetIntoF32, stabilityStudy } from '../src/core/stability';
+import { solveSetInto } from '../src/core/equations';
 import { branchPredictionTest, generateBatch } from '../src/core/batch';
 
 describe('signless quaternion distance', () => {
@@ -27,6 +28,39 @@ describe('stability study', () => {
       expect(p.max).toBeLessThan(1e-15);
       expect(p.norm).toBeLessThan(1e-15);
     }
+  });
+});
+
+describe('single precision', () => {
+  const q4s = [1, 1e-1, 3e-2, 1e-2, 3e-3, 1e-3];
+  const pts = stabilityStudy(0.25, { q4s, trials: 200, precision: 'single' });
+
+  it('the float32 solver agrees with the double one to single precision', () => {
+    const a = [0, 0, 0, 0],
+      b = [0, 0, 0, 0];
+    // 30° about (1, 2, 2)/3
+    const m = [0.8813, 0.4553, -0.1265, -0.4108, 0.8813, 0.2333, 0.2178, -0.1265, 0.9678];
+    solveSetInto(1, ...(m as [number, number, number, number, number, number, number, number, number]), a);
+    solveSetIntoF32(1, ...(m as [number, number, number, number, number, number, number, number, number]), b);
+    for (let i = 0; i < 4; i++) expect(Math.abs(a[i] - b[i])).toBeLessThan(1e-6);
+  });
+
+  const at = (q: number) => pts.find((p) => p.q4 === q)!;
+
+  it('set 1 passes 1e-4 between q4 = 0.003 and 0.001 (worst case near 0.01); max value stays at float32 precision', () => {
+    expect(at(1e-1).forced1).toBeLessThan(1e-5);
+    expect(at(1e-2).forced1Worst).toBeGreaterThan(5e-5);
+    expect(at(1e-3).forced1).toBeGreaterThan(1e-4);
+    for (const p of pts) expect(p.max).toBeLessThan(1e-7);
+  });
+
+  it('the error still grows as 1/q4², and the fitted constant is of order 0.01–0.1', () => {
+    const ratio = at(1e-3).forced1 / at(1e-2).forced1;
+    expect(ratio).toBeGreaterThan(30);
+    expect(ratio).toBeLessThan(300);
+    const c = fitSet1Model(pts, 'single');
+    expect(c).toBeGreaterThan(0.005);
+    expect(c).toBeLessThan(0.1);
   });
 });
 

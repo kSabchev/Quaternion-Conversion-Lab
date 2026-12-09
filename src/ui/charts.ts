@@ -22,7 +22,7 @@ import { L } from '../i18n';
 import { methodLabel } from './results';
 import { normConstraintShares, UNIFORM_SHARE } from '../core/theory';
 import { cssVar } from '../util/dom';
-import type { StabilityPoint } from '../core/stability';
+import { UNIT_ROUNDOFF, type Precision, type StabilityPoint } from '../core/stability';
 import type { SlewPoint } from '../core/continuity';
 import { fmtMs, fmtPct } from '../util/format';
 
@@ -503,7 +503,7 @@ export function initCharts(): void {
 /* Numerical stability: error vs pivot size                             */
 /* ------------------------------------------------------------------ */
 
-let lastStability: { points: StabilityPoint[]; k: number } | null = null;
+let lastStability: { points: StabilityPoint[]; k: number; precision: Precision; c: number } | null = null;
 const FLOOR = 1e-17; // errors of exactly 0 are drawn at this floor on the log axis
 
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -517,7 +517,8 @@ function powerLabel(v: number, every: number): string {
 
 function drawStability(t: Theme): void {
   if (!lastStability) return;
-  const { points, k } = lastStability;
+  const { points, k, precision, c: modelC } = lastStability;
+  const u = UNIT_ROUNDOFF[precision];
   const base = baseOptions(t);
   const series = [
     { key: 'forced1' as const, label: 'Always set 1 (q4 first)', color: t.naive, style: 'triangle' as const },
@@ -527,20 +528,42 @@ function drawStability(t: Theme): void {
   replace('stability', 'chart-stability', {
     type: 'line',
     data: {
-      datasets: series.map((sr) => ({
-        label: sr.label,
-        data: points.map((p) => ({ x: p.q4, y: Math.max(FLOOR, p[sr.key]) })),
-        borderColor: sr.color,
-        backgroundColor: sr.color,
-        borderWidth: 2,
-        pointStyle: sr.style,
-        pointRadius: 4,
-        pointHoverRadius: 6,
-        pointBorderColor: t.surface,
-        pointBorderWidth: 1.5,
-        pointHitRadius: 8,
-        tension: 0,
-      })),
+      datasets: series
+        .map((sr) => ({
+          label: sr.label,
+          data: points.map((p) => ({ x: p.q4, y: Math.max(FLOOR, p[sr.key]) })),
+          borderColor: sr.color,
+          backgroundColor: sr.color,
+          borderWidth: 2,
+          pointStyle: sr.style,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBorderColor: t.surface,
+          pointBorderWidth: 1.5,
+          pointHitRadius: 8,
+          tension: 0,
+        }))
+        .concat(
+          Number.isFinite(modelC)
+            ? [
+                {
+                  label: `Model ${modelC.toFixed(precision === 'double' ? 2 : 3)}·u/q4²`,
+                  data: points.map((p) => ({ x: p.q4, y: Math.min(2, Math.max(FLOOR, (modelC * u) / (p.q4 * p.q4))) })),
+                  borderColor: t.text2,
+                  backgroundColor: t.text2,
+                  borderWidth: 1.5,
+                  borderDash: [5, 4],
+                  pointStyle: 'line',
+                  pointRadius: 0,
+                  pointHoverRadius: 0,
+                  pointBorderColor: t.text2,
+                  pointBorderWidth: 2,
+                  pointHitRadius: 0,
+                  tension: 0,
+                } as never,
+              ]
+            : [],
+        ),
     },
     options: {
       ...base,
@@ -598,6 +621,8 @@ function drawStability(t: Theme): void {
           callbacks: {
             title: (items) => `q4 = ${(items[0].parsed.x ?? 0).toExponential(1)}`,
             label: (ctx) => {
+              if (ctx.datasetIndex >= series.length)
+                return ` ${ctx.dataset.label}: ${(ctx.parsed.y ?? 0).toExponential(2)}`;
               const raw = points[ctx.dataIndex][series[ctx.datasetIndex].key];
               return ` ${ctx.dataset.label}: ${raw === 0 ? '0 (exact)' : raw.toExponential(2)}`;
             },
@@ -608,8 +633,12 @@ function drawStability(t: Theme): void {
   } as ChartConfiguration);
 }
 
-export function showStability(points: StabilityPoint[], k: number): void {
-  lastStability = { points, k };
+export function showStability(
+  points: StabilityPoint[],
+  k: number,
+  model: { precision: Precision; c: number } = { precision: 'double', c: NaN },
+): void {
+  lastStability = { points, k, ...model };
   drawStability(readTheme());
 }
 

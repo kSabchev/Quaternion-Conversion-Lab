@@ -13,7 +13,7 @@ import { withCharts } from './ui/chartsLazy';
 import { SWEEP_KS } from './ui/constants';
 import { renderInsights, renderSweepTable, setTableTimeMode, showResultsTable } from './ui/results';
 import { connectBatch, mountExplorer, refreshExplorer } from './ui/explorer';
-import { getStability, updateStability } from './ui/stability';
+import { getStability, mountPrecisionToggle, updateStability } from './ui/stability';
 import type { Counts } from './core/batch';
 import { copyMarkdown, downloadChart, downloadCsv } from './ui/export';
 import { $, $$ } from './util/dom';
@@ -317,6 +317,7 @@ renderSweepTable(null, SWEEP_KS);
 withCharts((c) => c.initCharts());
 mountExplorer(currentK);
 updateStability(currentK(), true);
+mountPrecisionToggle(currentK);
 mountSlew();
 mountLevelFilter();
 

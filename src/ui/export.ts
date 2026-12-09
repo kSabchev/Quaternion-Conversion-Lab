@@ -7,7 +7,7 @@ import { normConstraintShares } from '../core/theory';
 
 export interface ExportExtras {
   sweep: { n: number; points: { k: number; counts: Counts }[] } | null;
-  stability: { k: number; points: StabilityPoint[] } | null;
+  stability: { k: number; points: StabilityPoint[]; precision?: string } | null;
 }
 
 function environment(): string {
@@ -165,7 +165,7 @@ export function toCsv(r: RunResult, extras: ExportExtras = { sweep: null, stabil
     lines.push(
       [],
       [
-        `# accuracy vs pivot size: median and worst error |q - q_true| over 400 random axes, norm constraint k = ${extras.stability.k}`,
+        `# accuracy vs pivot size: median and worst error |q - q_true| over 400 random axes, norm constraint k = ${extras.stability.k}, ${extras.stability.precision ?? 'double'} precision`,
       ],
       [
         'q4',

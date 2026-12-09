@@ -17,6 +17,12 @@
   gap: 1rem;
   margin-bottom: 1rem;
 }
+.card__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 .card__head p {
   margin: 0.2rem 0 0;
   color: var(--text-secondary);
