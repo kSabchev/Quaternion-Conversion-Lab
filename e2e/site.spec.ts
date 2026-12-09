@@ -329,3 +329,20 @@ test('accuracy chart: single precision and the fitted error model', async ({ pag
   await expect(page.locator('#stability-prec')).toHaveText('double');
   expect(errors).toEqual([]);
 });
+
+test('noisy-matrix panel: computed on first open, optimal beats max value', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await expect(page.locator('#noisy-note')).toBeEmpty();
+  const panel = page.locator('.extra', { has: page.locator('#chart-noisy') });
+  await panel.locator('summary').click();
+  await expect(page.locator('#noisy-note')).toContainText('optimal quaternion is the most accurate');
+  await expect(page.locator('#noisy-note')).toContainText('Markley');
+  await expect
+    .poll(() => page.locator('#chart-noisy').evaluate((c: HTMLCanvasElement) => c.clientHeight))
+    .toBeGreaterThan(100);
+  // a new k re-runs the open study
+  await setK(page, '0.75');
+  await expect(page.locator('#noisy-note')).toContainText('k = 0.75');
+  expect(errors).toEqual([]);
+});

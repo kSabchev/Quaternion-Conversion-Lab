@@ -22,6 +22,7 @@ import { mountGlossary } from './ui/glossary';
 import { mountQuiz, showQuizResults } from './ui/quiz';
 import { mountLevelFilter, refreshLevelFilter, upgradeStaticExtras } from './ui/extra';
 import { mountSlew } from './ui/slew';
+import { mountNoisy, refreshNoisy } from './ui/noisy';
 import { BUILD, buildLink } from './build-info';
 import { fmtInt } from './util/format';
 
@@ -57,6 +58,7 @@ kIn.addEventListener('input', () => {
   kOut.value = currentK().toFixed(2);
   refreshExplorer();
   updateStability(currentK());
+  refreshNoisy();
   checkStale();
 });
 nSel.addEventListener('change', () => checkStale());
@@ -319,6 +321,7 @@ withCharts((c) => c.initCharts());
 mountExplorer(currentK);
 updateStability(currentK(), true);
 mountPrecisionToggle(currentK);
+mountNoisy(currentK);
 {
   const link = buildLink();
   $('#build-stamp').innerHTML = `Build ${link ? `<a href="${link}">${BUILD.sha}</a>` : BUILD.sha} · ${BUILD.date} ·

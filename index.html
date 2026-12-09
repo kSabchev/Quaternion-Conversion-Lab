@@ -392,6 +392,46 @@
           </div>
           <div
             data-extra="expert"
+            data-title="Noisy matrices: Markley's normalisation and the optimal quaternion"
+            data-meta="chart"
+            data-i18n-title="extra.noisy"
+            data-i18n-meta="extra.chart"
+          >
+            <p>
+              A measured or propagated matrix is only nearly a rotation. Here every element of an exact C gets
+              independent Gaussian noise of standard deviation σ, and four estimators are compared on the same noisy
+              matrices: max value (Shepperd gives the same set), the norm constraint, Markley's method (the max-value
+              candidate vector, normalised) and the optimal quaternion (Bar-Itzhack): the unit q whose matrix is closest
+              to C, found as the top eigenvector of a symmetric 4×4 matrix built from all nine elements.
+            </p>
+            <figure class="chart-card">
+              <div class="card__head">
+                <figcaption>
+                  <h3>Attitude error against matrix noise</h3>
+                  <p>
+                    Median over 300 random rotations per σ · rotation angle between the estimate and the truth, divided
+                    by σ: a flat line means the error is proportional to the noise
+                  </p>
+                </figcaption>
+                <button class="btn btn--small btn--ghost" type="button" data-png="noisy">PNG</button>
+              </div>
+              <div class="chart-box">
+                <canvas
+                  id="chart-noisy"
+                  role="img"
+                  aria-label="Chart of attitude error divided by the noise level, against the noise level"
+                ></canvas>
+              </div>
+              <p class="chart-note" id="noisy-note"></p>
+            </figure>
+            <p class="extra__foot">
+              References: F. L. Markley, Unit quaternion from rotation matrix, J. Guidance, Control, and Dynamics 31
+              (2008), 440–442. I. Y. Bar-Itzhack, New method for extracting the quaternion from a rotation matrix, J.
+              Guidance, Control, and Dynamics 23 (2000), 1085–1087.
+            </p>
+          </div>
+          <div
+            data-extra="expert"
             data-title="Sign jumps along a slew, and the one-line fix"
             data-meta="chart"
             data-i18n-title="extra.slew"

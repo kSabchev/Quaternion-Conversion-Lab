@@ -24,6 +24,7 @@ import { normConstraintShares, UNIFORM_SHARE } from '../core/theory';
 import { cssVar } from '../util/dom';
 import { UNIT_ROUNDOFF, type Precision, type StabilityPoint } from '../core/stability';
 import type { SlewPoint } from '../core/continuity';
+import type { NoisyPoint } from '../core/noisy';
 import { fmtMs, fmtPct } from '../util/format';
 
 declare module 'chart.js' {
@@ -716,6 +717,110 @@ export function showSlew(points: SlewPoint[], mode: 'raw' | 'fixed'): void {
   drawSlew(readTheme());
 }
 
+let lastNoisy: { points: NoisyPoint[]; k: number } | null = null;
+
+function drawNoisy(t: Theme): void {
+  if (!lastNoisy) return;
+  const { points, k } = lastNoisy;
+  const base = baseOptions(t);
+  const series = [
+    { key: 'max' as const, label: 'Max value / Shepperd', color: t.method.max, style: 'circle' as const, dash: [] },
+    {
+      key: 'norm' as const,
+      label: `Norm constraint (k = ${k})`,
+      color: t.method.norm,
+      style: 'rect' as const,
+      dash: [],
+    },
+    {
+      key: 'markley' as const,
+      label: 'Markley (= max value, normalised)',
+      color: t.text2,
+      style: 'line' as const,
+      dash: [5, 4],
+    },
+    { key: 'optimal' as const, label: 'Optimal (eigenvector)', color: t.text, style: 'triangle' as const, dash: [] },
+  ];
+  replace('noisy', 'chart-noisy', {
+    type: 'line',
+    data: {
+      datasets: series.map((sr) => ({
+        label: sr.label,
+        data: points.map((p) => ({ x: p.sigma, y: p.angle[sr.key] / p.sigma })),
+        borderColor: sr.color,
+        backgroundColor: sr.color,
+        borderWidth: sr.dash.length ? 1.5 : 2,
+        borderDash: sr.dash,
+        pointStyle: sr.style,
+        pointRadius: sr.dash.length ? 0 : 4,
+        pointHoverRadius: sr.dash.length ? 0 : 6,
+        pointBorderColor: sr.dash.length ? sr.color : t.surface,
+        pointBorderWidth: sr.dash.length ? 2 : 1.5,
+        pointHitRadius: 8,
+        tension: 0,
+      })),
+    },
+    options: {
+      ...base,
+      interaction: { mode: 'nearest', intersect: false, axis: 'x' },
+      scales: {
+        x: {
+          ...axisStyle(t),
+          type: 'logarithmic',
+          min: 1e-8,
+          max: 1e-2,
+          title: {
+            display: true,
+            text: 'noise σ per matrix element (log scale)',
+            color: t.text2,
+            font: { family: t.font, size: 11 },
+          },
+          ticks: {
+            ...axisStyle(t).ticks,
+            maxRotation: 0,
+            autoSkip: false,
+            callback: (v: string | number) => powerLabel(+v, 1),
+          },
+          grid: {
+            ...axisStyle(t).grid,
+            color: (c: { tick?: { value: number } }) =>
+              c.tick && powerLabel(c.tick.value, 1) ? t.grid : 'transparent',
+          },
+        },
+        y: {
+          ...axisStyle(t),
+          min: 0,
+          suggestedMax: 2.5,
+          title: {
+            display: true,
+            text: 'median attitude error ÷ σ',
+            color: t.text2,
+            font: { family: t.font, size: 11 },
+          },
+          ticks: { ...axisStyle(t).ticks, stepSize: 0.5 },
+        },
+      },
+      plugins: {
+        ...base.plugins,
+        legend: { ...base.plugins.legend, labels: { ...base.plugins.legend.labels, usePointStyle: true } },
+        tooltip: {
+          ...base.plugins.tooltip,
+          callbacks: {
+            title: (items) => `σ = ${(items[0].parsed.x ?? 0).toExponential(1)}`,
+            label: (ctx) =>
+              ` ${ctx.dataset.label}: ${(ctx.parsed.y ?? 0).toFixed(2)}·σ = ${((ctx.parsed.y ?? 0) * (ctx.parsed.x ?? 0)).toExponential(2)} rad`,
+          },
+        },
+      },
+    },
+  } as ChartConfiguration);
+}
+
+export function showNoisy(points: NoisyPoint[], k: number): void {
+  lastNoisy = { points, k };
+  drawNoisy(readTheme());
+}
+
 /** Re-read CSS colors and redraw everything (theme or presentation-mode change). */
 export function redrawAll(): void {
   const t = readTheme();
@@ -726,6 +831,7 @@ export function redrawAll(): void {
   drawSweep(t);
   drawStability(t);
   drawSlew(t);
+  drawNoisy(t);
 }
 
 export function chartPng(id: string): string | null {
