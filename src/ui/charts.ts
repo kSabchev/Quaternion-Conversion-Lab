@@ -82,9 +82,8 @@ function readTheme(): Theme {
   };
 }
 
-const SET_LABELS = ['Set 1 (q4)', 'Set 2 (q1)', 'Set 3 (q2)', 'Set 4 (q3)'];
 const SHORT_METHOD: Record<MethodId, string> = { max: 'Max value', shepperd: 'Shepperd', norm: 'Norm constraint' };
-// The two Results charts follow the language switch; the Insights charts stay in English.
+// Every chart follows the language switch (redrawAll runs on a change).
 const setLabelsL = () =>
   L('Set 1 (q4)|Set 2 (q1)|Set 3 (q2)|Set 4 (q3)', 'Набор 1 (q4)|Набор 2 (q1)|Набор 3 (q2)|Набор 4 (q3)').split('|');
 const shortMethodL = (m: MethodId) =>
@@ -378,7 +377,7 @@ function drawSweep(t: Theme): void {
   for (let s = 0; s < 4; s++) {
     datasets.push({
       type: 'line',
-      label: `${SET_LABELS[s]} (theory)`,
+      label: `${setLabelsL()[s]} (${L('theory', 'теория')})`,
       data: theoryKs.map((k, i) => ({ x: k, y: 100 * theory[i][s] })),
       borderColor: t.set[s],
       backgroundColor: t.set[s],
@@ -395,7 +394,7 @@ function drawSweep(t: Theme): void {
     for (let s = 0; s < 4; s++) {
       datasets.push({
         type: 'scatter',
-        label: `${SET_LABELS[s]} (simulated)`,
+        label: `${setLabelsL()[s]} (${L('simulated', 'симулация')})`,
         data: lastSweep.points.map((p) => ({ x: p.k, y: (100 * p.counts[s + 1]) / n })),
         backgroundColor: t.set[s],
         borderColor: t.surface,
@@ -419,7 +418,12 @@ function drawSweep(t: Theme): void {
           type: 'linear',
           min: 0.05,
           max: 1,
-          title: { display: true, text: 'threshold k', color: t.text2, font: { family: t.font, size: 11 } },
+          title: {
+            display: true,
+            text: L('threshold k', 'праг k'),
+            color: t.text2,
+            font: { family: t.font, size: 11 },
+          },
           ticks: {
             ...axisStyle(t).ticks,
             stepSize: 0.05,
@@ -464,7 +468,7 @@ function drawSweep(t: Theme): void {
               const s = ctx.datasetIndex % 4;
               const k = ctx.parsed.x ?? 0;
               const th = normConstraintShares(k)[s] * 100;
-              return ` ${SET_LABELS[s]}: ${(ctx.parsed.y ?? 0).toFixed(2)} % (theory ${th.toFixed(2)} %)`;
+              return ` ${setLabelsL()[s]}: ${(ctx.parsed.y ?? 0).toFixed(2)} % (${L('theory', 'теория')} ${th.toFixed(2)} %)`;
             },
           },
         },
@@ -522,9 +526,24 @@ function drawStability(t: Theme): void {
   const u = UNIT_ROUNDOFF[precision];
   const base = baseOptions(t);
   const series = [
-    { key: 'forced1' as const, label: 'Always set 1 (q4 first)', color: t.naive, style: 'triangle' as const },
-    { key: 'max' as const, label: 'Max value / Shepperd', color: t.method.max, style: 'circle' as const },
-    { key: 'norm' as const, label: `Norm constraint (k = ${k})`, color: t.method.norm, style: 'rect' as const },
+    {
+      key: 'forced1' as const,
+      label: L('Always set 1 (q4 first)', 'Винаги набор 1 (първо q4)'),
+      color: t.naive,
+      style: 'triangle' as const,
+    },
+    {
+      key: 'max' as const,
+      label: L('Max value / Shepperd', 'Макс. стойност / Шепърд'),
+      color: t.method.max,
+      style: 'circle' as const,
+    },
+    {
+      key: 'norm' as const,
+      label: `${L('Norm constraint', 'Ограничение по норма')} (k = ${k})`,
+      color: t.method.norm,
+      style: 'rect' as const,
+    },
   ];
   replace('stability', 'chart-stability', {
     type: 'line',
@@ -548,7 +567,7 @@ function drawStability(t: Theme): void {
           Number.isFinite(modelC)
             ? [
                 {
-                  label: `Model ${modelC.toFixed(precision === 'double' ? 2 : 3)}·u/q4²`,
+                  label: `${L('Model', 'Модел')} ${modelC.toFixed(precision === 'double' ? 2 : 3)}·u/q4²`,
                   data: points.map((p) => ({ x: p.q4, y: Math.min(2, Math.max(FLOOR, (modelC * u) / (p.q4 * p.q4))) })),
                   borderColor: t.text2,
                   backgroundColor: t.text2,
@@ -583,7 +602,10 @@ function drawStability(t: Theme): void {
           },
           title: {
             display: true,
-            text: 'scalar part q4 of the rotation (log scale, smaller to the right)',
+            text: L(
+              'scalar part q4 of the rotation (log scale, smaller to the right)',
+              'скаларна част q4 на завъртането (логаритмична скала, по-малки вдясно)',
+            ),
             color: t.text2,
             font: { family: t.font, size: 11 },
           },
@@ -606,7 +628,7 @@ function drawStability(t: Theme): void {
           },
           title: {
             display: true,
-            text: 'error ‖q − q_true‖ (median, log scale)',
+            text: L('error ‖q − q_true‖ (median, log scale)', 'грешка ‖q − q_true‖ (медиана, логаритмична скала)'),
             color: t.text2,
             font: { family: t.font, size: 11 },
           },
@@ -625,7 +647,7 @@ function drawStability(t: Theme): void {
               if (ctx.datasetIndex >= series.length)
                 return ` ${ctx.dataset.label}: ${(ctx.parsed.y ?? 0).toExponential(2)}`;
               const raw = points[ctx.dataIndex][series[ctx.datasetIndex].key];
-              return ` ${ctx.dataset.label}: ${raw === 0 ? '0 (exact)' : raw.toExponential(2)}`;
+              return ` ${ctx.dataset.label}: ${raw === 0 ? L('0 (exact)', '0 (точно)') : raw.toExponential(2)}`;
             },
           },
         },
@@ -650,7 +672,7 @@ function drawSlew(t: Theme): void {
   const { points, mode } = lastSlew;
   const base = baseOptions(t);
   const comps = [
-    { i: 3, label: 'q4 (scalar)', color: t.set[0] },
+    { i: 3, label: L('q4 (scalar)', 'q4 (скаларна част)'), color: t.set[0] },
     { i: 0, label: 'q1', color: t.set[1] },
   ];
   const jump = points.find((p) => p.jump);
@@ -683,7 +705,12 @@ function drawSlew(t: Theme): void {
           min: 0,
           max: 360,
           ticks: { ...axisStyle(t).ticks, stepSize: 45, callback: (v: string | number) => `${v}°` },
-          title: { display: true, text: 'slew angle about x', color: t.text2, font: { family: t.font, size: 11 } },
+          title: {
+            display: true,
+            text: L('slew angle about x', 'ъгъл на завъртане около x'),
+            color: t.text2,
+            font: { family: t.font, size: 11 },
+          },
         },
         y: {
           ...axisStyle(t),
@@ -694,16 +721,28 @@ function drawSlew(t: Theme): void {
             stepSize: 0.5,
             callback: (v: string | number) => (Math.abs(+v * 2 - Math.round(+v * 2)) < 1e-9 ? String(+v) : ''),
           },
-          title: { display: true, text: 'quaternion component', color: t.text2, font: { family: t.font, size: 11 } },
+          title: {
+            display: true,
+            text: L('quaternion component', 'компонент на кватерниона'),
+            color: t.text2,
+            font: { family: t.font, size: 11 },
+          },
         },
       },
       plugins: {
         ...base.plugins,
-        kMarker: jump ? { k: jump.deg, color: t.text2, label: mode === 'raw' ? 'sign jump' : 'fixed here' } : {},
+        kMarker: jump
+          ? {
+              k: jump.deg,
+              color: t.text2,
+              label: mode === 'raw' ? L('sign jump', 'скок на знака') : L('fixed here', 'поправено тук'),
+            }
+          : {},
         tooltip: {
           ...base.plugins.tooltip,
           callbacks: {
-            title: (items) => `${items[0].parsed.x}° · equation set ${points[items[0].dataIndex].set}`,
+            title: (items) =>
+              `${items[0].parsed.x}° · ${L('equation set', 'набор уравнения')} ${points[items[0].dataIndex].set}`,
             label: (ctx) => ` ${ctx.dataset.label}: ${(ctx.parsed.y ?? 0).toFixed(3)}`,
           },
         },
@@ -724,22 +763,34 @@ function drawNoisy(t: Theme): void {
   const { points, k } = lastNoisy;
   const base = baseOptions(t);
   const series = [
-    { key: 'max' as const, label: 'Max value / Shepperd', color: t.method.max, style: 'circle' as const, dash: [] },
+    {
+      key: 'max' as const,
+      label: L('Max value / Shepperd', 'Макс. стойност / Шепърд'),
+      color: t.method.max,
+      style: 'circle' as const,
+      dash: [],
+    },
     {
       key: 'norm' as const,
-      label: `Norm constraint (k = ${k})`,
+      label: `${L('Norm constraint', 'Ограничение по норма')} (k = ${k})`,
       color: t.method.norm,
       style: 'rect' as const,
       dash: [],
     },
     {
       key: 'markley' as const,
-      label: 'Markley (= max value, normalised)',
+      label: L('Markley (= max value, normalised)', 'Маркли (= макс. стойност, нормализирана)'),
       color: t.text2,
       style: 'line' as const,
       dash: [5, 4],
     },
-    { key: 'optimal' as const, label: 'Optimal (eigenvector)', color: t.text, style: 'triangle' as const, dash: [] },
+    {
+      key: 'optimal' as const,
+      label: L('Optimal (eigenvector)', 'Оптимален (собствен вектор)'),
+      color: t.text,
+      style: 'triangle' as const,
+      dash: [],
+    },
   ];
   replace('noisy', 'chart-noisy', {
     type: 'line',
@@ -771,7 +822,7 @@ function drawNoisy(t: Theme): void {
           max: 1e-2,
           title: {
             display: true,
-            text: 'noise σ per matrix element (log scale)',
+            text: L('noise σ per matrix element (log scale)', 'шум σ във всеки елемент (логаритмична скала)'),
             color: t.text2,
             font: { family: t.font, size: 11 },
           },
@@ -793,7 +844,7 @@ function drawNoisy(t: Theme): void {
           suggestedMax: 2.5,
           title: {
             display: true,
-            text: 'median attitude error ÷ σ',
+            text: L('median attitude error ÷ σ', 'медианна грешка в ориентацията ÷ σ'),
             color: t.text2,
             font: { family: t.font, size: 11 },
           },

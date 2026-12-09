@@ -40,7 +40,7 @@ const QUESTIONS: Question[] = [
     ask: () =>
       L(
         'With k = 0.25, which equation set will the norm constraint pick most often?',
-        'При k = 0,25 кой набор уравнения ще избира най-често ограничението по норма?',
+        'При k = 0.25 кой набор уравнения ще избира най-често ограничението по норма?',
       ),
     options: () =>
       L('Set 1 (q₄)|Set 2 (q₁)|Set 3 (q₂)|All equally', 'Набор 1 (q₄)|Набор 2 (q₁)|Набор 3 (q₂)|Всички еднакво').split(
@@ -50,7 +50,7 @@ const QUESTIONS: Question[] = [
     why: () =>
       L(
         'It tests set 1 first and accepts it whenever |q₄| > 0.25, which is true for about 68.5 % of rotations.',
-        'То проверява набор 1 първо и го приема винаги когато |q₄| > 0,25, което е вярно за около 68,5 % от завъртанията.',
+        'То проверява набор 1 първо и го приема винаги когато |q₄| > 0.25, което е вярно за около 68.5 % от завъртанията.',
       ),
     measured: (r) =>
       L(`set 1: ${fmtPct(r.methods.norm.counts[1] / r.n)}`, `набор 1: ${fmtPct(r.methods.norm.counts[1] / r.n)}`),
@@ -81,7 +81,7 @@ const QUESTIONS: Question[] = [
     ask: () =>
       L(
         'How often will the norm constraint (k = 0.25) reach its "error" branch, where no set qualifies?',
-        'Колко често ограничението по норма (k = 0,25) ще стига до клона „грешка“, където нито един набор не е подходящ?',
+        'Колко често ограничението по норма (k = 0.25) ще стига до клона „грешка“, където нито един набор не е подходящ?',
       ),
     options: () => ['0 %', '≈ 1 %', '≈ 6 %', '≈ 25 %'],
     correct: 0,

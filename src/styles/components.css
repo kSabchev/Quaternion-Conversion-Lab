@@ -411,6 +411,9 @@ table.data .sub {
   font-weight: 650;
   margin: 0;
   font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- charts ---------- */
@@ -969,14 +972,6 @@ table.data--compact td {
   color: var(--text-primary);
   background: var(--surface-2);
 }
-.lang-note {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  border-left: 3px solid var(--border-strong);
-  padding-left: 0.75rem;
-  margin: -0.5rem 0 1.25rem;
-}
-
 /* ---------- results summary ---------- */
 .summary {
   margin-bottom: 1.25rem;

@@ -1,27 +1,39 @@
 import { noisyStudy, type NoisyPoint } from '../core/noisy';
 import { logspace } from '../core/stability';
 import { $, tex } from '../util/dom';
+import { L, onLangChange } from '../i18n';
 import { withCharts } from './chartsLazy';
 
 const SIGMAS = logspace(-8, -2, 2);
 let lastK: number | null = null;
+let lastRender: { points: NoisyPoint[]; k: number } | null = null;
 let getK: () => number = () => 0.25;
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 function render(points: NoisyPoint[], k: number): void {
+  lastRender = { points, k };
   withCharts((c) => c.showNoisy(points, k));
   const maxOverOpt = mean(points.map((p) => p.angle.max / p.angle.optimal));
   const normOverMax = mean(points.map((p) => p.angle.norm / p.angle.max));
   const drift = mean(points.map((p) => p.normErr.max / p.sigma));
-  $('#noisy-note').innerHTML = `
-    Every error grows in proportion to the noise ${tex('\\sigma')}. The optimal quaternion is the most accurate; max value
+  const kk = `k = ${k}`;
+  const d = drift.toFixed(2);
+  $('#noisy-note').innerHTML = L(
+    `Every error grows in proportion to the noise ${tex('\\sigma')}. The optimal quaternion is the most accurate; max value
     (and Shepperd) are about ${maxOverOpt.toFixed(1)}× worse, because they use only the three off-diagonal sums of one
     equation set. Markley's line lies exactly on max value: normalising does not change the direction. The norm
-    constraint (k = ${k}) is about ${normOverMax.toFixed(1)}× worse than max value, because it can accept a pivot as small
+    constraint (${kk}) is about ${normOverMax.toFixed(1)}× worse than max value, because it can accept a pivot as small
     as ${tex('\\sqrt{k}/2')}, and noise is divided by the pivot. Without normalisation, max value returns
-    ${tex('\\big||q| - 1\\big| \\approx ' + drift.toFixed(2) + '\\,\\sigma')}; Markley and optimal give ${tex('|q| = 1')}
-    to rounding.`;
+    ${tex('\\big||q| - 1\\big| \\approx ' + d + '\\,\\sigma')}; Markley and optimal give ${tex('|q| = 1')} to rounding.`,
+    `Всяка грешка расте пропорционално на шума ${tex('\\sigma')}. Оптималният кватернион е най-точен; максималната
+    стойност (и Шепърд) са около ${maxOverOpt.toFixed(1)} пъти по-неточни, защото използват само трите извъндиагонални
+    суми на един набор уравнения. Линията на Маркли лежи точно върху тази на максималната стойност: нормализирането не
+    променя посоката. Ограничението по норма (${kk}) е около ${normOverMax.toFixed(1)} пъти по-неточно от максималната
+    стойност, защото може да приеме опорен компонент едва ${tex('\\sqrt{k}/2')}, а шумът се дели на опорния компонент.
+    Без нормализиране максималната стойност дава ${tex('\\big||q| - 1\\big| \\approx ' + d + '\\,\\sigma')}; Маркли и
+    оптималният метод дават ${tex('|q| = 1')} до закръгляне.`,
+  );
 }
 
 function compute(): void {
@@ -48,3 +60,7 @@ export function refreshNoisy(): void {
   if (panel?.open) compute();
   else lastK = null;
 }
+
+onLangChange(() => {
+  if (lastRender) render(lastRender.points, lastRender.k);
+});

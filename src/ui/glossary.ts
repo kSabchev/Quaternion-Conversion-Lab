@@ -57,7 +57,7 @@ const DEFS: Record<TermId, () => string> = {
   median: () =>
     L(
       'The middle value after sorting. Unlike the mean, one unusually slow repetition does not move it.',
-      'Средната стойност след сортиране. За разлика от средноаритметичното, едно необичайно бавно повторение не я променя.',
+      'Стойността по средата след сортиране. За разлика от средноаритметичното, едно необичайно бавно повторение не я променя.',
     ),
 };
 

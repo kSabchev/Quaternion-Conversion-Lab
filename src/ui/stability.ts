@@ -1,5 +1,6 @@
 import { fitSet1Model, logspace, stabilityStudy, type Precision, type StabilityPoint } from '../core/stability';
 import { $, $$, tex } from '../util/dom';
+import { L, onLangChange } from '../i18n';
 import { withCharts } from './chartsLazy';
 
 const Q4S = logspace(-10, 0, 4);
@@ -22,19 +23,33 @@ const offDeg = (q4: number) => 180 - (360 / Math.PI) * Math.acos(q4);
 function render(points: StabilityPoint[], k: number): void {
   const c = fitSet1Model(points, precision);
   withCharts((ch) => ch.showStability(points, k, { precision, c }));
-  $('#stability-prec').textContent = precision;
-  const modelLine = `The dashed line is the model ${tex(`\\text{error} \\approx c\\,u/q_4^2`)} with the unit roundoff
-    ${tex(`u = 2^{${precision === 'double' ? -53 : -24}}`)} and ${tex(`c = ${c.toFixed(precision === 'double' ? 2 : 3)}`)}
-    fitted to the sloped part. The constant depends on how ${tex('C')} itself was rounded, so it differs between precisions.`;
+  $('#stability-prec').textContent = precision === 'double' ? L('double', 'двойна') : L('single', 'единична');
+  const cTex = tex(`c = ${c.toFixed(precision === 'double' ? 2 : 3)}`);
+  const uTex = tex(`u = 2^{${precision === 'double' ? -53 : -24}}`);
+  const modelLine = L(
+    `The dashed line is the model ${tex(`\\text{error} \\approx c\\,u/q_4^2`)} with the unit roundoff ${uTex} and ${cTex}
+    fitted to the sloped part. The constant depends on how ${tex('C')} itself was rounded, so it differs between precisions.`,
+    `Пунктирът е моделът ${tex(`\\text{грешка} \\approx c\\,u/q_4^2`)} с единицата за закръгляне ${uTex} и ${cTex},
+    напасната към наклонената част. Константата зависи от това как е закръглена самата ${tex('C')}, затова е различна
+    за двете точности.`,
+  );
   if (precision === 'single') {
     const bad = [...points].reverse().find((p) => p.forced1 > 1e-4);
     const badW = [...points].reverse().find((p) => p.forced1Worst > 1e-4);
-    $('#stability-note').innerHTML = `
-      In single precision (float32, as on many flight computers and GPUs) the same growth starts from
-      ${tex('u \\approx 6 \\times 10^{-8}')}. The median error of set 1 exceeds ${tex('10^{-4}')} (about 0.01°) below
-      ${tex('q_4 \\approx ' + (bad ? bad.q4.toPrecision(1) : '—'))}, within ${bad ? offDeg(bad.q4).toFixed(1) : '—'}° of a
-      180° turn; the worst of 400 axes already below ${tex('q_4 \\approx ' + (badW ? badW.q4.toPrecision(1) : '—'))}
-      (${badW ? offDeg(badW.q4).toFixed(1) : '—'}°). The other methods stay at float32 precision everywhere. ${modelLine}`;
+    const q4b = tex('q_4 \\approx ' + (bad ? bad.q4.toPrecision(1) : '—'));
+    const q4w = tex('q_4 \\approx ' + (badW ? badW.q4.toPrecision(1) : '—'));
+    const db = bad ? offDeg(bad.q4).toFixed(1) : '—';
+    const dw = badW ? offDeg(badW.q4).toFixed(1) : '—';
+    $('#stability-note').innerHTML = L(
+      `In single precision (float32, as on many flight computers and GPUs) the same growth starts from
+      ${tex('u \\approx 6 \\times 10^{-8}')}. The median error of set 1 exceeds ${tex('10^{-4}')} (about 0.01°) below ${q4b},
+      within ${db}° of a 180° turn; the worst of 400 axes already below ${q4w} (${dw}°). The other methods stay at float32
+      precision everywhere. ${modelLine}`,
+      `С единична точност (float32, както в много бордови компютри и графични процесори) същият растеж започва от
+      ${tex('u \\approx 6 \\times 10^{-8}')}. Медианната грешка на набор 1 надхвърля ${tex('10^{-4}')} (около 0.01°) под ${q4b},
+      т.е. на ${db}° от завъртане на 180°; най-лошата от 400 оси — още под ${q4w} (${dw}°). Другите методи остават на
+      точността на float32 навсякъде. ${modelLine}`,
+    );
     renderTable(points, k);
     return;
   }
@@ -42,27 +57,36 @@ function render(points: StabilityPoint[], k: number): void {
   // first q4 at which "always set 1" is worse than 1e-8 (single-precision territory)
   const bad = [...points].reverse().find((p) => p.forced1 > 1e-8);
   const at1e4 = points.find((p) => Math.abs(Math.log10(p.q4) + 4) < 1e-9);
-  $('#stability-note').innerHTML = `
-    With ${tex('q_4')} first (equation set 1), the error grows about 100× for every factor 10 that ${tex('q_4')} shrinks.
-    The pivot comes from ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')}, a sum that cancels down to a tiny number, so its rounding
-    error is magnified by about ${tex('1/q_4^2')}. At ${tex('q_4 = 10^{-4}')} the error is already ${at1e4 ? tex(texSci(at1e4.forced1)) : '—'}${
-      bad
-        ? `, and below
-    ${tex('q_4 \\approx ' + sci(bad.q4).replace('e', '\\times 10^{') + '}')} it exceeds ${tex('10^{-8}')}`
-        : ''
-    }. Max value, Shepperd and
-    norm constraint switch to a larger pivot and stay at machine precision (about ${tex('10^{-16}')}) over the whole range. The norm constraint's
-    smaller guaranteed pivot (${tex('\\ge \\sqrt{k}/2')}) costs nothing measurable. The chart shows the median of
-    400 random axes per point; the worst case, in the table, is a few times larger and follows the same trend
-    (worst for max value and norm constraint over all points: ${tex(texSci(Math.max(...points.map((p) => Math.max(p.maxWorst, p.normWorst)))))}).
-    ${modelLine}`;
+  const errAt = at1e4 ? tex(texSci(at1e4.forced1)) : '—';
+  const below = bad ? tex('q_4 \\approx ' + sci(bad.q4).replace('e', '\\times 10^{') + '}') : '';
+  const worst = tex(texSci(Math.max(...points.map((p) => Math.max(p.maxWorst, p.normWorst)))));
+  $('#stability-note').innerHTML = L(
+    `With ${tex('q_4')} first (equation set 1), the error grows about 100× for every factor 10 that ${tex('q_4')} shrinks.
+    The pivot comes from ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')}, a sum that cancels down to a tiny number, so its
+    rounding error is magnified by about ${tex('1/q_4^2')}. At ${tex('q_4 = 10^{-4}')} the error is already
+    ${errAt}${bad ? `, and below ${below} it exceeds ${tex('10^{-8}')}` : ''}. Max value, Shepperd and norm constraint switch
+    to a larger pivot and stay at machine precision (about ${tex('10^{-16}')}) over the whole range. The norm constraint's
+    smaller guaranteed pivot (${tex('\\ge \\sqrt{k}/2')}) costs nothing measurable. The chart shows the median of 400 random
+    axes per point; the worst case, in the table, is a few times larger and follows the same trend (worst for max value and
+    norm constraint over all points: ${worst}). ${modelLine}`,
+    `Когато се започва с ${tex('q_4')} (набор уравнения 1), грешката нараства около 100 пъти при всяко десетократно
+    намаляване на ${tex('q_4')}. Опорният член идва от ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')} — сума, която се
+    съкращава до много малко число, затова грешката ѝ от закръгляне се усилва около ${tex('1/q_4^2')} пъти. При
+    ${tex('q_4 = 10^{-4}')} грешката вече е ${errAt}${bad ? `, а под ${below} надхвърля ${tex('10^{-8}')}` : ''}.
+    Максималната стойност, Шепърд и ограничението по норма преминават към по-голям опорен компонент и остават на
+    машинната точност (около ${tex('10^{-16}')}) в целия диапазон. По-малкият гарантиран опорен компонент на
+    ограничението по норма (${tex('\\ge \\sqrt{k}/2')}) не струва нищо измеримо. Графиката показва медианата от 400
+    случайни оси за всяка точка; най-лошият случай, в таблицата, е няколко пъти по-голям и следва същата тенденция
+    (най-лошо за максималната стойност и ограничението по норма във всички точки: ${worst}). ${modelLine}`,
+  );
   renderTable(points, k);
 }
 
 function renderTable(points: StabilityPoint[], k: number): void {
+  const mw = `<span class="sub">${L('median / worst', 'медиана / най-лошо')}</span>`;
   $('#stability-table').innerHTML = `
   <table class="data data--compact">
-    <thead><tr><th>q4</th><th>Always set 1<span class="sub">median / worst</span></th><th>Max value / Shepperd<span class="sub">median / worst</span></th><th>Norm constraint (k = ${k})<span class="sub">median / worst</span></th></tr></thead>
+    <thead><tr><th>q4</th><th>${L('Always set 1', 'Винаги набор 1')}${mw}</th><th>${L('Max value / Shepperd', 'Макс. стойност / Шепърд')}${mw}</th><th>${L('Norm constraint', 'Ограничение по норма')} (k = ${k})${mw}</th></tr></thead>
     <tbody>${points
       .filter((_, i) => i % 2 === 0)
       .map(
@@ -103,3 +127,7 @@ export function updateStability(k: number, immediate = false): void {
   if (immediate) run();
   else timer = window.setTimeout(run, 120);
 }
+
+onLangChange(() => {
+  if (last) render(last.points, last.k);
+});

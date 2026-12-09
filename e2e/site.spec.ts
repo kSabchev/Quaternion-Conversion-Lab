@@ -158,14 +158,14 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
   await expect(page.locator('body')).not.toHaveClass(/present/);
 });
 
-test('Bulgarian: the problem, the results and the language choice', async ({ page }) => {
+test('Bulgarian: the problem, the theory, the results and the language choice', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
   await expect(page.locator('#problem-title')).toHaveText('Задачата');
   await expect(page.locator('#problem-body')).toContainText('Генерирайте');
-  await expect(page.locator('.lang-note')).toBeVisible();
+  await expect(page.locator('#theory-body')).toContainText('Четирите набора уравнения');
   await quickRun(page);
   await expect(page.locator('#results-summary')).toContainText('Отговорът в три реда');
   await expect(page.locator('#results-table')).toContainText('Набор 1');
@@ -174,7 +174,7 @@ test('Bulgarian: the problem, the results and the language choice', async ({ pag
   await expect(page.locator('#problem-title')).toHaveText('Задачата');
   await page.locator('#lang-toggle').click();
   await expect(page.locator('#problem-title')).toHaveText('The problem');
-  await expect(page.locator('.lang-note')).toBeHidden();
+  await expect(page.locator('#theory-body')).toContainText('The four equation sets');
   expect(errors).toEqual([]);
 });
 

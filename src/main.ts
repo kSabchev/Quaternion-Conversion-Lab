@@ -90,10 +90,14 @@ $('#ctl-reseed').addEventListener('click', () => {
   seedIn.value = String(Math.floor(Math.random() * 1e9));
 });
 
-function setProgress(fraction: number, label: string): void {
+/** The label is a function so the last message follows a language switch. */
+let progressLabel: (() => string) | null = null;
+
+function setProgress(fraction: number, label: () => string): void {
   $('#progress').hidden = false;
   $('#progress-fill').style.width = `${(fraction * 100).toFixed(1)}%`;
-  $('#progress-label').textContent = label;
+  progressLabel = label;
+  $('#progress-label').textContent = label();
 }
 
 async function run(): Promise<void> {
@@ -106,22 +110,33 @@ async function run(): Promise<void> {
   const runButtons = [runBtn, ...$$('[data-action="quick-run"]')] as HTMLButtonElement[];
   runButtons.forEach((b) => (b.disabled = true));
   $('#run-error').hidden = true;
-  setProgress(0, `Generating ${fmtInt(n)} rotations…`);
+  setProgress(0, () => L(`Generating ${fmtInt(n)} rotations…`, `Генериране на ${fmtInt(n)} завъртания…`));
 
   try {
     const result = await client.run(n, seed, k, reps, (phase, done, total) => {
       if (phase === 'generate')
-        setProgress(0.6 * (done / total), `Generating rotations: ${fmtInt(done)} / ${fmtInt(total)}`);
+        setProgress(0.6 * (done / total), () =>
+          L(
+            `Generating rotations: ${fmtInt(done)} / ${fmtInt(total)}`,
+            `Генериране: ${fmtInt(done)} / ${fmtInt(total)}`,
+          ),
+        );
       else if (phase === 'benchmark')
-        setProgress(0.6 + 0.3 * (done / total), `Timing the methods: pass ${done} of ${total}`);
+        setProgress(0.6 + 0.3 * (done / total), () =>
+          L(`Timing the methods: pass ${done} of ${total}`, `Измерване на методите: изпълнение ${done} от ${total}`),
+        );
       else
-        setProgress(
-          0.9 + 0.1 * (done / total),
-          `Branch-prediction test, method ${done + 1} of ${total}: timing sorted vs random order…`,
+        setProgress(0.9 + 0.1 * (done / total), () =>
+          L(
+            `Branch-prediction test, method ${done + 1} of ${total}: timing sorted vs random order…`,
+            `Тест за предсказване на разклонения, метод ${done + 1} от ${total}: подреден срещу случаен ред…`,
+          ),
         );
     });
     lastResult = result;
-    setProgress(1, `Done: ${fmtInt(n)} rotations, seed ${seed}.`);
+    setProgress(1, () =>
+      L(`Done: ${fmtInt(n)} rotations, seed ${seed}.`, `Готово: ${fmtInt(n)} завъртания, начално число ${seed}.`),
+    );
     showResultsTable(result);
     showQuizResults(result);
     refreshLevelFilter();
@@ -192,10 +207,14 @@ document.addEventListener('click', async (e) => {
   switch (t.dataset.export) {
     case 'csv':
       downloadCsv(lastResult, { sweep: lastSweep, stability: getStability() });
-      flash('CSV downloaded');
+      flash(L('CSV downloaded', 'CSV файлът е изтеглен'));
       break;
     case 'markdown':
-      flash((await copyMarkdown(lastResult)) ? 'Markdown table copied' : 'Clipboard not available');
+      flash(
+        (await copyMarkdown(lastResult))
+          ? L('Markdown table copied', 'Таблицата е копирана като Markdown')
+          : L('Clipboard not available', 'Клипбордът не е достъпен'),
+      );
       break;
     case 'print':
       window.print();
@@ -302,6 +321,7 @@ function renderLangButton(): void {
 $('#lang-toggle').addEventListener('click', () => setLang(getLang() === 'bg' ? 'en' : 'bg'));
 onLangChange(() => {
   renderLangButton();
+  if (progressLabel && !$('#progress').hidden) $('#progress-label').textContent = progressLabel();
   refreshLevelFilter();
   checkStale();
   withCharts((c) => c.redrawAll());
@@ -324,8 +344,12 @@ mountPrecisionToggle(currentK);
 mountNoisy(currentK);
 {
   const link = buildLink();
-  $('#build-stamp').innerHTML = `Build ${link ? `<a href="${link}">${BUILD.sha}</a>` : BUILD.sha} · ${BUILD.date} ·
-    cite with <a href="https://github.com/kSabchev/Quaternion-Conversion-Lab/blob/develop/CITATION.cff">CITATION.cff</a>`;
+  const stamp = () =>
+    ($('#build-stamp').innerHTML =
+      `${L('Build', 'Версия')} ${link ? `<a href="${link}">${BUILD.sha}</a>` : BUILD.sha} · ${BUILD.date} ·
+    ${L('cite with', 'за цитиране:')} <a href="https://github.com/kSabchev/Quaternion-Conversion-Lab/blob/develop/CITATION.cff">CITATION.cff</a>`);
+  stamp();
+  onLangChange(stamp);
 }
 mountSlew();
 mountLevelFilter();

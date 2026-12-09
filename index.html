@@ -20,11 +20,11 @@
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
 
     <header class="topbar" role="banner">
       <div class="topbar__inner">
-        <a class="brand" href="#top" aria-label="Quaternion Conversion Lab, back to top">
+        <a class="brand" href="#top" data-i18n-label="a11y.brand" aria-label="Quaternion Conversion Lab, back to top">
           <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo" /></svg>
           <span>Quaternion Conversion Lab</span>
         </a>
@@ -56,6 +56,7 @@
             class="icon-btn"
             href="https://github.com/kSabchev/Quaternion-Conversion-Lab"
             title="Source code on GitHub"
+            data-i18n-title="a11y.github"
             target="_blank"
             rel="noopener"
           >
@@ -64,15 +65,28 @@
                 d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"
               />
             </svg>
-            <span class="visually-hidden">Source code on GitHub</span>
+            <span class="visually-hidden" data-i18n="a11y.github2">Source code on GitHub</span>
           </a>
-          <button class="icon-btn" id="present-toggle" type="button" aria-pressed="false" title="Presentation mode (P)">
+          <button
+            class="icon-btn"
+            id="present-toggle"
+            type="button"
+            aria-pressed="false"
+            title="Presentation mode (P)"
+            data-i18n-title="a11y.present"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3z M8 20h8 M12 16v4" /></svg>
-            <span class="visually-hidden">Presentation mode</span>
+            <span class="visually-hidden" data-i18n="a11y.present2">Presentation mode</span>
           </button>
-          <button class="icon-btn" id="theme-toggle" type="button" title="Switch light / dark theme">
+          <button
+            class="icon-btn"
+            id="theme-toggle"
+            type="button"
+            title="Switch light / dark theme"
+            data-i18n-title="a11y.theme"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
-            <span class="visually-hidden">Switch theme</span>
+            <span class="visually-hidden" data-i18n="a11y.theme2">Switch theme</span>
           </button>
         </div>
       </div>
@@ -134,7 +148,6 @@
           <span class="section-num">02</span>
           <h2 id="theory-title" data-i18n="section.theory">Theory</h2>
         </header>
-        <p class="lang-note" data-lang-only="bg" data-i18n="note.english" hidden></p>
         <div id="theory-body"></div>
       </section>
 
@@ -144,23 +157,25 @@
           <span class="section-num">03</span>
           <h2 id="experiment-title" data-i18n="section.experiment">Experiment</h2>
         </header>
-        <p class="section-lede">
+        <p class="section-lede" data-i18n="exp.lede">
           Generate random rotation matrices, then let each method choose an equation set for every matrix. All three
           methods read the same matrices. Each is timed over several repetitions, after a warm-up pass.
         </p>
         <div id="quiz"></div>
         <form class="controls card" id="controls" novalidate>
           <div class="field">
-            <label for="ctl-n">Number of rotations <span class="field__hint">N</span></label>
+            <label for="ctl-n"
+              ><span data-i18n="exp.n">Number of rotations</span> <span class="field__hint">N</span></label
+            >
             <select id="ctl-n" name="n">
               <option value="10000">10,000</option>
               <option value="100000">100,000</option>
               <option value="1000000" selected>1,000,000</option>
-              <option value="2000000" data-heavy>2,000,000 (≈ 200 MB memory)</option>
+              <option value="2000000" data-heavy data-i18n="exp.n2m">2,000,000 (≈ 200 MB memory)</option>
             </select>
           </div>
           <div class="field">
-            <label for="ctl-seed">Random seed</label>
+            <label for="ctl-seed" data-i18n="exp.seed">Random seed</label>
             <div class="field__row">
               <input
                 id="ctl-seed"
@@ -172,12 +187,20 @@
                 step="1"
                 value="12345"
               />
-              <button class="btn btn--small btn--ghost" type="button" id="ctl-reseed" title="New random seed">↻</button>
+              <button
+                class="btn btn--small btn--ghost"
+                type="button"
+                id="ctl-reseed"
+                title="New random seed"
+                data-i18n-title="exp.reseed"
+              >
+                ↻
+              </button>
             </div>
           </div>
           <div class="field field--wide">
             <label for="ctl-k"
-              >Norm-constraint threshold
+              ><span data-i18n="exp.k">Norm-constraint threshold</span>
               <span class="field__hint">k = <output id="ctl-k-out" for="ctl-k">0.25</output></span></label
             >
             <input id="ctl-k" name="k" type="range" min="0.05" max="1" step="0.05" value="0.25" />
@@ -186,7 +209,7 @@
             </div>
           </div>
           <div class="field">
-            <label for="ctl-reps">Timed repetitions</label>
+            <label for="ctl-reps" data-i18n="exp.reps">Timed repetitions</label>
             <select id="ctl-reps" name="reps">
               <option value="3">3</option>
               <option value="5" selected>5</option>
@@ -194,7 +217,7 @@
             </select>
           </div>
           <div class="controls__run">
-            <button class="btn btn--primary" type="submit" id="ctl-run">Run experiment</button>
+            <button class="btn btn--primary" type="submit" id="ctl-run" data-i18n="exp.run">Run experiment</button>
           </div>
           <div class="progress" id="progress" hidden>
             <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
@@ -208,26 +231,26 @@
             data-title="Why timed repetitions, and what the times include"
             data-i18n-title="extra.timing"
           >
-            <p>
+            <p data-i18n="exp.t1">
               A single timing in the browser is not reliable. The same work on the same matrices can take twice as long
               from one pass to the next, because of garbage collection, CPU frequency changes and other programs. One
               measurement could make one method look faster than another by chance.
             </p>
             <ul>
-              <li>
+              <li data-i18n="exp.t2">
                 <strong>Median, not mean.</strong> Each method runs several times and the table shows the median, so one
                 slow pass does not distort the result. The min–max range is shown below each time.
               </li>
-              <li>
+              <li data-i18n="exp.t3">
                 <strong>Interleaved order.</strong> Repetitions run max → Shepperd → norm, then again. If the machine
                 slows down during the run, every method is affected equally.
               </li>
-              <li>
+              <li data-i18n="exp.t4">
                 <strong>Warm-up first.</strong> JavaScript compiles code to fast machine code only after it has run a
                 few times. One untimed pass runs first so the timings measure the algorithms, not the compiler.
               </li>
             </ul>
-            <p class="muted" style="margin: 0">
+            <p class="muted" style="margin: 0" data-i18n="exp.t5">
               Each pass takes only tens of milliseconds, so 5 repetitions add well under a second. Browser timings
               differ between machines and runs; compare methods within one run.
             </p>
@@ -333,16 +356,20 @@
         <figure class="card chart-card" id="stability-card">
           <div class="card__head">
             <figcaption>
-              <h3>Why the first component matters: accuracy against pivot size</h3>
-              <p>
+              <h3 data-i18n="ins.stabTitle">Why the first component matters: accuracy against pivot size</h3>
+              <p data-i18n="ins.stabSub">
                 Rotations with a chosen scalar part q4 and a random axis (400 per point), converted back with each
                 strategy in <span id="stability-prec">double</span> precision
               </p>
             </figcaption>
             <div class="card__tools">
-              <div class="seg" role="radiogroup" aria-label="Floating-point precision">
-                <button type="button" role="radio" aria-checked="true" data-precision="double">Double (64-bit)</button>
-                <button type="button" role="radio" aria-checked="false" data-precision="single">Single (32-bit)</button>
+              <div class="seg" role="radiogroup" aria-label="Floating-point precision" data-i18n-label="ins.precLabel">
+                <button type="button" role="radio" aria-checked="true" data-precision="double" data-i18n="ins.double">
+                  Double (64-bit)
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-precision="single" data-i18n="ins.single">
+                  Single (32-bit)
+                </button>
               </div>
               <button class="btn btn--small btn--ghost" type="button" data-png="stability">PNG</button>
             </div>
@@ -356,7 +383,7 @@
           </div>
           <p class="chart-note" id="stability-note"></p>
           <details class="table-toggle">
-            <summary>Show as table</summary>
+            <summary data-i18n="ins.table1">Show as table</summary>
             <div class="table-wrap" id="stability-table"></div>
           </details>
         </figure>
@@ -372,8 +399,8 @@
             <figure class="chart-card">
               <div class="card__head">
                 <figcaption>
-                  <h3>Norm constraint: share of each equation set as k changes</h3>
-                  <p>Lines: analytic prediction · Dots: simulation on the current batch</p>
+                  <h3 data-i18n="ins.sweepTitle">Norm constraint: share of each equation set as k changes</h3>
+                  <p data-i18n="ins.sweepSub">Lines: analytic prediction · Dots: simulation on the current batch</p>
                 </figcaption>
                 <button class="btn btn--small btn--ghost" type="button" data-png="sweep">PNG</button>
               </div>
@@ -385,7 +412,7 @@
                 ></canvas>
               </div>
               <details class="table-toggle">
-                <summary>Show as table</summary>
+                <summary data-i18n="ins.table2">Show as table</summary>
                 <div class="table-wrap" id="sweep-table"></div>
               </details>
             </figure>
@@ -397,7 +424,7 @@
             data-i18n-title="extra.noisy"
             data-i18n-meta="extra.chart"
           >
-            <p>
+            <p data-i18n="ins.noisy1">
               A measured or propagated matrix is only nearly a rotation. Here every element of an exact C gets
               independent Gaussian noise of standard deviation σ, and four estimators are compared on the same noisy
               matrices: max value (Shepperd gives the same set), the norm constraint, Markley's method (the max-value
@@ -407,8 +434,8 @@
             <figure class="chart-card">
               <div class="card__head">
                 <figcaption>
-                  <h3>Attitude error against matrix noise</h3>
-                  <p>
+                  <h3 data-i18n="ins.noisyTitle">Attitude error against matrix noise</h3>
+                  <p data-i18n="ins.noisySub">
                     Median over 300 random rotations per σ · rotation angle between the estimate and the truth, divided
                     by σ: a flat line means the error is proportional to the noise
                   </p>
@@ -424,7 +451,7 @@
               </div>
               <p class="chart-note" id="noisy-note"></p>
             </figure>
-            <p class="extra__foot">
+            <p class="extra__foot" data-i18n="ins.noisyRefs">
               References: F. L. Markley, Unit quaternion from rotation matrix, J. Guidance, Control, and Dynamics 31
               (2008), 440–442. I. Y. Bar-Itzhack, New method for extracting the quaternion from a rotation matrix, J.
               Guidance, Control, and Dynamics 23 (2000), 1085–1087.
@@ -437,7 +464,7 @@
             data-i18n-title="extra.slew"
             data-i18n-meta="extra.chart"
           >
-            <p>
+            <p data-i18n="ins.slew1">
               Every method takes its pivot positive. That always gives a valid quaternion, but not always the one
               closest to the previous sample. When the selected equation set changes, the output can jump from q to −q:
               the same attitude, but a filter, an interpolator or a controller that differences successive quaternions
@@ -446,12 +473,18 @@
             <figure class="chart-card">
               <div class="card__head">
                 <figcaption>
-                  <h3>A slew of 0–360° about x, converted with max value every 2°</h3>
-                  <p>q2 = q3 = 0 throughout · dashed: the step between two samples where the sign flips</p>
+                  <h3 data-i18n="ins.slewTitle">A slew of 0–360° about x, converted with max value every 2°</h3>
+                  <p data-i18n="ins.slewSub">
+                    q2 = q3 = 0 throughout · dashed: the step between two samples where the sign flips
+                  </p>
                 </figcaption>
-                <div class="seg" role="radiogroup" aria-label="Quaternion series shown">
-                  <button type="button" role="radio" aria-checked="true" data-slew="raw">As converted</button>
-                  <button type="button" role="radio" aria-checked="false" data-slew="fixed">With q·q_prev fix</button>
+                <div class="seg" role="radiogroup" aria-label="Quaternion series shown" data-i18n-label="ins.slewLabel">
+                  <button type="button" role="radio" aria-checked="true" data-slew="raw" data-i18n="ins.slewRaw">
+                    As converted
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" data-slew="fixed" data-i18n="ins.slewFixed">
+                    With q·q_prev fix
+                  </button>
                 </div>
               </div>
               <div class="chart-box">
@@ -461,7 +494,7 @@
             </figure>
             <pre class="code"><code>// keep the sign closest to the previous sample
 if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(x =&gt; -x);</code></pre>
-            <p class="extra__foot">
+            <p class="extra__foot" data-i18n="ins.slewFoot">
               Shepperd's selection behaves the same; the norm constraint jumps where it returns to set 1, which depends
               on k. Attitude filters (e.g. a multiplicative EKF) and SLERP need this fix or an equivalent shortest-path
               test.
@@ -483,11 +516,11 @@ if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(
     <footer class="footer">
       <div class="footer__inner">
         <div>
-          <p>
+          <p data-i18n="foot.1">
             <strong>Quaternion Conversion Lab</strong> · Problem 12-2, Lecture 12 "Attitude control 3 – Quaternions",
             Orbital Dynamics and Orbital Design.
           </p>
-          <p class="muted">
+          <p class="muted" data-i18n="foot.2">
             Theory and assignment summarised from: S. Ivanov, <em>Orbital Dynamics and Orbital Design</em>, Lecture 12
             "Attitude control 3 – Quaternions", Sofia, 2025. Algorithms from the lecture's references:
           </p>
@@ -502,7 +535,7 @@ if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(
             </li>
             <li>K. A. Motekew, <em>Quaternion to DCM and Back Again</em>, 2014.</li>
           </ul>
-          <p class="muted">
+          <p class="muted" data-i18n="foot.3">
             Source code, tests and the SciPy cross-check:
             <a href="https://github.com/kSabchev/Quaternion-Conversion-Lab"
               >github.com/kSabchev/Quaternion-Conversion-Lab</a

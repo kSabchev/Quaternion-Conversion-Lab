@@ -23,7 +23,7 @@ For readers new to the topic or taking the course, the site also has:
 - derivations of eqs. (17)–(27), of the 25 % shares and of the analytic 68.50 %, with a calculator for any k;
 - the lecture's 60° example worked by hand, "predict, then run" questions and a pitfalls box;
 - the real selector code next to each algorithm's pseudocode;
-- a Bulgarian version of the hero, the Problem section, the questions and the Results section (БГ button).
+- a full Bulgarian version of the site (БГ button).
 
 The main path (Problem → Results) stays short. Everything else is a folded panel labelled by its reader:
 **Enthusiast** (intuition, no background), **Student** (derivations, worked example, code, at course level) and

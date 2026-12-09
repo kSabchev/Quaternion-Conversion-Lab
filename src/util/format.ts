@@ -1,6 +1,12 @@
+import { getLang } from '../i18n';
+
 const intFmt = new Intl.NumberFormat('en-US');
 
-export const fmtInt = (n: number) => intFmt.format(n);
+/**
+ * Whole numbers: 1,000,000 in English, 1 000 000 in Bulgarian. Decimals keep the point in both languages, as in the
+ * formulas, tables and charts.
+ */
+export const fmtInt = (n: number) => (getLang() === 'bg' ? intFmt.format(n).replace(/,/g, '\u00a0') : intFmt.format(n));
 
 export const fmtPct = (x: number, digits = 2) => `${(x * 100).toFixed(digits)}\u00a0%`;
 
@@ -24,7 +30,7 @@ export function fmtSci(x: number): string {
   const exp = Math.floor(Math.log10(Math.abs(x)));
   const mant = x / 10 ** exp;
   const sup = String(exp).replace(/[-0-9]/g, (c) => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
-  return `${mant.toFixed(1)} × 10${sup}`;
+  return `${mant.toFixed(1)}\u00a0×\u00a010${sup}`;
 }
 
 export function fmtNum(x: number, digits = 4): string {

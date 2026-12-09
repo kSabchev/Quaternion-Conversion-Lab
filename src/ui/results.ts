@@ -113,7 +113,7 @@ function renderFootnote(r: RunResult): string {
 function badge(ok: boolean, label: string, value: string): string {
   return `<div class="badge ${ok ? '' : 'badge--bad'}">
     <span class="badge__icon" aria-hidden="true">${ok ? '✓' : '!'}</span>
-    <div><p class="badge__label">${label}</p><p class="badge__value">${ok ? '' : '<span class="visually-hidden">Problem: </span>'}${value}</p></div>
+    <div><p class="badge__label">${label}</p><p class="badge__value">${ok ? '' : `<span class="visually-hidden">${L('Problem: ', 'Проблем: ')}</span>`}${value}</p></div>
   </div>`;
 }
 
@@ -151,7 +151,7 @@ function renderVerification(r: RunResult): string {
       tests.every((t) => t.p > 0.001),
       L(
         'All four shares match theory (χ² test, 3 degrees of freedom, pass if p > 0.001)',
-        'Четирите дяла съвпадат с теорията (χ² тест, 3 степени на свобода, успех при p > 0,001)',
+        'Четирите дяла съвпадат с теорията (χ² тест, 3 степени на свобода, успех при p > 0.001)',
       ),
       tests.map((t) => `${shortL(t.m)}: p = ${fmtP(t.p)}`).join(' · '),
     ),
@@ -234,7 +234,10 @@ export function getTimeMode(): 'convert' | 'select' {
 /* Insights                                                             */
 /* ------------------------------------------------------------------ */
 
+let lastInsights: RunResult | null = null;
+
 export function renderInsights(r: RunResult | null): void {
+  lastInsights = r;
   const k = r?.k ?? 0.25;
   const a = Math.sqrt(k) / 2;
   const p = normConstraintShares(Math.min(k, 1));
@@ -243,52 +246,83 @@ export function renderInsights(r: RunResult | null): void {
   $('#insights-body').innerHTML = `
   <div class="grid-3 insights-grid">
     <article class="card insight" id="insight-shepperd">
-      <h3>Shepperd = max value</h3>
+      <h3>${L('Shepperd = max value', 'Шепърд = максималната стойност')}</h3>
       <p class="big">${agree}</p>
-      <p class="muted">agreement on the current batch</p>
-      <p>Shepperd's comparisons pick the largest ${tex('|q_i|')}, the same set as max value, without a square root.</p>
+      <p class="muted">${L('agreement on the current batch', 'съвпадение в текущата извадка')}</p>
+      <p>${L(
+        `Shepperd's comparisons pick the largest ${tex('|q_i|')}, the same set as max value, without a square root.`,
+        `Сравненията на Шепърд избират най-големия ${tex('|q_i|')}, същия набор като максималната стойност, без корен квадратен.`,
+      )}</p>
       ${extra(
         'student',
-        'Proof',
-        `<p>Substituting eq. (15) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:</p>
+        L('Proof', 'Доказателство'),
+        `<p>${L(
+          "Substituting eq. (15) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:",
+          'Ако в проверките на Шепърд се замести уравнение (15), всяко сравнение на диагонални елементи става сравнение на квадрати на компоненти:',
+        )}</p>
         ${dtex('\\operatorname{Tr}(C) - c_{11} = c_{22} + c_{33} = 2\\,(q_4^2 - q_1^2)')}
         ${dtex('c_{11} - c_{22} = 2\\,(q_1^2 - q_2^2)')}
-        <p>So Shepperd picks the largest ${tex('|q_i|')}, like max value, using only comparisons. By symmetry each set gets
-        ${tex('\\tfrac14')} of uniformly random rotations. The two differ only on exact ties (see the 90° preset in the Explorer).</p>`,
+        <p>${L(
+          `So Shepperd picks the largest ${tex('|q_i|')}, like max value, using only comparisons. By symmetry each set gets
+          ${tex('\\tfrac14')} of uniformly random rotations. The two differ only on exact ties (see the 90° preset in the Explorer).`,
+          `Значи Шепърд избира най-големия ${tex('|q_i|')}, както максималната стойност, само със сравнения. От симетрията всеки
+          набор получава ${tex('\\tfrac14')} от равномерно случайните завъртания. Двата метода се различават само при точно
+          равенство (вижте примера „90° около x“ в „Изследване“).`,
+        )}</p>`,
       )}
     </article>
     <article class="card insight">
-      <h3>Norm constraint favours ${tex('q_4')}</h3>
+      <h3>${L(`Norm constraint favours ${tex('q_4')}`, `Ограничението по норма предпочита ${tex('q_4')}`)}</h3>
       <p class="big">${fmtPct(p[0])}</p>
-      <p class="muted">predicted share of set 1 at k = ${k}</p>
-      <p>It takes the <em>first</em> pivot with ${tex('4q^2 > k')}, not the largest. Later sets only get the leftovers:
-      ${fmtPct(p[1])}, ${fmtPct(p[2])} and ${fmtPct(p[3])}.</p>
+      <p class="muted">${L(`predicted share of set 1 at k = ${k}`, `прогнозен дял на набор 1 при k = ${k}`)}</p>
+      <p>${L(
+        `It takes the <em>first</em> pivot with ${tex('4q^2 > k')}, not the largest. Later sets only get the leftovers:
+        ${fmtPct(p[1])}, ${fmtPct(p[2])} and ${fmtPct(p[3])}.`,
+        `То взема <em>първия</em> опорен компонент с ${tex('4q^2 > k')}, а не най-големия. За следващите набори остава само
+        остатъкът: ${fmtPct(p[1])}, ${fmtPct(p[2])} и ${fmtPct(p[3])}.`,
+      )}</p>
       ${extra(
         'student',
-        'Derivation',
-        `<p>Set 1 wins whenever ${tex('|q_4| > a = \\sqrt{k}/2 = ' + a.toFixed(3))}. One component of a uniform point on the
-        3-sphere has density ${tex('\\tfrac{2}{\\pi}\\sqrt{1-x^2}')}, so</p>
-        ${dtex('P(\\text{set 1}) = 1 - \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big)')}
-        <p>The full derivation of all four shares is under Theory → Go deeper.</p>`,
+        L('Derivation', 'Извеждане'),
+        `<p>${L(
+          `Set 1 wins whenever ${tex('|q_4| > a = \\sqrt{k}/2 = ' + a.toFixed(3))}. One component of a uniform point on the
+          3-sphere has density ${tex('\\tfrac{2}{\\pi}\\sqrt{1-x^2}')}, so`,
+          `Набор 1 се избира винаги когато ${tex('|q_4| > a = \\sqrt{k}/2 = ' + a.toFixed(3))}. Един компонент на равномерно
+          разпределена точка върху 3-сферата има плътност ${tex('\\tfrac{2}{\\pi}\\sqrt{1-x^2}')}, следователно`,
+        )}</p>
+        ${dtex(L('P(\\text{set 1})', 'P(\\text{набор 1})') + ' = 1 - \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big)')}
+        <p>${L(
+          'The full derivation of all four shares is under Theory → Go deeper.',
+          'Пълното извеждане на четирите дяла е в „Теория“ → „За задълбочаване“.',
+        )}</p>`,
       )}
     </article>
     <article class="card insight">
-      <h3>The error branch never fires</h3>
+      <h3>${L('The error branch never fires', 'Клонът „грешка“ никога не се изпълнява')}</h3>
       <p class="big">0 %</p>
-      <p class="muted">for every k &lt; 1</p>
-      <p>The pivot is at least ${tex('\\sqrt{k}/2')}: ${tex(a.toFixed(3))} for k = ${k}, compared with at least ${tex('0.5')}
-      for max value.</p>
+      <p class="muted">${L('for every k &lt; 1', 'за всяко k &lt; 1')}</p>
+      <p>${L(
+        `The pivot is at least ${tex('\\sqrt{k}/2')}: ${tex(a.toFixed(3))} for k = ${k}, compared with at least ${tex('0.5')}
+        for max value.`,
+        `Опорният компонент е поне ${tex('\\sqrt{k}/2')}: ${tex(a.toFixed(3))} при k = ${k}, срещу поне ${tex('0.5')} при
+        максималната стойност.`,
+      )}</p>
       ${extra(
         'student',
-        'Proof',
-        `<p>Adding eqs. (18)–(21) gives</p>
+        L('Proof', 'Доказателство'),
+        `<p>${L('Adding eqs. (18)–(21) gives', 'Събирането на уравнения (18)–(21) дава')}</p>
         ${dtex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}
-        <p>so the largest of the four is at least 1. For any ${tex('k < 1')} at least one test passes.</p>`,
+        <p>${L(
+          `so the largest of the four is at least 1. For any ${tex('k < 1')} at least one test passes.`,
+          `така че най-големият от четирите е поне 1. За всяко ${tex('k < 1')} поне една проверка е успешна.`,
+        )}</p>`,
       )}
     </article>
   </div>
   <div class="extras-stack">${costPanel(r, k)}${r ? renderSpeed(r, p[0]) : ''}</div>`;
 }
+
+onLangChange(() => renderInsights(lastInsights));
 
 const COST_KS = [0.1, 0.25, 0.5, 0.75, 0.95];
 
@@ -302,50 +336,90 @@ function costPanel(r: RunResult | null, k: number): string {
   let scale = '';
   if (r) {
     const ns = METHODS.map((m) => (r.methods[m].convertMs.median * 1e6) / r.n);
-    const lo = Math.min(...ns),
+    const lo = Math.min(...ns).toFixed(0),
       hi = Math.max(...ns);
-    scale = `<p><strong>In practice.</strong> Here one full conversion took ${lo.toFixed(0)}–${hi.toFixed(0)} ns. An attitude
-      loop at 10–100 Hz converts 10–100 matrices a second: at most ${((hi * 100) / 1000).toFixed(1)} µs of computing per
-      second, about ${(((hi * 100) / 1e9) * 1e6).toFixed(0)} parts per million of one core. The choice between the rules is
-      about accuracy and robustness, not speed; speed matters for batch work (Monte Carlo, star-catalogue processing,
-      millions of matrices).</p>`;
+    const us = ((hi * 100) / 1000).toFixed(1),
+      ppm = (((hi * 100) / 1e9) * 1e6).toFixed(0);
+    scale = `<p>${L(
+      `<strong>In practice.</strong> Here one full conversion took ${lo}–${hi.toFixed(0)} ns. An attitude loop at 10–100 Hz
+      converts 10–100 matrices a second: at most ${us} µs of computing per second, about ${ppm} parts per million of one
+      core. The choice between the rules is about accuracy and robustness, not speed; speed matters for batch work (Monte
+      Carlo, star-catalogue processing, millions of matrices).`,
+      `<strong>На практика.</strong> Тук едно пълно преобразуване отне ${lo}–${hi.toFixed(0)} ns. Контур за управление на
+      ориентацията с 10–100 Hz преобразува 10–100 матрици в секунда: най-много ${us} µs изчисления в секунда, около ${ppm}
+      милионни от едно процесорно ядро. Изборът между правилата е въпрос на точност и надеждност, а не на скорост;
+      скоростта е важна при масова обработка (Монте Карло, обработка на звездни каталози, милиони матрици).`,
+    )}</p>`;
   }
   return extra(
     'expert',
-    'Cost model: operation counts, expected tests and the choice of k',
-    `<p>All three rules read only the diagonal of ${tex('C')}. Counting the selection as written in the
-    selector code (a compiler may share common sums):</p>
+    L(
+      'Cost model: operation counts, expected tests and the choice of k',
+      'Модел на разходите: брой операции, очакван брой проверки и изборът на k',
+    ),
+    `<p>${L(
+      `All three rules read only the diagonal of ${tex('C')}. Counting the selection as written in the selector code (a
+      compiler may share common sums):`,
+      `И трите правила четат само диагонала на ${tex('C')}. Броят на операциите за избора според кода на селекторите
+      (компилаторът може да преизползва общите суми):`,
+    )}</p>
     <div class="table-wrap"><table class="data data--compact data--text">
-      <thead><tr><th>Selection</th><th>additions</th><th>comparisons</th><th>data-dependent?</th></tr></thead>
+      <thead><tr><th>${L('Selection', 'Избор')}</th><th>${L('additions', 'събирания')}</th><th>${L('comparisons', 'сравнения')}</th><th>${L('data-dependent?', 'зависи от данните?')}</th></tr></thead>
       <tbody>
-        <tr><td>Max value</td><td>12 (8 with shared sums)</td><td>3</td><td>no: always the same work</td></tr>
-        <tr><td>Shepperd</td><td>2 (the trace)</td><td>3–6</td><td>yes: 4 exits</td></tr>
-        <tr><td>Norm constraint, k = ${k}</td><td>3 per test: ${(3 * e).toFixed(1)} expected, 12 worst</td>
-          <td>1 per test: ${e.toFixed(2)} expected, 4 worst</td><td>yes: usually the first exit</td></tr>
+        <tr><td>${L('Max value', 'Максимална стойност')}</td><td>${L('12 (8 with shared sums)', '12 (8 с общи суми)')}</td><td>3</td><td>${L('no: always the same work', 'не: винаги същата работа')}</td></tr>
+        <tr><td>${L('Shepperd', 'Шепърд')}</td><td>${L('2 (the trace)', '2 (следата)')}</td><td>3–6</td><td>${L('yes: 4 exits', 'да: 4 изхода')}</td></tr>
+        <tr><td>${L('Norm constraint', 'Ограничение по норма')}, k = ${k}</td>
+          <td>${L(`3 per test: ${(3 * e).toFixed(1)} expected, 12 worst`, `3 за проверка: ${(3 * e).toFixed(1)} очаквано, 12 най-много`)}</td>
+          <td>${L(`1 per test: ${e.toFixed(2)} expected, 4 worst`, `1 за проверка: ${e.toFixed(2)} очаквано, 4 най-много`)}</td>
+          <td>${L('yes: usually the first exit', 'да: обикновено първият изход')}</td></tr>
       </tbody>
     </table></div>
-    <p>After the selection every method does the same work: the pivot term (3 additions), one square root, one division,
-    4 multiplications and 3 additions for the off-diagonal pairs. The rules differ by only a few additions and
-    comparisons, too little to explain the measured differences; those come mostly from
-    ${term('branch', 'branch prediction')} (see the speed panel).</p>
-    <p><strong>Choosing k.</strong> A larger k guarantees a larger pivot (${tex('\\ge \\sqrt{k}/2')}), but set 1 passes less
-    often, so more tests run on average. The expected number of tests is
-    ${tex('E[\\text{tests}] = 1\\cdot P_1 + 2P_2 + 3P_3 + 4P_4')}:</p>
+    <p>${L(
+      `After the selection every method does the same work: the pivot term (3 additions), one square root, one division,
+      4 multiplications and 3 additions for the off-diagonal pairs. The rules differ by only a few additions and
+      comparisons, too little to explain the measured differences; those come mostly from
+      ${term('branch', 'branch prediction')} (see the speed panel).`,
+      `След избора всеки метод върши една и съща работа: опорният член (3 събирания), един корен квадратен, едно делене,
+      4 умножения и 3 събирания за извъндиагоналните двойки. Правилата се различават само с няколко събирания и сравнения,
+      което е твърде малко, за да обясни измерените разлики; те идват главно от
+      ${term('branch', 'предсказването на разклонения')} (вижте панела за скоростта).`,
+    )}</p>
+    <p>${L(
+      `<strong>Choosing k.</strong> A larger k guarantees a larger pivot (${tex('\\ge \\sqrt{k}/2')}), but set 1 passes less
+      often, so more tests run on average. The expected number of tests is
+      ${tex('E[\\text{tests}] = 1\\cdot P_1 + 2P_2 + 3P_3 + 4P_4')}:`,
+      `<strong>Избор на k.</strong> По-голямо k гарантира по-голям опорен компонент (${tex('\\ge \\sqrt{k}/2')}), но набор 1
+      минава по-рядко, така че средно се правят повече проверки. Очакваният брой проверки е
+      ${tex('E[\\text{проверки}] = 1\\cdot P_1 + 2P_2 + 3P_3 + 4P_4')}:`,
+    )}</p>
     <div class="table-wrap"><table class="data data--compact">
-      <thead><tr><th>k</th><th>min. pivot ${tex('\\sqrt{k}/2')}</th><th>P(set 1)</th><th>E[tests]</th><th>E[additions]</th></tr></thead>
+      <thead><tr><th>k</th><th>${L('min. pivot', 'мин. опорен')} ${tex('\\sqrt{k}/2')}</th><th>${L('P(set 1)', 'P(набор 1)')}</th><th>${L('E[tests]', 'E[проверки]')}</th><th>${L('E[additions]', 'E[събирания]')}</th></tr></thead>
       <tbody>${kRows}</tbody>
     </table></div>
-    <p class="extra__foot">The worst case for the norm constraint is 4 tests (12 additions), reached when ${tex('q_4, q_1, q_2')}
-    are all small. Even then the pivot is at least ${tex('\\sqrt{1 - 3k/4}')} ≥ 0.5 for k ≤ 1: the guarantee, not the speed,
-    is what k buys.</p>
+    <p class="extra__foot">${L(
+      `The worst case for the norm constraint is 4 tests (12 additions), reached when ${tex('q_4, q_1, q_2')} are all
+      small. Even then the pivot is at least ${tex('\\sqrt{1 - 3k/4}')} ≥ 0.5 for k ≤ 1: the guarantee, not the speed, is
+      what k buys.`,
+      `Най-лошият случай за ограничението по норма е 4 проверки (12 събирания), когато ${tex('q_4, q_1, q_2')} са всички
+      малки. Дори тогава опорният компонент е поне ${tex('\\sqrt{1 - 3k/4}')} ≥ 0.5 при k ≤ 1: k купува гаранцията, а не
+      скоростта.`,
+    )}</p>
     ${scale}`,
-    { id: 'cost-panel', meta: 'tables', open: costOpen() },
+    { id: 'cost-panel', meta: L('tables', 'таблици'), open: costOpen() },
   );
 }
 
 const costOpen = () => (document.getElementById('cost-panel') as HTMLDetailsElement | null)?.open ?? false;
 
 const SHORT: Record<MethodId, string> = { max: 'max value', shepperd: 'Shepperd', norm: 'norm constraint' };
+const SHORT_BG: Record<MethodId, string> = {
+  max: 'максималната стойност',
+  shepperd: 'Шепърд',
+  norm: 'ограничението по норма',
+};
+const nameL = (m: MethodId) => L(SHORT[m], SHORT_BG[m]);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const andL = () => L(' and ', ' и ');
 
 /**
  * Name a fastest method only when its slowest repetition beats every repetition of
@@ -355,65 +429,114 @@ function ranking(r: RunResult, key: 'selectMs' | 'convertMs'): string {
   const xs = METHODS.map((m) => ({ m, s: r.methods[m][key] })).sort((a, b) => a.s.median - b.s.median);
   const [first, ...rest] = xs;
   const list = xs
-    .map((x) => `${SHORT[x.m]} ${fmtMs(x.s.median)}&nbsp;ms (${fmtMs(x.s.min)}–${fmtMs(x.s.max)})`)
+    .map((x) => `${nameL(x.m)} ${fmtMs(x.s.median)}&nbsp;ms (${fmtMs(x.s.min)}–${fmtMs(x.s.max)})`)
     .join(' · ');
   const tied = rest.filter((x) => x.s.min <= first.s.max);
+  const group = [first, ...tied].map((x) => nameL(x.m)).join(andL());
   const verdict =
     tied.length === 0
-      ? `<strong>${SHORT[first.m]}</strong> is clearly fastest: its slowest repetition beat every repetition of the others.`
-      : `<strong>${[first, ...tied].map((x) => SHORT[x.m]).join(' and ')}</strong> cannot be separated: their ranges overlap.`;
+      ? L(
+          `<strong>${cap(nameL(first.m))}</strong> is clearly fastest: its slowest repetition beat every repetition of the others.`,
+          `<strong>${cap(nameL(first.m))}</strong> е явно най-бързо: най-бавното му повторение е по-бързо от всяко повторение на останалите.`,
+        )
+      : L(
+          `<strong>${cap(group)}</strong> cannot be separated: their ranges overlap.`,
+          `<strong>${cap(group)}</strong> не могат да се разграничат: обхватите им се припокриват.`,
+        );
   const loose = rest.filter((x) => !tied.includes(x));
   const extraNote =
     tied.length > 0 && loose.length > 0
-      ? ` Both are clearly faster than ${loose.map((x) => SHORT[x.m]).join(' and ')}.`
+      ? L(
+          ` Both are clearly faster than ${loose.map((x) => nameL(x.m)).join(andL())}.`,
+          ` И двата са явно по-бързи от ${loose.map((x) => nameL(x.m)).join(andL())}.`,
+        )
       : '';
   return `${verdict}${extraNote} <span class="muted">${list}</span>`;
 }
 
-const names = (ms: readonly MethodId[]) => ms.map((m) => SHORT[m]).join(' and ');
+/** "a", "a and b", "a, b and c". */
+const listL = (xs: string[]) =>
+  xs.length < 3 ? xs.join(andL()) : xs.slice(0, -1).join(', ') + andL() + xs[xs.length - 1];
+const names = (ms: readonly MethodId[]) => listL(ms.map(nameL));
 
 function renderSpeed(r: RunResult, pSet1: number): string {
   const bt = r.branchTest;
   const speedup = (m: MethodId) => bt[m].shuffledMs.median / bt[m].sortedMs.median;
   const helped = METHODS.filter((m) => speedup(m) > 1.3);
   const flat = METHODS.filter((m) => speedup(m) < 1.15);
+  const many = helped.length > 1;
+  const helpedList = listL(helped.map((m) => `${nameL(m)} ${speedup(m).toFixed(1)}×`));
   const verdict = [
     helped.length
-      ? `Sorting made ${helped.map((m) => `${SHORT[m]} ${speedup(m).toFixed(1)}×`).join(' and ')} faster with identical work, so branch
-         mispredictions cost ${helped.length > 1 ? 'these methods' : 'this method'} a large share of ${helped.length > 1 ? 'their' : 'its'} time.`
-      : 'Sorting did not clearly speed up any method on this run.',
+      ? L(
+          `Sorting made ${helpedList} faster with identical work, so branch mispredictions cost ${many ? 'these methods' : 'this method'}
+           a large share of ${many ? 'their' : 'its'} time.`,
+          `Подреждането ускори ${helpedList} при същата работа, значи грешно предсказаните разклонения струват на
+           ${many ? 'тези методи' : 'този метод'} голяма част от времето.`,
+        )
+      : L(
+          'Sorting did not clearly speed up any method on this run.',
+          'При това пускане подреждането не ускори ясно нито един метод.',
+        ),
     flat.length
-      ? `${names(flat)} did not get faster on this run, so branch mispredictions do not explain ${flat.length > 1 ? 'their' : 'its'}
-         time here. Run again to check that this repeats.`
+      ? L(
+          `${cap(names(flat))} did not get faster on this run, so branch mispredictions do not explain ${flat.length > 1 ? 'their' : 'its'}
+           time here. Run again to check that this repeats.`,
+          `${cap(names(flat))} ${flat.length > 1 ? 'не се ускориха' : 'не се ускори'} при това пускане, така че грешно
+           предсказаните разклонения не обясняват времето ${flat.length > 1 ? 'им' : 'му'} тук. Пуснете отново, за да
+           проверите дали това се повтаря.`,
+        )
       : '',
     helped.includes('max') && helped.includes('shepperd')
-      ? 'Max value and Shepperd always pick the same set, so they meet the same branch pattern and gain about the same.'
+      ? L(
+          'Max value and Shepperd always pick the same set, so they meet the same branch pattern and gain about the same.',
+          'Максималната стойност и Шепърд винаги избират един и същ набор, така че срещат една и съща последователност от разклонения и печелят приблизително еднакво.',
+        )
       : '',
     helped.length
-      ? 'Sorting by the chosen set does not make every branch predictable: the comparisons that come before the final decision can still go either way.'
+      ? L(
+          'Sorting by the chosen set does not make every branch predictable: the comparisons that come before the final decision can still go either way.',
+          'Подреждането по избрания набор не прави всяко разклонение предсказуемо: сравненията преди окончателното решение пак могат да тръгнат във всяка посока.',
+        )
       : '',
   ].join(' ');
   const rows = METHODS.map(
     (m) =>
-      `<tr><td>${SHORT[m]}</td><td>${fmtMs(bt[m].shuffledMs.median)}</td><td>${fmtMs(bt[m].sortedMs.median)}</td><td>${speedup(m).toFixed(2)}×</td></tr>`,
+      `<tr><td>${nameL(m)}</td><td>${fmtMs(bt[m].shuffledMs.median)}</td><td>${fmtMs(bt[m].sortedMs.median)}</td><td>${speedup(m).toFixed(2)}×</td></tr>`,
   ).join('');
   return extra(
     'expert',
-    'Speed: which method is fastest here, and why (a branch-prediction test)',
-    `<p><strong>Selection only.</strong> ${ranking(r, 'selectMs')}</p>
-    <p><strong>Full conversion.</strong> ${ranking(r, 'convertMs')}</p>
-    <p>Every method needs only a few additions and comparisons per matrix, so counting operations does not explain the
-    differences. One hypothesis is ${term('branch', '<em>branch prediction</em>')}: max value and Shepperd pick each set 25&nbsp;% of the time in
-    random order, so the processor may often guess the next branch wrong, while norm constraint takes its first branch
-    ${fmtPct(pSet1, 0)} of the time. To test this, the same matrices were timed again, sorted by the set each method picks.
-    The work is identical, only the order changes:</p>
+    L(
+      'Speed: which method is fastest here, and why (a branch-prediction test)',
+      'Скорост: кой метод е най-бърз тук и защо (тест за предсказване на разклонения)',
+    ),
+    `<p><strong>${L('Selection only.', 'Само избор.')}</strong> ${ranking(r, 'selectMs')}</p>
+    <p><strong>${L('Full conversion.', 'Пълно преобразуване.')}</strong> ${ranking(r, 'convertMs')}</p>
+    <p>${L(
+      `Every method needs only a few additions and comparisons per matrix, so counting operations does not explain the
+      differences. One hypothesis is ${term('branch', '<em>branch prediction</em>')}: max value and Shepperd pick each set
+      25&nbsp;% of the time in random order, so the processor may often guess the next branch wrong, while norm constraint
+      takes its first branch ${fmtPct(pSet1, 0)} of the time. To test this, the same matrices were timed again, sorted by
+      the set each method picks. The work is identical, only the order changes:`,
+      `Всеки метод има нужда само от няколко събирания и сравнения на матрица, така че броят на операциите не обяснява
+      разликите. Една хипотеза е ${term('branch', '<em>предсказването на разклонения</em>')}: максималната стойност и Шепърд
+      избират всеки набор в 25&nbsp;% от случаите в случаен ред, затова процесорът често може да сгреши следващото
+      разклонение, докато ограничението по норма взема първия си клон в ${fmtPct(pSet1, 0)} от случаите. За проверка
+      същите матрици са измерени отново, подредени по набора, който избира всеки метод. Работата е същата, сменя се само
+      редът:`,
+    )}</p>
     <div class="table-wrap"><table class="data data--compact">
-      <thead><tr><th>Selection only</th><th>random order [ms]</th><th>sorted by set [ms]</th><th>speed-up</th></tr></thead>
+      <thead><tr><th>${L('Selection only', 'Само избор')}</th><th>${L('random order [ms]', 'случаен ред [ms]')}</th><th>${L('sorted by set [ms]', 'подредени по набор [ms]')}</th><th>${L('speed-up', 'ускорение')}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
     <p style="margin:.75rem 0 0">${verdict}
-    Timings also depend on the implementation: in the vectorised NumPy/SciPy reference (see the README), which evaluates
-    every branch for every matrix, Shepperd's selection is the fastest. Compare methods within one run and one implementation.</p>`,
+    ${L(
+      `Timings also depend on the implementation: in the vectorised NumPy/SciPy reference (see the README), which evaluates
+      every branch for every matrix, Shepperd's selection is the fastest. Compare methods within one run and one
+      implementation.`,
+      `Времената зависят и от реализацията: във векторизирания вариант с NumPy/SciPy (вижте README), който изчислява всеки
+      клон за всяка матрица, изборът на Шепърд е най-бърз. Сравнявайте методите в рамките на едно пускане и една реализация.`,
+    )}</p>`,
     { id: 'speed-panel', open: speedOpen() },
   );
 }
@@ -422,20 +545,32 @@ function renderSpeed(r: RunResult, pSet1: number): string {
 /* Sweep table (accessible alternative to the chart)                    */
 /* ------------------------------------------------------------------ */
 
+let lastSweepTable: { sweep: { n: number; points: { k: number; counts: Counts }[] } | null; ks: number[] } | null =
+  null;
+
 export function renderSweepTable(
   sweep: { n: number; points: { k: number; counts: Counts }[] } | null,
   ks: number[],
 ): void {
+  lastSweepTable = { sweep, ks };
   const rows = ks
     .map((k) => {
       const th = normConstraintShares(k);
       const pt = sweep?.points.find((p) => p.k === k);
-      return `<tr><td>${k.toFixed(2)}</td>${[0, 1, 2, 3].map((s) => `<td>${pt ? fmtPct(pt.counts[s + 1] / sweep!.n) : '—'}<span class="sub">theory ${fmtPct(th[s])}</span></td>`).join('')}</tr>`;
+      return `<tr><td>${k.toFixed(2)}</td>${[0, 1, 2, 3].map((s) => `<td>${pt ? fmtPct(pt.counts[s + 1] / sweep!.n) : '—'}<span class="sub">${L('theory', 'теория')} ${fmtPct(th[s])}</span></td>`).join('')}</tr>`;
     })
     .join('');
+  const heads = L(
+    'Set 1 (q₄)|Set 2 (q₁)|Set 3 (q₂)|Set 4 (q₃)',
+    'Набор 1 (q₄)|Набор 2 (q₁)|Набор 3 (q₂)|Набор 4 (q₃)',
+  ).split('|');
   $('#sweep-table').innerHTML = `
   <table class="data">
-    <thead><tr><th>k</th>${['Set 1 (q₄)', 'Set 2 (q₁)', 'Set 3 (q₂)', 'Set 4 (q₃)'].map((h, i) => `<th><span class="th-inner"><span class="swatch" data-set="${i + 1}"></span>${h}</span></th>`).join('')}</tr></thead>
+    <thead><tr><th>k</th>${heads.map((h, i) => `<th><span class="th-inner"><span class="swatch" data-set="${i + 1}"></span>${h}</span></th>`).join('')}</tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
 }
+
+onLangChange(() => {
+  if (lastSweepTable) renderSweepTable(lastSweepTable.sweep, lastSweepTable.ks);
+});
