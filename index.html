@@ -46,12 +46,19 @@
           </nav>
         </details>
         <div class="topbar__actions">
+          <details class="level-menu" id="level-menu">
+            <summary class="icon-btn" title="Reading level" data-i18n-title="a11y.levels">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4 M12 19v-9 M19 19V5" /></svg>
+              <span class="visually-hidden" data-i18n="a11y.levels2">Reading level</span>
+            </summary>
+            <div class="guide level-menu__panel" id="level-guide"></div>
+          </details>
           <button class="lang-btn" id="lang-toggle" type="button" title="Български / English">
             <span aria-hidden="true" id="lang-label">БГ</span>
             <span class="visually-hidden" id="lang-sr">Превключи на български</span>
           </button>
           <a
-            class="icon-btn"
+            class="icon-btn topbar__github"
             href="https://github.com/kSabchev/Quaternion-Conversion-Lab"
             title="Source code on GitHub"
             data-i18n-title="a11y.github"
@@ -104,11 +111,6 @@
           often report that orientation as a rotation matrix, but software prefers quaternions, so this conversion runs
           constantly.
         </p>
-        <p class="lede" data-i18n="hero.lede">
-          The conversion solves one component first and divides by it to get the other three. If that component is close
-          to zero, the result is ruined. This lab runs three rules for choosing it on one million random rotations and
-          compares how often each rule picks each component, and how fast it is.
-        </p>
         <div class="hero__actions">
           <button class="btn btn--primary" type="button" data-action="quick-run" data-i18n="hero.run">
             Run 1,000,000 rotations
@@ -126,7 +128,6 @@
             ><span data-i18n="hero.m.norm">Norm constraint, k = 0.25</span>
           </li>
         </ul>
-        <div class="guide" id="level-guide"></div>
       </section>
 
       <!-- 1 PROBLEM -->
@@ -151,62 +152,68 @@
           </p>
           <div id="quiz"></div>
           <form class="controls card" id="controls" novalidate>
-            <div class="field">
-              <label for="ctl-n"
-                ><span data-i18n="exp.n">Number of rotations</span> <span class="field__hint">N</span></label
-              >
-              <select id="ctl-n" name="n">
-                <option value="10000">10,000</option>
-                <option value="100000">100,000</option>
-                <option value="1000000" selected>1,000,000</option>
-                <option value="2000000" data-heavy data-i18n="exp.n2m">2,000,000 (≈ 200 MB memory)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="ctl-seed" data-i18n="exp.seed">Random seed</label>
-              <div class="field__row">
-                <input
-                  id="ctl-seed"
-                  name="seed"
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  max="4294967295"
-                  step="1"
-                  value="12345"
-                />
-                <button
-                  class="btn btn--small btn--ghost"
-                  type="button"
-                  id="ctl-reseed"
-                  title="New random seed"
-                  data-i18n-title="exp.reseed"
-                >
-                  ↻
-                </button>
-              </div>
-            </div>
-            <div class="field field--wide">
-              <label for="ctl-k"
-                ><span data-i18n="exp.k">Norm-constraint threshold</span>
-                <span class="field__hint">k = <output id="ctl-k-out" for="ctl-k">0.25</output></span></label
-              >
-              <input id="ctl-k" name="k" type="range" min="0.05" max="1" step="0.05" value="0.25" />
-              <div class="field__scale" aria-hidden="true">
-                <span>0.05</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1.0</span>
-              </div>
-            </div>
-            <div class="field">
-              <label for="ctl-reps" data-i18n="exp.reps">Timed repetitions</label>
-              <select id="ctl-reps" name="reps">
-                <option value="3">3</option>
-                <option value="5" selected>5</option>
-                <option value="9">9</option>
-              </select>
-            </div>
-            <div class="controls__run">
+            <div class="controls__main">
               <button class="btn btn--primary" type="submit" id="ctl-run" data-i18n="exp.run">Run experiment</button>
+              <p class="controls__summary" id="ctl-summary"></p>
             </div>
+            <details class="controls__more" id="ctl-more">
+              <summary data-i18n="exp.settings">Settings</summary>
+              <div class="controls__fields">
+                <div class="field">
+                  <label for="ctl-n"
+                    ><span data-i18n="exp.n">Number of rotations</span> <span class="field__hint">N</span></label
+                  >
+                  <select id="ctl-n" name="n">
+                    <option value="10000">10,000</option>
+                    <option value="100000">100,000</option>
+                    <option value="1000000" selected>1,000,000</option>
+                    <option value="2000000" data-heavy data-i18n="exp.n2m">2,000,000 (≈ 200 MB memory)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ctl-seed" data-i18n="exp.seed">Random seed</label>
+                  <div class="field__row">
+                    <input
+                      id="ctl-seed"
+                      name="seed"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="4294967295"
+                      step="1"
+                      value="12345"
+                    />
+                    <button
+                      class="btn btn--small btn--ghost"
+                      type="button"
+                      id="ctl-reseed"
+                      title="New random seed"
+                      data-i18n-title="exp.reseed"
+                    >
+                      ↻
+                    </button>
+                  </div>
+                </div>
+                <div class="field field--wide">
+                  <label for="ctl-k"
+                    ><span data-i18n="exp.k">Norm-constraint threshold</span>
+                    <span class="field__hint">k = <output id="ctl-k-out" for="ctl-k">0.25</output></span></label
+                  >
+                  <input id="ctl-k" name="k" type="range" min="0.05" max="1" step="0.05" value="0.25" />
+                  <div class="field__scale" aria-hidden="true">
+                    <span>0.05</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1.0</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="ctl-reps" data-i18n="exp.reps">Timed repetitions</label>
+                  <select id="ctl-reps" name="reps">
+                    <option value="3">3</option>
+                    <option value="5" selected>5</option>
+                    <option value="9">9</option>
+                  </select>
+                </div>
+              </div>
+            </details>
             <div class="progress" id="progress" hidden>
               <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
               <p class="progress__label" id="progress-label" aria-live="polite"></p>
@@ -292,7 +299,7 @@
 
           <div class="badges" id="verification"></div>
 
-          <div class="grid-2">
+          <div class="results-chart">
             <figure class="card chart-card">
               <div class="card__head">
                 <figcaption>
@@ -307,18 +314,6 @@
                   role="img"
                   aria-label="Grouped bar chart of selection shares per equation set and method"
                 ></canvas>
-              </div>
-            </figure>
-            <figure class="card chart-card">
-              <div class="card__head">
-                <figcaption>
-                  <h3 data-i18n="results.timingTitle">Calculation time</h3>
-                  <p data-i18n="results.timingSub">Median of the timed repetitions, in milliseconds</p>
-                </figcaption>
-                <button class="btn btn--small btn--ghost" type="button" data-png="timing">PNG</button>
-              </div>
-              <div class="chart-box">
-                <canvas id="chart-timing" role="img" aria-label="Bar chart of calculation time per method"></canvas>
               </div>
             </figure>
           </div>
@@ -368,7 +363,7 @@
               aria-label="Log-log line chart of conversion error against the scalar part q4 for three strategies"
             ></canvas>
           </div>
-          <p class="chart-note" id="stability-note"></p>
+          <div class="chart-note" id="stability-note"></div>
           <details class="table-toggle">
             <summary data-i18n="ins.table1">Show as table</summary>
             <div class="table-wrap" id="stability-table"></div>

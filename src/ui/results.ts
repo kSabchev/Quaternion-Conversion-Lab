@@ -109,8 +109,8 @@ function renderFootnote(r: RunResult): string {
   );
 }
 
-function badge(ok: boolean, label: string, value: string): string {
-  return `<div class="badge ${ok ? '' : 'badge--bad'}">
+function badge(ok: boolean, label: string, value: string, detail = ''): string {
+  return `<div class="badge ${ok ? '' : 'badge--bad'}"${detail ? ` title="${detail}"` : ''}>
     <span class="badge__icon" aria-hidden="true">${ok ? '✓' : '!'}</span>
     <div><p class="badge__label">${label}</p><p class="badge__value">${ok ? '' : `<span class="visually-hidden">${L('Problem: ', 'Проблем: ')}</span>`}${value}</p></div>
   </div>`;
@@ -148,11 +148,15 @@ function renderVerification(r: RunResult): string {
     ),
     badge(
       tests.every((t) => t.p > 0.001),
+      L('Shares match theory (χ² test)', 'Дяловете съвпадат с теорията (χ² тест)'),
       L(
-        'All four shares match theory (χ² test, 3 degrees of freedom, pass if p > 0.001)',
-        'Четирите дяла съвпадат с теорията (χ² тест, 3 степени на свобода, успех при p > 0.001)',
+        `lowest p = ${fmtP(Math.min(...tests.map((t) => t.p)))}`,
+        `най-малко p = ${fmtP(Math.min(...tests.map((t) => t.p)))}`,
       ),
-      tests.map((t) => `${shortL(t.m)}: p = ${fmtP(t.p)}`).join(' · '),
+      L(
+        `All four shares of each method against theory; 3 degrees of freedom, pass if p > 0.001. `,
+        `Четирите дяла на всеки метод спрямо теорията; 3 степени на свобода, успех при p > 0.001. `,
+      ) + tests.map((t) => `${shortL(t.m)}: p = ${fmtP(t.p)}`).join(' · '),
     ),
   ].join('');
 }

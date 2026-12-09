@@ -109,9 +109,10 @@ function apply(): void {
 
 function renderFilter(): string {
   return `
+    <p class="guide__title">${L('Reading level', 'Ниво на четене')}</p>
     <p class="guide__text">${L(
-      'The main path answers the question above. Optional deep-dives are folded away and marked by reader:',
-      'Основният път отговаря на въпроса по-горе. Допълнителните теми са сгънати и отбелязани според читателя:',
+      'The main path is short. Optional deep-dives are folded away and marked by reader; choose which to show:',
+      'Основният път е кратък. Допълнителните теми са сгънати и отбелязани според читателя; изберете кои да се показват:',
     )}</p>
     <div class="guide__controls" role="group" aria-label="${L('Show deep-dives for', 'Покажи допълнителните теми за')}">
       ${LEVELS.map(
@@ -155,6 +156,20 @@ export function mountLevelFilter(): void {
     }
   });
   onLangChange(draw);
+
+  // Close the menu on a click outside it or on Escape.
+  const menu = document.getElementById('level-menu') as HTMLDetailsElement | null;
+  if (menu) {
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        (menu.querySelector('summary') as HTMLElement).focus();
+      }
+    });
+  }
 }
 
 /** Recount after sections re-render (e.g. a language switch). */

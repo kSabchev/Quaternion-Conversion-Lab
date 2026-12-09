@@ -19,13 +19,12 @@ import type { RunResult } from '../worker/protocol';
 import type { Counts } from '../core/batch';
 import { METHODS, type MethodId } from '../core/types';
 import { L } from '../i18n';
-import { methodLabel } from './results';
 import { normConstraintShares, UNIFORM_SHARE } from '../core/theory';
 import { cssVar } from '../util/dom';
 import { UNIT_ROUNDOFF, type Precision, type StabilityPoint } from '../core/stability';
 import type { SlewPoint } from '../core/continuity';
 import type { NoisyPoint } from '../core/noisy';
-import { fmtMs, fmtPct } from '../util/format';
+import { fmtPct } from '../util/format';
 
 declare module 'chart.js' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -254,7 +253,6 @@ const barMark = (color: string) => ({
 const charts = new Map<string, Chart>();
 let lastResult: RunResult | null = null;
 let lastSweep: { n: number; points: { k: number; counts: Counts }[] } | null = null;
-let timeMode: 'convert' | 'select' = 'convert';
 
 function replace(id: string, canvasId: string, config: ChartConfiguration): void {
   charts.get(id)?.destroy();
@@ -302,64 +300,6 @@ function drawShares(r: RunResult, t: Theme): void {
               const count = r.methods[m].counts[it.dataIndex + 1].toLocaleString('en-US');
               return L(`Theory: ${fmtPct(exp)} · ${count} samples`, `Теория: ${fmtPct(exp)} · ${count} извадки`);
             },
-          },
-        },
-      },
-    },
-  });
-}
-
-function drawTiming(r: RunResult, t: Theme): void {
-  const base = baseOptions(t);
-  const key = timeMode === 'convert' ? 'convertMs' : 'selectMs';
-  replace('timing', 'chart-timing', {
-    type: 'bar',
-    data: {
-      labels: METHODS.map((m) => shortMethodL(m)),
-      datasets: [
-        {
-          label:
-            timeMode === 'convert' ? L('Full conversion', 'Пълно преобразуване') : L('Selection only', 'Само избор'),
-          data: METHODS.map((m) => r.methods[m][key].median),
-          backgroundColor: METHODS.map((m) => t.method[m]),
-          hoverBackgroundColor: METHODS.map((m) => t.method[m]),
-          borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
-          borderSkipped: false,
-          maxBarThickness: 24,
-        },
-      ],
-    },
-    options: {
-      ...base,
-      layout: { padding: { top: 18 } },
-      scales: {
-        x: { ...axisStyle(t), grid: { display: false } },
-        y: {
-          ...axisStyle(t),
-          beginAtZero: true,
-          ticks: { ...axisStyle(t).ticks, callback: (v: string | number) => `${v} ms` },
-        },
-      },
-      plugins: {
-        ...base.plugins,
-        legend: { display: false }, // one series; the card title says what is plotted
-        barValues: { enabled: true, color: t.text, format: (v: number) => `${fmtMs(v)} ms` },
-        tooltip: {
-          ...base.plugins.tooltip,
-          callbacks: {
-            title: (items) => methodLabel(METHODS[items[0].dataIndex]),
-            label: (ctx) => {
-              const s = r.methods[METHODS[ctx.dataIndex]][key];
-              return L(
-                ` Median ${fmtMs(s.median)} ms (min ${fmtMs(s.min)}, max ${fmtMs(s.max)})`,
-                ` Медиана ${fmtMs(s.median)} ms (мин. ${fmtMs(s.min)}, макс. ${fmtMs(s.max)})`,
-              );
-            },
-            footer: () =>
-              L(
-                `${r.reps} timed repetitions · ${r.n.toLocaleString('en-US')} rotations`,
-                `${r.reps} измерени повторения · ${r.n.toLocaleString('en-US')} завъртания`,
-              ),
           },
         },
       },
@@ -485,18 +425,12 @@ export function showResults(r: RunResult): void {
   lastResult = r;
   const t = readTheme();
   drawShares(r, t);
-  drawTiming(r, t);
   drawSweep(t);
 }
 
 export function showSweep(sweep: { n: number; points: { k: number; counts: Counts }[] }): void {
   lastSweep = sweep;
   drawSweep(readTheme());
-}
-
-export function setTimeMode(mode: 'convert' | 'select'): void {
-  timeMode = mode;
-  if (lastResult) drawTiming(lastResult, readTheme());
 }
 
 /** Draw the sweep chart with theory only (before any run). */
@@ -877,7 +811,6 @@ export function redrawAll(): void {
   const t = readTheme();
   if (lastResult) {
     drawShares(lastResult, t);
-    drawTiming(lastResult, t);
   }
   drawSweep(t);
   drawStability(t);

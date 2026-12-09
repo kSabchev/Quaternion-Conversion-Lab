@@ -17,6 +17,12 @@ function sci(x: number): string {
 
 let precision: Precision = 'double';
 
+/** Lead sentences in view, the rest folded underneath (kept open across re-renders). */
+let moreOpen = false;
+function withMore(lead: string, rest: string): string {
+  return `<p>${lead}</p><details class="more"${moreOpen ? ' open' : ''}><summary>${L('More detail', 'Повече подробности')}</summary><p>${rest}</p></details>`;
+}
+
 /** 180° − θ in degrees for a rotation with scalar part q4 (θ = 2 arccos q4). */
 const offDeg = (q4: number) => 180 - (360 / Math.PI) * Math.acos(q4);
 
@@ -40,15 +46,19 @@ function render(points: StabilityPoint[], k: number): void {
     const q4w = tex('q_4 \\approx ' + (badW ? badW.q4.toPrecision(1) : '—'));
     const db = bad ? offDeg(bad.q4).toFixed(1) : '—';
     const dw = badW ? offDeg(badW.q4).toFixed(1) : '—';
-    $('#stability-note').innerHTML = L(
-      `In single precision (float32, as on many flight computers and GPUs) the same growth starts from
-      ${tex('u \\approx 6 \\times 10^{-8}')}. The median error of set 1 exceeds ${tex('10^{-4}')} (about 0.01°) below ${q4b},
-      within ${db}° of a 180° turn; the worst of 400 axes already below ${q4w} (${dw}°). The other methods stay at float32
-      precision everywhere. ${modelLine}`,
-      `С единична точност (float32, както в много бордови компютри и графични процесори) същият растеж започва от
-      ${tex('u \\approx 6 \\times 10^{-8}')}. Медианната грешка на набор 1 надхвърля ${tex('10^{-4}')} (около 0.01°) под ${q4b},
-      т.е. на ${db}° от завъртане на 180°; най-лошата от 400 оси — още под ${q4w} (${dw}°). Другите методи остават на
-      точността на float32 навсякъде. ${modelLine}`,
+    $('#stability-note').innerHTML = withMore(
+      L(
+        `In single precision (float32, as on many flight computers and GPUs) the same growth starts from
+        ${tex('u \\approx 6 \\times 10^{-8}')}: the median error of set 1 exceeds ${tex('10^{-4}')} (about 0.01°) below
+        ${q4b}, within ${db}° of a 180° turn. The other methods stay at float32 precision everywhere.`,
+        `С единична точност (float32, както в много бордови компютри и графични процесори) същият растеж започва от
+        ${tex('u \\approx 6 \\times 10^{-8}')}: медианната грешка на набор 1 надхвърля ${tex('10^{-4}')} (около 0.01°) под
+        ${q4b}, т.е. на ${db}° от завъртане на 180°. Другите методи остават на точността на float32 навсякъде.`,
+      ),
+      L(
+        `The worst of the 400 axes exceeds ${tex('10^{-4}')} already below ${q4w} (${dw}°). ${modelLine}`,
+        `Най-лошата от 400-те оси надхвърля ${tex('10^{-4}')} още под ${q4w} (${dw}°). ${modelLine}`,
+      ),
     );
     renderTable(points, k);
     return;
@@ -60,24 +70,29 @@ function render(points: StabilityPoint[], k: number): void {
   const errAt = at1e4 ? tex(texSci(at1e4.forced1)) : '—';
   const below = bad ? tex('q_4 \\approx ' + sci(bad.q4).replace('e', '\\times 10^{') + '}') : '';
   const worst = tex(texSci(Math.max(...points.map((p) => Math.max(p.maxWorst, p.normWorst)))));
-  $('#stability-note').innerHTML = L(
-    `With ${tex('q_4')} first (equation set 1), the error grows about 100× for every factor 10 that ${tex('q_4')} shrinks.
-    The pivot comes from ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')}, a sum that cancels down to a tiny number, so its
-    rounding error is magnified by about ${tex('1/q_4^2')}. At ${tex('q_4 = 10^{-4}')} the error is already
-    ${errAt}${bad ? `, and below ${below} it exceeds ${tex('10^{-8}')}` : ''}. Max value, Shepperd and norm constraint switch
-    to a larger pivot and stay at machine precision (about ${tex('10^{-16}')}) over the whole range. The norm constraint's
-    smaller guaranteed pivot (${tex('\\ge \\sqrt{k}/2')}) costs nothing measurable. The chart shows the median of 400 random
-    axes per point; the worst case, in the table, is a few times larger and follows the same trend (worst for max value and
-    norm constraint over all points: ${worst}). ${modelLine}`,
-    `Когато се започва с ${tex('q_4')} (набор уравнения 1), грешката нараства около 100 пъти при всяко десетократно
-    намаляване на ${tex('q_4')}. Опорният член идва от ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')} — сума, която се
-    съкращава до много малко число, затова грешката ѝ от закръгляне се усилва около ${tex('1/q_4^2')} пъти. При
-    ${tex('q_4 = 10^{-4}')} грешката вече е ${errAt}${bad ? `, а под ${below} надхвърля ${tex('10^{-8}')}` : ''}.
-    Максималната стойност, Шепърд и ограничението по норма преминават към по-голям опорен компонент и остават на
-    машинната точност (около ${tex('10^{-16}')}) в целия диапазон. По-малкият гарантиран опорен компонент на
-    ограничението по норма (${tex('\\ge \\sqrt{k}/2')}) не струва нищо измеримо. Графиката показва медианата от 400
-    случайни оси за всяка точка; най-лошият случай, в таблицата, е няколко пъти по-голям и следва същата тенденция
-    (най-лошо за максималната стойност и ограничението по норма във всички точки: ${worst}). ${modelLine}`,
+  $('#stability-note').innerHTML = withMore(
+    L(
+      `With ${tex('q_4')} first (equation set 1), the error grows about 100× for every factor 10 that ${tex('q_4')}
+      shrinks: at ${tex('q_4 = 10^{-4}')} it is already ${errAt}. Max value, Shepperd and the norm constraint switch to a
+      larger pivot and stay at machine precision (about ${tex('10^{-16}')}) over the whole range.`,
+      `Когато се започва с ${tex('q_4')} (набор уравнения 1), грешката нараства около 100 пъти при всяко десетократно
+      намаляване на ${tex('q_4')}: при ${tex('q_4 = 10^{-4}')} тя вече е ${errAt}. Максималната стойност, Шепърд и
+      ограничението по норма преминават към по-голям опорен компонент и остават на машинната точност (около
+      ${tex('10^{-16}')}) в целия диапазон.`,
+    ),
+    L(
+      `The pivot comes from ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')}, a sum that cancels down to a tiny number, so
+      its rounding error is magnified by about ${tex('1/q_4^2')}${bad ? `; below ${below} the error exceeds ${tex('10^{-8}')}` : ''}.
+      The norm constraint's smaller guaranteed pivot (${tex('\\ge \\sqrt{k}/2')}) costs nothing measurable. The chart shows
+      the median of 400 random axes per point; the worst case, in the table, is a few times larger and follows the same
+      trend (worst for max value and norm constraint over all points: ${worst}). ${modelLine}`,
+      `Опорният член идва от ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')} — сума, която се съкращава до много малко
+      число, затова грешката ѝ от закръгляне се усилва около ${tex('1/q_4^2')} пъти${bad ? `; под ${below} грешката надхвърля ${tex('10^{-8}')}` : ''}.
+      По-малкият гарантиран опорен компонент на ограничението по норма (${tex('\\ge \\sqrt{k}/2')}) не струва нищо
+      измеримо. Графиката показва медианата от 400 случайни оси за всяка точка; най-лошият случай, в таблицата, е няколко
+      пъти по-голям и следва същата тенденция (най-лошо за максималната стойност и ограничението по норма във всички
+      точки: ${worst}). ${modelLine}`,
+    ),
   );
   renderTable(points, k);
 }
@@ -113,6 +128,14 @@ export function mountPrecisionToggle(getK: () => number): void {
       $$('[data-precision]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
       updateStability(getK(), true);
     }),
+  );
+  // 'toggle' does not bubble: listen in the capture phase to remember the fold state.
+  $('#stability-note').addEventListener(
+    'toggle',
+    (e) => {
+      if ((e.target as HTMLElement).matches('details.more')) moreOpen = (e.target as HTMLDetailsElement).open;
+    },
+    true,
   );
 }
 

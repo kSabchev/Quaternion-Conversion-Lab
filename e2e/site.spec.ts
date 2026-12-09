@@ -163,7 +163,7 @@ test('Bulgarian: the problem, the theory, the results and the language choice', 
   await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
   await expect(page.locator('#problem-title')).toHaveText('Задачата');
-  await expect(page.locator('#problem-body')).toContainText('Какво измерва лабораторията');
+  await expect(page.locator('#problem-body')).toContainText('Три начина за избор');
   await expect(page.locator('#theory-body')).toContainText('Четирите набора уравнения');
   await quickRun(page);
   await expect(page.locator('#results-summary')).toContainText('Отговорът в три реда');
@@ -237,7 +237,9 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
   await expect(page.locator('[data-level-count="expert"]')).toHaveText(String(n));
   await expect(expert.first().locator('.lvl')).toHaveText(/Expert/i);
 
-  // hide the expert level: the panels go, and the choice survives a reload
+  // hide the expert level from the reading-level menu: the panels go, and the choice survives a reload
+  const openLevels = () => page.locator('#level-menu > summary').click();
+  await openLevels();
   const chip = page.locator('[data-level-toggle="expert"]');
   await chip.click();
   await expect(chip).toHaveAttribute('aria-pressed', 'false');
@@ -245,15 +247,21 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
   await page.reload();
   await expect(page.locator('[data-level-toggle="expert"]')).toHaveAttribute('aria-pressed', 'false');
   await expect(expert.first()).toBeHidden();
+  await openLevels();
   await page.locator('[data-level-toggle="expert"]').click();
   await expect(expert.first()).toBeVisible();
 
   // expand all opens every panel; the chart inside a panel that was closed gets a size
   await quickRun(page);
+  await openLevels();
   await page.locator('[data-extras="open"]').click();
   await expect(page.locator('details.extra:not([open])')).toHaveCount(0);
   const sweep = page.locator('#insights-extras canvas').first();
   await expect.poll(() => sweep.evaluate((c: HTMLCanvasElement) => c.clientHeight)).toBeGreaterThan(100);
+  // Escape closes the menu; clicking outside it does too
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#level-menu')).not.toHaveAttribute('open', '');
+  await openLevels();
   await page.locator('[data-extras="close"]').click();
   await expect(page.locator('details.extra[open]')).toHaveCount(0);
 

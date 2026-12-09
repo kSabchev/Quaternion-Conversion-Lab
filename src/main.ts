@@ -54,6 +54,18 @@ function readSeed(): number {
   return Number.isFinite(v) && v >= 0 ? v >>> 0 : 12345;
 }
 
+/** One line under the Run button that says what a run will do; the settings themselves are folded away. */
+function updateSummary(): void {
+  $('#ctl-summary').textContent = L(
+    `${fmtInt(Number(nSel.value))} rotations · seed ${readSeed()} · k = ${currentK()} · ${repsSel.value} timed repetitions`,
+    `${fmtInt(Number(nSel.value))} завъртания · начално число ${readSeed()} · k = ${currentK()} · ${repsSel.value} измерени повторения`,
+  );
+}
+updateSummary();
+onLangChange(updateSummary);
+$('#controls').addEventListener('input', updateSummary);
+$('#controls').addEventListener('change', updateSummary);
+
 kIn.addEventListener('input', () => {
   kOut.value = currentK().toFixed(2);
   refreshExplorer();
@@ -170,6 +182,7 @@ document.addEventListener('click', (e) => {
     // The hero button runs the standard case: N = 1,000,000 and k = 0.25. Route the change through
     // the same input event as the slider so the Explorer and accuracy chart follow.
     nSel.value = '1000000';
+    updateSummary();
     if (kIn.value !== '0.25') {
       kIn.value = '0.25';
       kIn.dispatchEvent(new Event('input', { bubbles: true }));
@@ -186,7 +199,6 @@ $$('[data-time]').forEach((btn) =>
     const mode = btn.dataset.time as 'convert' | 'select';
     $$('[data-time]').forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
     setTableTimeMode(mode);
-    withCharts((c) => c.setTimeMode(mode));
   }),
 );
 

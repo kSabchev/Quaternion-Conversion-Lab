@@ -482,7 +482,7 @@ function eqRow(latex: string, num: string): string {
 
 function renderProblem(): string {
   return `
-  <div class="grid-2" style="margin-top:0">
+  <div class="problem-intro">
     <div class="prose">
       <p>${L(
         `A rotation can be stored as a 3×3 ${term('dcm', 'direction cosine matrix (DCM)')} ${tex('C')} or as a unit ${term('quaternion', 'quaternion')} ${tex('q')}. Going from ${tex('q')} to ${tex('C')} is a direct formula. Going back is not.`,
@@ -514,21 +514,6 @@ function renderProblem(): string {
         )}</p>
       </div>
     </div>
-    <article class="card objective">
-      <h3>${L('What the lab measures', 'Какво измерва лабораторията')}</h3>
-      <p>${L(
-        'The three rules for choosing the pivot, shown below, run on the same <strong>1,000,000 uniformly random rotation matrices</strong>.',
-        'Трите правила за избор на опорния компонент, показани по-долу, се прилагат върху едни и същи <strong>1 000 000 равномерно случайни матрици на завъртане</strong>.',
-      )}</p>
-      <p>${L(
-        'For each rule you get <strong>how often each component is picked first</strong> and <strong>how long the choice and the full conversion take</strong>. Insights then shows what each rule costs in accuracy.',
-        'За всяко правило получавате <strong>колко често всеки компонент се избира първи</strong> и <strong>колко време отнемат изборът и цялото преобразуване</strong>. В „Изводи“ се вижда и каква точност дава всяко правило.',
-      )}</p>
-      <p class="muted" style="font-size:.85rem;margin:0">${L(
-        "The rotations are drawn in your browser the same way as SciPy's <code>Rotation.random()</code>; see Theory.",
-        'Завъртанията се генерират в браузъра по същия начин като <code>Rotation.random()</code> в SciPy; вижте „Теория“.',
-      )}</p>
-    </article>
   </div>
 
   <h3 class="subhead">${L('Three ways to choose the pivot', 'Три начина за избор на опорния компонент')}</h3>
@@ -590,7 +575,11 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
       )}
       ${codeOf('selectNorm')}
     </article>
-  </div>`;
+  </div>
+  <p class="section-foot">${L(
+    "Each rule runs on the same 1,000,000 uniformly random rotations, drawn the same way as SciPy's <code>Rotation.random()</code>. The next section shows how often each rule picks each component and how long it takes.",
+    'Всяко правило се прилага върху едни и същи 1 000 000 равномерно случайни завъртания, генерирани по същия начин като <code>Rotation.random()</code> в SciPy. Следващият раздел показва колко често всяко правило избира всеки компонент и колко време отнема.',
+  )}</p>`;
 }
 
 const algoNote = (en: string, bg: string) =>

@@ -174,12 +174,36 @@ body.hide-expert .extra[data-level='expert'] {
   display: none;
 }
 
-/* ---------- level guide in the hero ---------- */
+/* ---------- reading-level menu in the top bar ---------- */
+.level-menu {
+  position: relative;
+}
+.level-menu > summary {
+  list-style: none;
+}
+.level-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.level-menu[open] > summary {
+  color: var(--accent);
+  border-color: var(--accent);
+}
 .guide {
-  margin-top: 1.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-  max-width: 62rem;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 60;
+  width: min(24rem, calc(100vw - 1.5rem));
+  padding: 0.9rem 1rem 1rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.guide__title {
+  margin: 0 0 0.25rem;
+  font-weight: 650;
+  font-size: 0.92rem;
 }
 .guide:empty {
   display: none;
@@ -357,7 +381,7 @@ body.hide-expert .extra[data-level='expert'] {
   }
 }
 body.present .mobile-nav,
-body.present .guide {
+body.present .level-menu {
   display: none;
 }
 .card .extra__meta {
@@ -404,4 +428,11 @@ body.present .guide {
 }
 .data--text :is(td, th) {
   text-align: left;
+}
+
+/* Narrow phones: the GitHub link stays in the footer so the top bar fits. */
+@media (max-width: 440px) {
+  .topbar__github {
+    display: none;
+  }
 }
