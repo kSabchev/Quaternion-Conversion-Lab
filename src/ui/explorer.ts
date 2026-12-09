@@ -4,20 +4,28 @@ import {
   axisAngleToQuat,
   dcmDistance,
   determinant,
-  orthogonalityError,
+  orthogonalityErrorF,
   quatNorm,
   quatSignlessError,
   quatToDcm,
   randomQuaternion,
+  yawPitchRoll,
 } from '../core/rotation';
-import { selectMax, trace, type Trace } from '../core/selectors';
+import { select, selectMax, trace, type Trace } from '../core/selectors';
+import { attitudeAngle } from '../core/noisy';
 import { AttitudeView } from './attitude3d';
 import { term } from './glossary';
-import { METHODS, type Dcm, type EquationSet, type Quat } from '../core/types';
+import { METHODS, type Dcm, type EquationSet, type MethodId, type Quat } from '../core/types';
 import { $, $$, escapeHtml, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { methodLabel } from './results';
 import { fmtNum, fmtSci } from '../util/format';
+import { COPY_ICON, conventionChip } from './theory';
+
+/**
+ * Section 02 (the converter) and section 03 (the algorithm explorer) share one matrix: the converter edits it,
+ * the explorer follows every rule's steps on it.
+ */
 
 interface Preset {
   id: string;
@@ -35,17 +43,10 @@ let localRng = new Rng(Date.now() >>> 0);
 let sampleFromBatch: ((index: number) => Promise<{ dcm: Dcm; q: Quat | null }>) | null = null;
 let batchSize = 0;
 
+const NOISE = 0.01;
+const spacecraft = () => yawPitchRoll(30 * deg, 20 * deg, 10 * deg);
+
 const PRESETS: Preset[] = [
-  {
-    id: 'random',
-    label: () => L('Random', 'Случайно'),
-    note: () =>
-      L(
-        'A uniformly random rotation. After a run, it is drawn from the current batch.',
-        'Равномерно случайно завъртане. След пускане се взема от текущата извадка.',
-      ),
-    make: () => fromQ(randomQuaternion(localRng)),
-  },
   {
     id: 'identity',
     label: () => L('Identity', 'Без завъртане'),
@@ -102,6 +103,40 @@ const PRESETS: Preset[] = [
       ),
     make: () => fromQ(axisAngleToQuat([1, 0, 0], 2 * Math.acos(0.3))),
   },
+  {
+    id: 'spacecraft',
+    label: () => L('Spacecraft attitude', 'Ориентация на апарат'),
+    note: () =>
+      L(
+        'A spacecraft turned by yaw ψ = 30°, pitch θ = 20°, roll φ = 10° (3-2-1 sequence): C = R₁(φ) R₂(θ) R₃(ψ) maps reference-frame coordinates to body coordinates. A modest rotation, so q₄ ≈ 0.95 and every method starts from it.',
+        'Космически апарат, завъртян с курс ψ = 30°, тангаж θ = 20° и крен φ = 10° (последователност 3-2-1): C = R₁(φ) R₂(θ) R₃(ψ) превръща координатите в отправната система в координати в тялото. Умерено завъртане, затова q₄ ≈ 0.95 и всеки метод започва от него.',
+      ),
+    make: spacecraft,
+  },
+  {
+    id: 'noisy',
+    label: () => L('Noisy matrix', 'Матрица с шум'),
+    note: () =>
+      L(
+        `The spacecraft attitude with noise of σ = ${NOISE} added to every element, as from a sensor. The matrix is no longer a rotation: ε_orth is far above 10⁻¹⁶, |q| is not 1, and the three rules return slightly different quaternions. Normalising fixes |q|, not the attitude error.`,
+        `Ориентацията на апарата с шум σ = ${NOISE}, добавен към всеки елемент, както от сензор. Матрицата вече не е завъртане: ε_orth е много над 10⁻¹⁶, |q| не е 1, а трите правила връщат малко различни кватерниони. Нормализирането поправя |q|, но не и грешката на ориентацията.`,
+      ),
+    make: () => {
+      const { dcm, q } = spacecraft();
+      const rng = new Rng(7);
+      return { dcm: dcm.map((v) => v + NOISE * rng.gaussian()) as unknown as Dcm, q };
+    },
+  },
+  {
+    id: 'random',
+    label: () => L('Random', 'Случайно'),
+    note: () =>
+      L(
+        'A uniformly random rotation. After a run, it is drawn from the current batch.',
+        'Равномерно случайно завъртане. След пускане се взема от текущата извадка.',
+      ),
+    make: () => fromQ(randomQuaternion(localRng)),
+  },
 ];
 
 /** Guided tour: each stop loads a preset and says what to look at. */
@@ -111,8 +146,8 @@ const TOUR: { preset: string; title: () => string; text: () => string }[] = [
     title: () => L('Start: no rotation', 'Начало: без завъртане'),
     text: () =>
       L(
-        'The satellite is in the reference orientation. q = (0, 0, 0, 1): only q₄ is non-zero, so 4q₄² = 4 and every method picks equation set 1.',
-        'Спътникът е в началната ориентация. q = (0, 0, 0, 1): само q₄ е различен от нула, така че 4q₄² = 4 и всеки метод избира набор уравнения 1.',
+        'q = (0, 0, 0, 1): only q₄ is non-zero, so 4q₄² = 4, the other three terms are 0, and every rule picks equation set 1.',
+        'q = (0, 0, 0, 1): само q₄ е различен от нула, така че 4q₄² = 4, другите три члена са 0 и всяко правило избира набор уравнения 1.',
       ),
   },
   {
@@ -120,8 +155,8 @@ const TOUR: { preset: string; title: () => string; text: () => string }[] = [
     title: () => L('Half a turn: q₄ = 0', 'Половин оборот: q₄ = 0'),
     text: () =>
       L(
-        'Try the 180° preset: q₄ = cos 90° = 0, so set 1 would divide by zero. Watch the satellite turn half way round the z axis, then see which set each method picks instead: all three choose set 4 (q₃ = 1).',
-        'Примерът със 180°: q₄ = cos 90° = 0, така че набор 1 би делил на нула. Вижте как спътникът се завърта наполовина около оста z и кой набор избира всеки метод вместо това: и трите избират набор 4 (q₃ = 1).',
+        '180° about z: q₄ = cos 90° = 0, so set 1 would divide by zero. The bar for 4q₄² is empty. See which set each rule picks instead: all three choose set 4 (q₃ = 1).',
+        '180° около z: q₄ = cos 90° = 0, така че набор 1 би делил на нула. Стълбчето за 4q₄² е празно. Вижте кой набор избира всяко правило вместо това: и трите избират набор 4 (q₃ = 1).',
       ),
   },
   {
@@ -129,8 +164,8 @@ const TOUR: { preset: string; title: () => string; text: () => string }[] = [
     title: () => L('A weak pivot', 'Слаб опорен компонент'),
     text: () =>
       L(
-        'q₄ = 0.3 gives 4q₄² = 0.36, just above k = 0.25. The norm constraint accepts the small pivot q₄; max value and Shepperd take q₁ ≈ 0.95. Both answers are correct, but the norm constraint divides by 4 × 0.3 instead of 4 × 0.95. Move the k slider (Experiment section) above 0.36 and the norm constraint switches too.',
-        'q₄ = 0.3 дава 4q₄² = 0.36, малко над k = 0.25. Ограничението по норма приема малкия опорен компонент q₄; максималната стойност и Шепърд вземат q₁ ≈ 0.95. И двата отговора са верни, но ограничението по норма дели на 4 × 0.3 вместо на 4 × 0.95. Преместете плъзгача за k (раздел „Експеримент“) над 0.36 и ограничението по норма също ще смени набора.',
+        'q₄ = 0.3 gives 4q₄² = 0.36, just above k = 0.25. The norm constraint accepts the small pivot q₄; max value and Shepperd take q₁ ≈ 0.95. Both answers are correct, but the norm constraint divides by 4 × 0.3 instead of 4 × 0.95. With k above 0.36 (Settings in section 04) the norm constraint switches too.',
+        'q₄ = 0.3 дава 4q₄² = 0.36, малко над k = 0.25. Ограничението по норма приема малкия опорен компонент q₄; максималната стойност и Шепърд вземат q₁ ≈ 0.95. И двата отговора са верни, но ограничението по норма дели на 4 × 0.3 вместо на 4 × 0.95. При k над 0.36 („Настройки“ в раздел 04) ограничението по норма също сменя набора.',
       ),
   },
   {
@@ -156,17 +191,19 @@ const TOUR: { preset: string; title: () => string; text: () => string }[] = [
     title: () => L('Your turn: random rotations', 'Ваш ред: случайни завъртания'),
     text: () =>
       L(
-        'Press "Random" a few times (after a run it draws from the generated batch). Max value and Shepperd always agree; the norm constraint usually picks set 1. Check the "vs. true q" error: it stays near 10⁻¹⁶.',
-        'Натиснете „Случайно“ няколко пъти (след пускане завъртането се взема от генерираната извадка). Максималната стойност и Шепърд винаги съвпадат; ограничението по норма обикновено избира набор 1. Вижте грешката „спрямо истинския q“: тя остава около 10⁻¹⁶.',
+        'Press "Random" in the converter a few times (after a run it draws from the generated batch). Max value and Shepperd always agree; the norm constraint usually picks set 1. The "vs. true q" error stays near 10⁻¹⁶.',
+        'Натиснете „Случайно“ в преобразувателя няколко пъти (след пускане завъртането се взема от генерираната извадка). Максималната стойност и Шепърд винаги съвпадат; ограничението по норма обикновено избира набор 1. Грешката „спрямо истинския q“ остава около 10⁻¹⁶.',
       ),
   },
 ];
 let tourStep = 0;
 let view: AttitudeView | null = null;
 
-let current: { dcm: Dcm; q: Quat | null } = PRESETS[1].make();
+let current: { dcm: Dcm; q: Quat | null } = PRESETS[0].make();
 let activePreset = 'identity';
 let getK: () => number = () => 0.25;
+let convMethod: MethodId = 'max';
+const shown = new Set<MethodId>(METHODS);
 
 type V3 = [number, number, number];
 const AXES: { id: string; label: string; v: () => V3 }[] = [
@@ -215,8 +252,94 @@ function onAxisAngle(): void {
 
 const SET_NAMES = ['4q_4^2', '4q_1^2', '4q_2^2', '4q_3^2'];
 const PIVOT: Record<EquationSet, string> = { 1: 'q_4', 2: 'q_1', 3: 'q_2', 4: 'q_3' };
+/** Index of the pivot in [q1, q2, q3, q4]. */
+const PIVOT_IDX: Record<EquationSet, number> = { 1: 3, 2: 0, 3: 1, 4: 2 };
+/** The three other components of each set: [component, latex numerator, index in q]. */
+const REST: Record<EquationSet, [string, string, number][]> = {
+  1: [
+    ['q_1', 'c_{23} - c_{32}', 0],
+    ['q_2', 'c_{31} - c_{13}', 1],
+    ['q_3', 'c_{12} - c_{21}', 2],
+  ],
+  2: [
+    ['q_4', 'c_{23} - c_{32}', 3],
+    ['q_2', 'c_{12} + c_{21}', 1],
+    ['q_3', 'c_{31} + c_{13}', 2],
+  ],
+  3: [
+    ['q_4', 'c_{31} - c_{13}', 3],
+    ['q_1', 'c_{12} + c_{21}', 0],
+    ['q_3', 'c_{23} + c_{32}', 2],
+  ],
+  4: [
+    ['q_4', 'c_{12} - c_{21}', 3],
+    ['q_1', 'c_{31} + c_{13}', 0],
+    ['q_2', 'c_{23} + c_{32}', 1],
+  ],
+};
 
-function renderShell(): string {
+const copyQ = () => L('Copy q', 'Копирай q');
+const copyC = () => L('Copy the matrix', 'Копирай матрицата');
+const copyBtn = (id: string, label: () => string) =>
+  `<button type="button" class="copy-btn" data-copy-from="${id}" title="${label()}" aria-label="${label()}">${COPY_ICON}</button>`;
+
+function converterShell(): string {
+  return `
+  <p class="section-lede" data-ex="convLede"></p>
+  <div class="converter">
+    <div class="card conv-input">
+      <h3 data-ex="inTitle"></h3>
+      <div class="presets" role="group" data-ex-label="presets">
+        ${PRESETS.map((p) => `<button type="button" class="btn btn--small btn--ghost" data-preset="${p.id}" aria-pressed="false" data-ex="preset-${p.id}"></button>`).join('')}
+      </div>
+      <div class="axang" role="group" data-ex-label="axang">
+        <label class="axang__axis"><span data-ex="axis"></span>
+          <select id="axang-axis">
+            ${AXES.map((a) => `<option value="${a.id}"${a.id === 'random' ? ' data-ex="randomAxis"' : ''}>${a.label}</option>`).join('')}
+          </select>
+        </label>
+        <label class="axang__angle"><span><span data-ex="angle"></span> θ = <output id="axang-out">0°</output></span>
+          <input id="axang-angle" type="range" min="0" max="360" step="1" value="0" />
+        </label>
+      </div>
+      <div class="matrix-wrap">
+        <div class="matrix" id="matrix" role="group" data-ex-label="matrix">
+          ${Array.from({ length: 9 }, (_, i) => {
+            const r = Math.floor(i / 3) + 1,
+              c = (i % 3) + 1;
+            return `<input type="text" inputmode="decimal" aria-label="c${r}${c}" data-i="${i}" class="${r === c ? 'is-diag' : ''}" spellcheck="false" />`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="validity" id="matrix-meta" aria-live="polite"></div>
+      <div class="note preset-note"><span class="note__icon">i</span><p id="preset-note"></p></div>
+    </div>
+    <div class="card conv-output">
+      <div class="card__head">
+        <h3 data-ex="outTitle"></h3>
+        <span id="conv-chip"></span>
+      </div>
+      <div class="conv-options">
+        <div class="seg" role="radiogroup" data-ex-label="method">
+          ${METHODS.map((m) => `<button type="button" role="radio" data-conv-method="${m}" aria-checked="${m === convMethod}"></button>`).join('')}
+        </div>
+        <label class="check"><input type="checkbox" id="conv-normalize" checked /> <span data-ex="normalize"></span></label>
+      </div>
+      <div id="conv-result" aria-live="polite"></div>
+    </div>
+    <figure class="card attitude">
+      <div class="card__head">
+        <figcaption><h3 data-ex="view3d"></h3></figcaption>
+        <button type="button" class="btn btn--small btn--ghost" id="attitude-replay" data-ex="replay"></button>
+      </div>
+      <canvas id="attitude" class="attitude__canvas" role="img" data-ex-label="canvas"></canvas>
+      <p class="attitude__caption" id="attitude-caption"></p>
+      <p class="muted attitude__legend" data-ex="legend"></p>
+    </figure>
+  </div>`;
+}
+
+function explorerShell(): string {
   return `
   <p class="section-lede" data-ex="lede"></p>
   <div class="explorer-top explorer-top--tour">
@@ -232,60 +355,43 @@ function renderShell(): string {
         <button type="button" class="btn btn--small btn--primary" data-tour="next" data-ex="next"></button>
       </div>
     </section>
-    <figure class="card attitude">
+    <div class="card">
       <div class="card__head">
-        <figcaption><h3 data-ex="view3d"></h3></figcaption>
-        <button type="button" class="btn btn--small btn--ghost" id="attitude-replay" data-ex="replay"></button>
+        <h3 data-ex="diagTitle"></h3>
+        <a class="btn btn--small btn--ghost" href="#converter" data-ex="edit"></a>
       </div>
-      <canvas id="attitude" class="attitude__canvas" role="img" data-ex-label="canvas"></canvas>
-      <p class="attitude__caption" id="attitude-caption"></p>
-      <p class="muted attitude__legend" data-ex="legend"></p>
-    </figure>
-  </div>
-  <div class="explorer-top">
-    <div class="card">
-      <div class="presets" role="group" data-ex-label="presets">
-        ${PRESETS.map((p) => `<button type="button" class="btn btn--small btn--ghost" data-preset="${p.id}" aria-pressed="false" data-ex="preset-${p.id}"></button>`).join('')}
-      </div>
-      <div class="axang" role="group" data-ex-label="axang">
-        <label class="axang__axis"><span data-ex="axis"></span>
-          <select id="axang-axis">
-            ${AXES.map((a) => `<option value="${a.id}"${a.id === 'random' ? ' data-ex="randomAxis"' : ''}>${a.label}</option>`).join('')}
-          </select>
-        </label>
-        <label class="axang__angle"><span><span data-ex="angle"></span> θ = <output id="axang-out">0°</output></span>
-          <input id="axang-angle" type="range" min="0" max="360" step="1" value="0" />
-        </label>
-      </div>
-      <div class="matrix" id="matrix" role="group" data-ex-label="matrix">
-        ${Array.from({ length: 9 }, (_, i) => {
-          const r = Math.floor(i / 3) + 1,
-            c = (i % 3) + 1;
-          return `<input type="text" inputmode="decimal" aria-label="c${r}${c}" data-i="${i}" class="${r === c ? 'is-diag' : ''}" spellcheck="false" />`;
-        }).join('')}
-      </div>
-      <p class="matrix-meta" id="matrix-meta"></p>
-      <div class="note preset-note"><span class="note__icon">i</span><p id="preset-note"></p></div>
-    </div>
-    <div class="card">
-      <h3 style="margin-bottom:.25rem" data-ex="diagTitle"></h3>
+      <div class="ex-matrix" id="ex-matrix" aria-hidden="true"></div>
       <p class="muted" style="font-size:.85rem" data-ex="diagText"></p>
       <div class="tbars" id="tbars"></div>
       <p class="tbars__legend" id="tbars-legend"></p>
     </div>
   </div>
-  <div class="grid-3" id="traces" style="margin-top:1.25rem"></div>`;
+  <div class="method-filter" role="group" data-ex-label="filter">
+    <span class="muted" data-ex="show"></span>
+    ${METHODS.map((m) => `<label class="check"><input type="checkbox" data-show="${m}" checked /> <span class="swatch" data-method="${m}"></span><span data-method-name="${m}"></span></label>`).join('')}
+  </div>
+  <div class="grid-3" id="traces"></div>`;
 }
 
 const SHELL: Record<string, () => string> = {
+  convLede: () =>
+    L(
+      'Enter a rotation matrix, or build one from a preset or an axis and angle. Convert it with any of the three rules; the quaternion is turned back into a matrix to check it.',
+      'Въведете матрица на завъртане или я получете от пример или от ос и ъгъл. Преобразувайте я с някое от трите правила; кватернионът се превръща обратно в матрица за проверка.',
+    ),
+  inTitle: () => L('Rotation matrix C', 'Матрица на завъртане C'),
+  outTitle: () => L('Quaternion q', 'Кватернион q'),
+  normalize: () => L('Normalise q to length 1', 'Нормализирай q до дължина 1'),
   lede: () =>
     L(
-      "Pick a matrix, or type your own, and follow each method's decision step by step. Each method's quaternion is converted back to a matrix to check the result.",
-      'Изберете матрица или въведете своя и проследете решението на всеки метод стъпка по стъпка. Кватернионът от всеки метод се преобразува обратно в матрица за проверка.',
+      'Every calculation of the three rules on the matrix from the converter: which terms each rule compares, the component it picks and why, how the other three follow, and the check. The bars show the four candidates.',
+      'Всички изчисления на трите правила върху матрицата от преобразувателя: кои членове сравнява всяко правило, кой компонент избира и защо, как следват другите три и проверката. Стълбчетата показват четирите кандидата.',
     ),
   tour: () => L('Guided tour', 'Обиколка с пояснения'),
   back: () => L('← Back', '← Назад'),
   next: () => L('Next →', 'Напред →'),
+  edit: () => L('Edit in 02 ↑', 'Промени в 02 ↑'),
+  show: () => L('Show:', 'Покажи:'),
   view3d: () => L('The rotation in 3D', 'Завъртането в 3D'),
   replay: () => L('Replay', 'Повтори'),
   legend: () =>
@@ -296,11 +402,11 @@ const SHELL: Record<string, () => string> = {
   axis: () => L('Axis', 'Ос'),
   angle: () => L('Angle', 'Ъгъл'),
   randomAxis: () => L('random', 'случайна'),
-  diagTitle: () => L('Diagonal terms 4q²', 'Диагонални членове 4q²'),
+  diagTitle: () => L('The four candidates: 4q²', 'Четирите кандидата: 4q²'),
   diagText: () =>
     L(
-      `Each term equals 4 × the square of one component; the largest gives the safest ${term('pivot', 'pivot')}. The four always sum to 4.`,
-      `Всеки член е 4 × квадрата на един компонент; най-големият дава най-сигурния ${term('pivot', 'опорен компонент')}. Сборът на четирите винаги е 4.`,
+      `Each diagonal term is 4 × the square of one component, eqs. (6)–(9); the largest gives the safest ${term('pivot', 'pivot')}. The four always sum to 4.`,
+      `Всеки диагонален член е 4 × квадрата на един компонент, ур. (6)–(9); най-големият дава най-сигурния ${term('pivot', 'опорен компонент')}. Сборът на четирите винаги е 4.`,
     ),
   ...Object.fromEntries(PRESETS.map((p) => [`preset-${p.id}`, p.label])),
 };
@@ -309,15 +415,20 @@ const SHELL_LABELS: Record<string, () => string> = {
   presets: () => L('Example matrices', 'Примерни матрици'),
   axang: () => L('Build a rotation from an axis and an angle', 'Завъртане по ос и ъгъл'),
   matrix: () => L('Rotation matrix C, editable', 'Матрица на завъртане C, може да се редактира'),
+  method: () => L('Selection rule', 'Правило за избор'),
+  filter: () => L('Rules to show', 'Показани правила'),
   canvas: () =>
     L('Satellite turned to the attitude of the current matrix', 'Спътникът, завъртян според текущата матрица'),
 };
 
 function applyShellText(): void {
-  $$('[data-ex]', $('#explorer-body')).forEach((el) => (el.innerHTML = SHELL[el.dataset.ex!]()));
-  $$('[data-ex-label]', $('#explorer-body')).forEach((el) =>
-    el.setAttribute('aria-label', SHELL_LABELS[el.dataset.exLabel!]()),
-  );
+  for (const root of [$('#converter-body'), $('#explorer-body')]) {
+    $$('[data-ex]', root).forEach((el) => (el.innerHTML = SHELL[el.dataset.ex!]()));
+    $$('[data-ex-label]', root).forEach((el) => el.setAttribute('aria-label', SHELL_LABELS[el.dataset.exLabel!]()));
+  }
+  $$('[data-conv-method]').forEach((b) => (b.textContent = methodLabel(b.dataset.convMethod as MethodId)));
+  $$('[data-method-name]').forEach((el) => (el.textContent = methodLabel(el.dataset.methodName as MethodId)));
+  $('#conv-chip').innerHTML = conventionChip();
 }
 
 /** The note under the matrix: a function, so it follows a language switch. */
@@ -327,9 +438,15 @@ function setNote(fn: () => string): void {
   $('#preset-note').innerHTML = fn();
 }
 
+/**
+ * The matrix in the grid. The cells show 6 significant digits; while they still show the current preset, its exact
+ * values are used, so a preset is not turned into a slightly non-orthogonal matrix by the rounding of the display.
+ */
 function readMatrix(): Dcm | null {
   const vals = $$('#matrix input').map((el) => Number((el as HTMLInputElement).value.replace(',', '.')));
-  return vals.some((v) => !Number.isFinite(v)) ? null : (vals as unknown as Dcm);
+  if (vals.some((v) => !Number.isFinite(v))) return null;
+  const m = vals as unknown as Dcm;
+  return matchesCurrent(m) ? current.dcm : m;
 }
 
 function writeMatrix(m: Dcm): void {
@@ -339,13 +456,17 @@ function writeMatrix(m: Dcm): void {
   });
 }
 
+const matrixTex = (m: Dcm, digits = 4) =>
+  `\\begin{bmatrix} ${[0, 1, 2].map((r) => [0, 1, 2].map((c) => fmtNum(m[r * 3 + c], digits)).join(' & ')).join(' \\\\ ')} \\end{bmatrix}`;
+
 function renderBars(m: Dcm, k: number): void {
   const T = diagonalTerms(m[0], m[4], m[8]);
   const kPct = (k / 4) * 100;
+  $('#ex-matrix').innerHTML = tex(`C = ${matrixTex(m, 3)}`);
   $('#tbars').innerHTML = T.map(
     (t, i) => `
     <div class="tbar" title="${SET_NAMES[i].replace(/[_^]/g, '')} = ${t.toFixed(6)}">
-      <span class="tbar__label"><span class="swatch" data-set="${i + 1}"></span>${tex(SET_NAMES[i])}<span class="eq-num">(${18 + i})</span></span>
+      <span class="tbar__label"><span class="swatch" data-set="${i + 1}"></span>${tex(SET_NAMES[i])}<span class="eq-num">(${6 + i})</span></span>
       <span class="tbar__track">
         <span class="tbar__fill" style="display:block;--sw:var(--s${i + 1});width:${Math.max(0, Math.min(100, (t / 4) * 100))}%"></span>
         <span class="tbar__k" style="left:${kPct}%" aria-hidden="true"></span>
@@ -359,13 +480,47 @@ function renderBars(m: Dcm, k: number): void {
   );
 }
 
+/** One sentence on why the rule stopped where it did. */
+function why(tr: Trace, T: number[], k: number): string {
+  if (tr.result === 0) return '';
+  const t = fmtNum(T[tr.result - 1], 3);
+  const name = tex(SET_NAMES[tr.result - 1]);
+  switch (tr.method) {
+    case 'max':
+      return L(`${name} = ${t} is the largest of the four terms.`, `${name} = ${t} е най-големият от четирите члена.`);
+    case 'shepperd': {
+      const n = tr.steps.length;
+      return n === 4 && tr.result === 4
+        ? L(
+            'None of the three tests passed, so the last set remains.',
+            'Нито една от трите проверки не мина, така че остава последният набор.',
+          )
+        : L(`Test ${n} is the first that passes.`, `Проверка ${n} е първата, която минава.`);
+    }
+    case 'norm':
+      return L(
+        `${name} = ${t} is the first term above k = ${k}${tr.steps.length > 1 ? `; ${tr.steps.length - 1} earlier ${tr.steps.length > 2 ? 'terms were' : 'term was'} too small` : ''}.`,
+        `${name} = ${t} е първият член над k = ${k}${tr.steps.length > 1 ? `; ${tr.steps.length === 2 ? 'предходният член беше твърде малък' : `предходните ${tr.steps.length - 1} члена бяха твърде малки`}` : ''}.`,
+      );
+  }
+}
+
+function solveSteps(set: EquationSet, m: Dcm, q: Quat): string {
+  const T = diagonalTerms(m[0], m[4], m[8])[set - 1];
+  const p = PIVOT[set];
+  const lines = [
+    `${p} &= \\tfrac12\\sqrt{${fmtNum(T, 4)}} = ${fmtNum(q[PIVOT_IDX[set]], 4)}`,
+    ...REST[set].map(([c, num, i]) => `${c} &= \\frac{${num}}{4${p}} = ${fmtNum(q[i], 4)}`),
+  ];
+  return tex(`\\begin{aligned} ${lines.join(' \\\\ ')} \\end{aligned}`, true);
+}
+
 function stepClass(tr: Trace, i: number): string {
-  const s = tr.steps[i];
-  if (tr.method === 'max') return s.passed ? 'step--pass' : 'step--fail';
-  return s.passed ? 'step--pass' : 'step--fail';
+  return tr.steps[i].passed ? 'step--pass' : 'step--fail';
 }
 
 function renderTraces(m: Dcm, qTrue: Quat | null, k: number): void {
+  const T = diagonalTerms(m[0], m[4], m[8]);
   $('#traces').innerHTML = METHODS.map((method) => {
     const tr = trace(method, m, k);
     const steps =
@@ -392,21 +547,20 @@ function renderTraces(m: Dcm, qTrue: Quat | null, k: number): void {
       )}</p>`;
     } else {
       const q = solveSet(tr.result, m);
-      const back = quatToDcm(q);
-      const recon = dcmDistance(back, m);
-      const pivot = q[[3, 0, 1, 2][tr.result - 1]];
+      const recon = dcmDistance(quatToDcm(q), m);
       result = `
         <p style="margin:0"><span class="chip"><span class="swatch" data-set="${tr.result}"></span>${L('Equation set', 'Набор уравнения')} ${tr.result} · ${L(`${tex(PIVOT[tr.result])} first`, `първо ${tex(PIVOT[tr.result])}`)}</span></p>
+        <p class="trace-why">${why(tr, T, k)}</p>
+        <div class="trace-solve">${solveSteps(tr.result, m, q)}</div>
         <dl>
-          <dt>${L('pivot', 'опорен')}</dt><dd>${tex(PIVOT[tr.result])} = ${fmtNum(pivot, 4)}</dd>
           <dt>q (q₁, q₂, q₃, q₄)</dt><dd class="q">${q.map((v) => fmtNum(v, 4)).join(', ')}</dd>
           <dt>|q|</dt><dd>${fmtNum(quatNorm(q), 12)}</dd>
-          <dt>max |M(q) − C|</dt><dd>${fmtSci(recon)}</dd>
+          <dt>max |C(q) − C|</dt><dd>${fmtSci(recon)}</dd>
           ${qTrue ? `<dt>${L('vs. true q', 'спрямо истинския q')}</dt><dd>${fmtSci(quatSignlessError(q, qTrue))}</dd>` : ''}
         </dl>`;
     }
     return `
-      <article class="card trace-card" data-method="${method}">
+      <article class="card trace-card" data-method="${method}"${shown.has(method) ? '' : ' hidden'}>
         <h4><span class="swatch" data-method="${method}"></span> ${escapeHtml(methodLabel(method))}${method === 'norm' ? `, k = ${k}` : ''}</h4>
         <ol class="steps">${steps}</ol>
         <div class="trace-result">${result}</div>
@@ -414,24 +568,64 @@ function renderTraces(m: Dcm, qTrue: Quat | null, k: number): void {
   }).join('');
 }
 
-function renderMeta(m: Dcm): void {
-  const orth = orthogonalityError(m);
+function renderValidity(m: Dcm): void {
+  const orth = orthogonalityErrorF(m);
   const det = determinant(m);
-  const ok = orth < 1e-6 && Math.abs(det - 1) < 1e-6;
-  $('#matrix-meta').innerHTML = ok
-    ? L(
-        `Valid rotation: det C = ${fmtNum(det, 6)}, max |CᵀC − I| = ${fmtSci(orth)}`,
-        `Валидно завъртане: det C = ${fmtNum(det, 6)}, max |CᵀC − I| = ${fmtSci(orth)}`,
-      )
-    : L(
-        `<span class="bad">Not a proper rotation</span> (det C = ${fmtNum(det, 4)}, max |CᵀC − I| = ${fmtNum(orth, 4)}). The methods still run, but the quaternion will not reproduce C.`,
-        `<span class="bad">Не е истинско завъртане</span> (det C = ${fmtNum(det, 4)}, max |CᵀC − I| = ${fmtNum(orth, 4)}). Методите пак работят, но кватернионът няма да възпроизведе C.`,
-      );
+  const eDet = Math.abs(det - 1);
+  const ok = orth < 1e-6 && eDet < 1e-6;
+  const status = ok
+    ? `<span class="validity__status good">✓ ${L('Valid rotation', 'Валидно завъртане')}</span>`
+    : det <= 0
+      ? `<span class="validity__status bad">✗ ${L('Not a rotation: det C ≤ 0, so it mirrors space. No quaternion describes it.', 'Не е завъртане: det C ≤ 0, тоест отразява пространството. Никой кватернион не я описва.')}</span>`
+      : `<span class="validity__status warn">! ${L('Not exactly a rotation. The rules still run, but their quaternions differ and none reproduces C exactly.', 'Не е точно завъртане. Правилата работят, но кватернионите им се различават и нито един не възпроизвежда C точно.')}</span>`;
+  $('#matrix-meta').innerHTML = `${status}
+    <span class="validity__nums">det C = ${fmtNum(det, 6)} · ${tex('\\varepsilon_\\text{orth}')} = ${fmtSci(orth)} · ${tex('\\varepsilon_\\text{det}')} = ${fmtSci(eDet)}</span>`;
+}
+
+function renderConversion(m: Dcm): void {
+  const k = getK();
+  const sel = select(convMethod, m, k);
+  const normalise = ($('#conv-normalize') as HTMLInputElement).checked;
+  if (sel === 0) {
+    $('#conv-result').innerHTML = `<p class="bad">${L(
+      `No term exceeds k = ${k}, so the norm constraint stops with an error.`,
+      `Нито един член не надхвърля k = ${k}, затова ограничението по норма спира с грешка.`,
+    )}</p>`;
+    return;
+  }
+  const raw = solveSet(sel, m);
+  const n = quatNorm(raw);
+  const q = (normalise ? raw.map((v) => v / n) : raw) as unknown as Quat;
+  const back = quatToDcm(q);
+  const names = ['q₁ (x)', 'q₂ (y)', 'q₃ (z)', 'q₄ (w)'];
+  const kNote =
+    convMethod === 'norm'
+      ? `<p class="muted conv-k">${L(`k = ${k}, set under Settings in section 04.`, `k = ${k}, задава се в „Настройки“ в раздел 04.`)}</p>`
+      : '';
+  $('#conv-result').innerHTML = `
+    ${kNote}
+    <p style="margin:0 0 .5rem"><span class="chip"><span class="swatch" data-set="${sel}"></span>${L('Equation set', 'Набор уравнения')} ${sel} · ${L(`${tex(PIVOT[sel])} first`, `първо ${tex(PIVOT[sel])}`)}</span></p>
+    <div class="qvec">
+      <table class="qvec__table" id="conv-q" data-copy-text="${q.map((v) => v.toPrecision(17)).join(', ')}">
+        <tbody>${q.map((v, i) => `<tr><th scope="row">${names[i]}</th><td>${fmtNum(v, 9)}</td></tr>`).join('')}</tbody>
+      </table>
+      ${copyBtn('conv-q', copyQ)}
+    </div>
+    <dl class="conv-dl">
+      <dt>${normalise ? L('|q| before normalising', '|q| преди нормализиране') : '|q|'}</dt><dd>${fmtNum(n, 12)}</dd>
+      <dt>max |C(q) − C|</dt><dd>${fmtSci(dcmDistance(back, m))}</dd>
+      ${current.q && m === current.dcm ? `<dt>${L('attitude error vs. true q', 'грешка на ориентацията спрямо истинския q')}</dt><dd>${fmtSci(attitudeAngle(q, current.q))} rad</dd>` : ''}
+    </dl>
+    <div class="recon">
+      <p class="recon__title">${L('Reconstructed matrix C(q), eq. (4)', 'Възстановена матрица C(q), ур. (4)')}</p>
+      <div class="recon__body" id="conv-c" data-copy-text="${[0, 1, 2].map((r) => [0, 1, 2].map((c) => back[r * 3 + c].toPrecision(17)).join(', ')).join('\n')}">${tex(matrixTex(back, 6), true)}</div>
+      ${copyBtn('conv-c', copyC)}
+    </div>`;
 }
 
 function renderAttitudeCaption(m: Dcm): void {
   const el = $('#attitude-caption');
-  if (orthogonalityError(m) > 1e-6 || Math.abs(determinant(m) - 1) > 1e-6) {
+  if (orthogonalityErrorF(m) > 1e-6 || Math.abs(determinant(m) - 1) > 1e-6) {
     el.innerHTML = L(
       '<span class="bad">Not a proper rotation:</span> the drawing applies the matrix as it is.',
       '<span class="bad">Не е истинско завъртане:</span> чертежът прилага матрицата такава, каквато е.',
@@ -469,15 +663,16 @@ function update(animate = false): void {
   const m = readMatrix();
   if (!m) {
     $('#matrix-meta').innerHTML =
-      `<span class="bad">${L('Enter a number in every cell.', 'Въведете число във всяка клетка.')}</span>`;
+      `<span class="validity__status bad">${L('Enter a number in every cell.', 'Въведете число във всяка клетка.')}</span>`;
     return;
   }
   const k = getK();
-  renderMeta(m);
+  renderValidity(m);
+  renderConversion(m);
   renderBars(m, k);
   renderAttitudeCaption(m);
   view?.show(m, animate);
-  renderTraces(m, current.dcm === m ? current.q : matchesCurrent(m) ? current.q : null, k);
+  renderTraces(m, m === current.dcm ? current.q : null, k);
 }
 
 function matchesCurrent(m: Dcm): boolean {
@@ -500,7 +695,8 @@ async function applyPreset(id: string): Promise<void> {
 
 export function mountExplorer(kGetter: () => number): void {
   getK = kGetter;
-  $('#explorer-body').innerHTML = renderShell();
+  $('#converter-body').innerHTML = converterShell();
+  $('#explorer-body').innerHTML = explorerShell();
   applyShellText();
   view = new AttitudeView($('#attitude') as HTMLCanvasElement);
   onLangChange(() => {
@@ -510,16 +706,37 @@ export function mountExplorer(kGetter: () => number): void {
     if (readMatrix()) update(false);
   });
   renderTour();
-  $('#explorer-body').addEventListener('click', (e) => {
+  $('#converter-body').addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     const btn = target.closest<HTMLElement>('[data-preset]');
     if (btn) void applyPreset(btn.dataset.preset!);
-    const nav = target.closest<HTMLElement>('[data-tour]');
+    const mb = target.closest<HTMLElement>('[data-conv-method]');
+    if (mb) {
+      convMethod = mb.dataset.convMethod as MethodId;
+      $$('[data-conv-method]').forEach((b) => b.setAttribute('aria-checked', String(b === mb)));
+      const m = readMatrix();
+      if (m) renderConversion(m);
+    }
+  });
+  $('#conv-normalize').addEventListener('change', () => {
+    const m = readMatrix();
+    if (m) renderConversion(m);
+  });
+  $('#explorer-body').addEventListener('click', (e) => {
+    const nav = (e.target as HTMLElement).closest<HTMLElement>('[data-tour]');
     if (nav) {
       tourStep = Math.max(0, Math.min(TOUR.length - 1, tourStep + (nav.dataset.tour === 'next' ? 1 : -1)));
       renderTour();
       void applyPreset(TOUR[tourStep].preset);
     }
+  });
+  $('#explorer-body').addEventListener('change', (e) => {
+    const box = (e.target as HTMLElement).closest<HTMLInputElement>('[data-show]');
+    if (!box) return;
+    const m = box.dataset.show as MethodId;
+    if (box.checked) shown.add(m);
+    else shown.delete(m);
+    $$('.trace-card').forEach((c) => (c.hidden = !shown.has(c.dataset.method as MethodId)));
   });
   $('#attitude-replay').addEventListener('click', () => view?.replay());
   $('#axang-angle').addEventListener('input', onAxisAngle);
@@ -531,8 +748,8 @@ export function mountExplorer(kGetter: () => number): void {
     $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     setNote(() =>
       L(
-        'Custom matrix. Values that are not a proper rotation are flagged above.',
-        'Собствена матрица. Стойности, които не са истинско завъртане, се отбелязват по-горе.',
+        'Custom matrix. The check above says whether it is a rotation.',
+        'Собствена матрица. Проверката по-горе казва дали е завъртане.',
       ),
     );
     update();

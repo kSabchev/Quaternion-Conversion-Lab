@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
 import {
   axisAngleToQuat,
+  dcmDistanceF,
   determinant,
   isRotation,
   orthogonalityError,
+  orthogonalityErrorF,
+  quatMultiply,
   quatToDcm,
   randomQuaternion,
+  yawPitchRoll,
 } from '../src/core/rotation';
 
 describe('rng', () => {
@@ -58,5 +62,39 @@ describe('quatToDcm (eq. 15, corrected)', () => {
   it('rejects non-rotations', () => {
     expect(isRotation([1, 0, 0, 0, 1, 0, 0, 0, -1])).toBe(false); // reflection
     expect(isRotation([2, 0, 0, 0, 1, 0, 0, 0, 1])).toBe(false);
+  });
+});
+
+const mul = (a: number[], b: number[]) =>
+  Array.from({ length: 9 }, (_, i) => {
+    const r = Math.floor(i / 3),
+      k = i % 3;
+    return a[r * 3] * b[k] + a[r * 3 + 1] * b[3 + k] + a[r * 3 + 2] * b[6 + k];
+  });
+
+describe('converter helpers', () => {
+  it('builds the 3-2-1 attitude as R1(φ) R2(θ) R3(ψ) and a matching quaternion', () => {
+    const d = Math.PI / 180;
+    const [psi, theta, phi] = [30 * d, 20 * d, 10 * d];
+    const { dcm, q } = yawPitchRoll(psi, theta, phi);
+    const c = Math.cos,
+      s = Math.sin;
+    const R3 = [c(psi), s(psi), 0, -s(psi), c(psi), 0, 0, 0, 1];
+    const R2 = [c(theta), 0, -s(theta), 0, 1, 0, s(theta), 0, c(theta)];
+    const R1 = [1, 0, 0, 0, c(phi), s(phi), 0, -s(phi), c(phi)];
+    const expected = mul(mul(R1, R2), R3);
+    expected.forEach((v, i) => expect(dcm[i]).toBeCloseTo(v, 14));
+    expect(quatToDcm(q)).toEqual(dcm);
+  });
+  it('measures the distance from a rotation in the Frobenius norm', () => {
+    expect(orthogonalityErrorF(quatToDcm(axisAngleToQuat([1, 2, 3], 1)))).toBeLessThan(1e-15);
+    // diag(1.1, 1, 1): CᵀC − I has one non-zero entry, 0.21
+    expect(orthogonalityErrorF([1.1, 0, 0, 0, 1, 0, 0, 0, 1])).toBeCloseTo(0.21, 12);
+    expect(dcmDistanceF([1, 0, 0, 0, 1, 0, 0, 0, 1], [1, 0, 0, 0, 1, 0, 0, 0, -1])).toBe(2);
+  });
+  it('multiplies quaternions in Hamilton order', () => {
+    // i ⊗ j = k
+    expect(quatMultiply([1, 0, 0, 0], [0, 1, 0, 0])).toEqual([0, 0, 1, 0]);
+    expect(quatMultiply([0, 1, 0, 0], [1, 0, 0, 0])).toEqual([0, 0, -1, 0]);
   });
 });

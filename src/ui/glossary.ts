@@ -6,7 +6,22 @@ import { escapeHtml } from '../util/dom';
  * One floating tooltip is shared by every term so it can be kept inside the viewport.
  */
 
-type TermId = 'quaternion' | 'dcm' | 'pivot' | 'trace' | 'eqset' | 'haar' | 'scalar' | 'passive' | 'branch' | 'median';
+export type TermId =
+  | 'quaternion'
+  | 'dcm'
+  | 'pivot'
+  | 'trace'
+  | 'eqset'
+  | 'haar'
+  | 'scalar'
+  | 'passive'
+  | 'orthogonality'
+  | 'normalization'
+  | 'roundoff'
+  | 'attitude'
+  | 'slerp'
+  | 'branch'
+  | 'median';
 
 const DEFS: Record<TermId, () => string> = {
   quaternion: () =>
@@ -49,6 +64,31 @@ const DEFS: Record<TermId, () => string> = {
       'A passive matrix changes coordinates (the same vector seen from a rotated frame); an active matrix moves the vector. One is the transpose of the other.',
       'Пасивната матрица сменя координатите (същият вектор, гледан от завъртяна система); активната матрица премества вектора. Едната е транспонираната на другата.',
     ),
+  orthogonality: () =>
+    L(
+      'How far a matrix is from a rotation: ε_orth = ‖CᵀC − I‖ (Frobenius norm). 0 for an exact rotation, about 10⁻¹⁶ after double-precision rounding.',
+      'Колко е далеч една матрица от завъртане: ε_orth = ‖CᵀC − I‖ (норма на Фробениус). 0 за точно завъртане, около 10⁻¹⁶ след закръгляне с двойна точност.',
+    ),
+  normalization: () =>
+    L(
+      'Dividing q by its length |q| so that q₁² + q₂² + q₃² + q₄² = 1. For an exact rotation the conversion already gives |q| = 1; for a noisy matrix it does not.',
+      'Деление на q на дължината му |q|, така че q₁² + q₂² + q₃² + q₄² = 1. За точно завъртане преобразуването вече дава |q| = 1; за матрица с шум — не.',
+    ),
+  roundoff: () =>
+    L(
+      'The largest relative error of rounding one number: u = 2⁻⁵³ ≈ 1.1 × 10⁻¹⁶ in double precision (float64), 2⁻²⁴ ≈ 6.0 × 10⁻⁸ in single precision (float32).',
+      'Най-голямата относителна грешка при закръгляне на едно число: u = 2⁻⁵³ ≈ 1.1 × 10⁻¹⁶ при двойна точност (float64), 2⁻²⁴ ≈ 6.0 × 10⁻⁸ при единична (float32).',
+    ),
+  attitude: () =>
+    L(
+      'The angle of the rotation that takes the estimated attitude to the true one: 2 arccos |q̂ · q|. It does not depend on the sign of either quaternion.',
+      'Ъгълът на завъртането, което превежда оценената ориентация в истинската: 2 arccos |q̂ · q|. Не зависи от знака на нито един от двата кватерниона.',
+    ),
+  slerp: () =>
+    L(
+      'Spherical linear interpolation: moving between two quaternions along the shortest arc at constant speed. A jump from q to −q in the data makes it take the long way round.',
+      'Сферична линейна интерполация: преход между два кватерниона по най-късата дъга с постоянна скорост. Скок от q към −q в данните я кара да мине по дългия път.',
+    ),
   branch: () =>
     L(
       'The processor guesses which way an "if" goes before it knows. A wrong guess costs about 15–20 clock cycles, so unpredictable "if"s are slow.',
@@ -60,6 +100,32 @@ const DEFS: Record<TermId, () => string> = {
       'Стойността по средата след сортиране. За разлика от средноаритметичното, едно необичайно бавно повторение не я променя.',
     ),
 };
+
+/** Name of each term for the glossary list in section 05, in the order shown there. */
+const NAMES: Record<TermId, () => string> = {
+  quaternion: () => L('Quaternion', 'Кватернион'),
+  dcm: () => L('Direction cosine matrix (DCM)', 'Матрица на направляващите косинуси (DCM)'),
+  pivot: () => L('Pivot', 'Опорен компонент'),
+  trace: () => L('Trace', 'Следа'),
+  eqset: () => L('Equation set', 'Набор уравнения'),
+  scalar: () => L('Scalar part', 'Скаларна част'),
+  passive: () => L('Passive and active matrix', 'Пасивна и активна матрица'),
+  orthogonality: () => L('Orthogonality error', 'Грешка на ортогоналност'),
+  normalization: () => L('Normalization', 'Нормализиране'),
+  roundoff: () => L('Unit roundoff, float32 and float64', 'Единична грешка, float32 и float64'),
+  attitude: () => L('Attitude error', 'Грешка на ориентацията'),
+  slerp: () => L('SLERP', 'SLERP'),
+  haar: () => L('Haar measure', 'Мярка на Хаар'),
+  branch: () => L('Branch prediction', 'Предсказване на разклонения'),
+  median: () => L('Median', 'Медиана'),
+};
+
+/** The full glossary as a definition list. */
+export function glossaryList(): string {
+  return `<dl class="glossary-list">${(Object.keys(NAMES) as TermId[])
+    .map((id) => `<dt id="g-${id}">${escapeHtml(NAMES[id]())}</dt><dd>${escapeHtml(DEFS[id]())}</dd>`)
+    .join('')}</dl>`;
+}
 
 /** Inline term with a definition, e.g. term('dcm', 'direction cosine matrix (DCM)'). */
 export function term(id: TermId, text: string): string {

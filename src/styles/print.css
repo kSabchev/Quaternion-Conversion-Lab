@@ -1,4 +1,4 @@
-/* Printed protocol: problem, results table, charts, insights. */
+/* Printed protocol: title, the experiment (comparison, results, charts, insights) and the findings. */
 @media print {
   :root {
     --base: 11pt;
@@ -14,12 +14,17 @@
   .topbar,
   .skip-link,
   .hero__actions,
-  .hero__methods,
-  #experiment,
-  #explorer,
-  #theory,
-  .hero .lede,
+  .hero__more,
   .hero__why,
+  #theory,
+  #converter,
+  #explorer,
+  #run,
+  #x-run,
+  #r-glossary,
+  .glossary-list,
+  .toc,
+  .copy-btn,
   #quiz,
   .term-tip,
   .level-menu,
@@ -63,7 +68,8 @@
   .print-only {
     display: block !important;
   }
-  #insights {
+  #x-selection,
+  #findings {
     break-before: page;
   }
   .insights-grid {
@@ -85,12 +91,6 @@
   }
   .section-head h2 {
     font-size: 16pt;
-  }
-  #problem .grid-2 {
-    grid-template-columns: 1fr;
-  }
-  #problem .prose {
-    display: none;
   }
   .chart-box--tall {
     height: 250px;

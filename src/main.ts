@@ -4,6 +4,7 @@ import './styles/base.css';
 import './styles/layout.css';
 import './styles/components.css';
 import './styles/extras.css';
+import './styles/structure.css';
 import './styles/print.css';
 
 import { BenchmarkClient } from './worker/client';
@@ -25,6 +26,10 @@ import { mountSlew } from './ui/slew';
 import { mountNoisy, refreshNoisy } from './ui/noisy';
 import { BUILD, buildLink } from './build-info';
 import { fmtInt } from './util/format';
+import { mountNav } from './ui/nav';
+import { mountCopy } from './ui/copy';
+import { mountSortable } from './ui/sortable';
+import { mountFindings, updateFindings } from './ui/findings';
 
 const client = new BenchmarkClient();
 let lastResult: RunResult | null = null;
@@ -71,6 +76,7 @@ kIn.addEventListener('input', () => {
   refreshExplorer();
   updateStability(currentK());
   refreshNoisy();
+  if (!lastResult) updateFindings();
   checkStale();
 });
 nSel.addEventListener('change', () => checkStale());
@@ -151,6 +157,7 @@ async function run(): Promise<void> {
     );
     showResultsTable(result);
     showQuizResults(result);
+    updateFindings(result);
     refreshLevelFilter();
     withCharts((c) => c.showResults(result));
     checkStale();
@@ -187,7 +194,7 @@ document.addEventListener('click', (e) => {
       kIn.value = '0.25';
       kIn.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    $('#experiment').scrollIntoView({ block: 'start' });
+    $('#x-run').scrollIntoView({ block: 'start' });
     void run();
   }
 });
@@ -307,25 +314,11 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-/* ---------------- active nav link ---------------- */
-
-const navLinks = $$('.topnav a');
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${en.target.id}`));
-    });
-  },
-  { rootMargin: '-40% 0px -55% 0px' },
-);
-sections().forEach((s) => observer.observe(s));
-
 /* ---------------- language ---------------- */
 
 function renderLangButton(): void {
   const bg = getLang() === 'bg';
-  $('#lang-label').textContent = bg ? 'EN' : 'БГ';
+  $$('[data-lang-opt]').forEach((el) => el.classList.toggle('is-current', el.dataset.langOpt === getLang()));
   $('#lang-sr').textContent = bg ? 'Switch to English' : 'Превключи на български';
   $('#lang-toggle').setAttribute('lang', bg ? 'en' : 'bg');
 }
@@ -354,6 +347,10 @@ mountExplorer(currentK);
 updateStability(currentK(), true);
 mountPrecisionToggle(currentK);
 mountNoisy(currentK);
+mountFindings(currentK);
+mountNav();
+mountCopy();
+mountSortable();
 {
   const link = buildLink();
   const stamp = () =>
@@ -374,10 +371,6 @@ document.addEventListener(
     if (d.open && d.querySelector('canvas')) withCharts((c) => c.redrawAll());
   },
   true,
-);
-// The phone section menu closes after a jump.
-$$('.mobile-nav a').forEach((a) =>
-  a.addEventListener('click', () => (($('.mobile-nav') as HTMLDetailsElement).open = false)),
 );
 
 window.addEventListener('beforeprint', () => {

@@ -94,3 +94,18 @@ describe('noise study', () => {
     }
   });
 });
+
+describe('noisy study: distance from a rotation', () => {
+  it('grows with σ, and the optimal quaternion is the closest rotation to the noisy matrix', () => {
+    const pts = noisyStudy({ sigmas: [1e-6, 1e-3], trials: 200, seed: 3 });
+    expect(pts[0].orth).toBeLessThan(1e-4);
+    // ε_orth is linear in σ for small noise: 1000× more noise, about 1000× larger error
+    expect(pts[1].orth / pts[0].orth).toBeGreaterThan(500);
+    expect(pts[1].orth / pts[0].orth).toBeLessThan(2000);
+    expect(pts[1].det).toBeGreaterThan(pts[0].det);
+    for (const p of pts) {
+      expect(p.recon.optimal).toBeLessThanOrEqual(p.recon.max * (1 + 1e-9));
+      expect(p.recon.optimal).toBeLessThanOrEqual(p.recon.norm * (1 + 1e-9));
+    }
+  });
+});

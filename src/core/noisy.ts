@@ -1,6 +1,6 @@
 import { solveSet } from './equations';
 import { Rng } from './rng';
-import { quatToDcm, randomQuaternion } from './rotation';
+import { dcmDistanceF, determinant, orthogonalityErrorF, quatToDcm, randomQuaternion } from './rotation';
 import { selectMax, selectNorm } from './selectors';
 import type { Dcm, EquationSet, Quat } from './types';
 
@@ -143,6 +143,11 @@ export interface NoisyPoint {
   angle: Record<NoisyMethod, number>;
   /** Median | |q̂| − 1 |, per method. */
   normErr: Record<NoisyMethod, number>;
+  /** Median ‖C(q̂/|q̂|) − C‖_F: how far the estimated rotation is from the noisy matrix, per method. */
+  recon: Record<NoisyMethod, number>;
+  /** Median distance of the noisy matrices from a rotation: ε_orth = ‖CᵀC − I‖_F and ε_det = |det C − 1|. */
+  orth: number;
+  det: number;
 }
 
 function median(xs: number[]): number {
@@ -161,17 +166,24 @@ export function noisyStudy(opts: { sigmas: number[]; trials?: number; k?: number
   return sigmas.map((sigma) => {
     const ang = Object.fromEntries(NOISY_METHODS.map((m) => [m, [] as number[]])) as Record<NoisyMethod, number[]>;
     const nrm = Object.fromEntries(NOISY_METHODS.map((m) => [m, [] as number[]])) as Record<NoisyMethod, number[]>;
+    const rec = Object.fromEntries(NOISY_METHODS.map((m) => [m, [] as number[]])) as Record<NoisyMethod, number[]>;
+    const orth: number[] = [];
+    const det: number[] = [];
     for (let t = 0; t < trials; t++) {
       const q = randomQuaternion(rng);
       const c = quatToDcm(q).map((x) => x + sigma * rng.gaussian()) as unknown as Dcm;
+      orth.push(orthogonalityErrorF(c));
+      det.push(Math.abs(determinant(c) - 1));
       for (const m of NOISY_METHODS) {
         const e = estimate(m, c, k);
+        const n = Math.hypot(e[0], e[1], e[2], e[3]);
         ang[m].push(attitudeAngle(e, q));
-        nrm[m].push(Math.abs(Math.hypot(e[0], e[1], e[2], e[3]) - 1));
+        nrm[m].push(Math.abs(n - 1));
+        rec[m].push(dcmDistanceF(quatToDcm([e[0] / n, e[1] / n, e[2] / n, e[3] / n]), c));
       }
     }
     const pick = (r: Record<NoisyMethod, number[]>) =>
       Object.fromEntries(NOISY_METHODS.map((m) => [m, median(r[m])])) as Record<NoisyMethod, number>;
-    return { sigma, angle: pick(ang), normErr: pick(nrm) };
+    return { sigma, angle: pick(ang), normErr: pick(nrm), recon: pick(rec), orth: median(orth), det: median(det) };
   });
 }

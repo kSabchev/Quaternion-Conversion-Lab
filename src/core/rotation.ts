@@ -64,6 +64,50 @@ export function orthogonalityError(m: Dcm): number {
   return worst;
 }
 
+/** Orthogonality error in the Frobenius norm, ε_orth = ‖CᵀC − I‖_F. */
+export function orthogonalityErrorF(m: Dcm): number {
+  let sum = 0;
+  for (let r = 0; r < 3; r++) {
+    for (let s = 0; s < 3; s++) {
+      let dot = 0;
+      for (let k = 0; k < 3; k++) dot += m[k * 3 + r] * m[k * 3 + s];
+      sum += (dot - (r === s ? 1 : 0)) ** 2;
+    }
+  }
+  return Math.sqrt(sum);
+}
+
+/** Frobenius distance between two matrices, ‖A − B‖_F. */
+export function dcmDistanceF(a: Dcm, b: Dcm): number {
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += (a[i] - b[i]) ** 2;
+  return Math.sqrt(sum);
+}
+
+/** Hamilton product p ⊗ q, both scalar-last. */
+export function quatMultiply(p: Quat, q: Quat): Quat {
+  const [px, py, pz, pw] = p;
+  const [qx, qy, qz, qw] = q;
+  return [
+    pw * qx + qw * px + py * qz - pz * qy,
+    pw * qy + qw * py + pz * qx - px * qz,
+    pw * qz + qw * pz + px * qy - py * qx,
+    pw * qw - px * qx - py * qy - pz * qz,
+  ];
+}
+
+/**
+ * Attitude from yaw ψ, pitch θ, roll φ (3-2-1 sequence, radians): the passive matrix C = R₁(φ) R₂(θ) R₃(ψ)
+ * that maps reference-frame coordinates to body-frame coordinates, and its quaternion q_z(ψ) ⊗ q_y(θ) ⊗ q_x(φ).
+ */
+export function yawPitchRoll(psi: number, theta: number, phi: number): { dcm: Dcm; q: Quat } {
+  const q = quatMultiply(
+    quatMultiply(axisAngleToQuat([0, 0, 1], psi), axisAngleToQuat([0, 1, 0], theta)),
+    axisAngleToQuat([1, 0, 0], phi),
+  );
+  return { dcm: quatToDcm(q), q };
+}
+
 /** True when m is orthonormal with determinant +1, within `tol`. */
 export function isRotation(m: Dcm, tol = 1e-6): boolean {
   return orthogonalityError(m) <= tol && Math.abs(determinant(m) - 1) <= tol;

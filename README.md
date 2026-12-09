@@ -17,14 +17,22 @@ Live site: https://ksabchev.github.io/Quaternion-Conversion-Lab/
 For readers new to the topic, the site also has:
 
 - why the conversion matters, a three-line summary above the results table, and hover definitions for the jargon;
-- a 3D view of each rotation, an axis-and-angle slider and a guided tour of the Explorer (identity, 180°, weak pivot, ties);
+- an interactive converter: presets (including a yaw-pitch-roll spacecraft attitude and a noisy matrix), an
+  axis-and-angle slider, a validity check (det C, ε_orth = ‖CᵀC − I‖_F, ε_det), any of the three rules, the
+  reconstructed matrix C(q) and a 3D view;
+- an algorithm explorer that shows every step of each rule on the same matrix, with a guided tour (identity, 180°,
+  weak pivot, ties);
 - the pivot guarantee of each method (≥ ½ for max value and Shepperd, > √k/2 for the norm constraint);
 - derivations of the conversion formulas, of the 25 % shares and of the analytic 68.50 %, with a calculator for any k;
 - a 60° example worked by hand, "predict, then run" questions and a pitfalls box;
 - the real selector code next to each algorithm's pseudocode;
 - a full Bulgarian version of the site (БГ button).
 
-The page reads Problem → Run & results → Explorer → Insights → Theory, and the main path stays short. Everything else is a folded panel labelled by its reader:
+The page has six parts: 00 Introduction → 01 Mathematical foundations (with the conventions in one box) →
+02 Interactive converter → 03 Algorithm explorer → 04 Numerical experiment (a comparison table, the run and its
+results, then selection and cost, numerical stability, imperfect matrices and quaternion continuity) → 05 Findings
+and references (conclusions, limitations, references, source code, glossary). A floating Contents panel lists every
+subsection. Optional depth is a folded panel labelled by its reader:
 **Enthusiast** (intuition, no background), **Student** (derivations, worked example, code) and
 **Expert** (numerics and engineering beyond the main question). A filter under the title hides a level; the choice is
 remembered.
@@ -127,20 +135,23 @@ Compare methods within one implementation, not across them.
 - The DCM (eq. (4) on the site) is the coordinate-transformation (passive) matrix: `C r = q⁻¹ r q`. Rotating a vector,
   `q r q⁻¹`, uses `Cᵀ`. SciPy's `as_matrix()` returns `Cᵀ`. The diagonal is the same, so the selection
   results do not depend on the convention.
-- Equations are numbered (1)–(15) in the order the Theory section shows them.
+- Equations are numbered (1)–(15) in the order section 01 (Mathematical foundations) shows them.
 
 ## Sources
 
 Theory summarised from S. Ivanov, *Orbital Dynamics and Orbital Design*, course notes, Sofia, 2025. The selection
 rules: S. W. Shepperd, *Quaternion from Rotation Matrix*, J. Guidance and Control 1 (1978), 223–224; M. D. Shuster,
 G. A. Natanson, *Quaternion Computation from a Geometric Point of View*, J. Astronautical Sciences 41 (1993), 545–556.
+Noisy matrices: F. L. Markley, *Unit Quaternion from Rotation Matrix*, J. Guidance, Control, and Dynamics 31 (2008),
+440–442; I. Y. Bar-Itzhack, *New Method for Extracting the Quaternion from a Rotation Matrix*, J. Guidance, Control,
+and Dynamics 23 (2000), 1085–1087.
 
 ## Project layout
 
 ```
 src/core/      math: RNG, rotations, conversion formulas, selectors, theory, batch benchmark, stability study
 src/worker/    web worker that runs the 1M-sample benchmark off the main thread
-src/ui/        page sections: theory, results, charts, explorer, export
+src/ui/        page sections: theory, converter and explorer, results, charts, findings, navigation, export
 tests/         Vitest unit tests, including simulation vs analytic predictions
 e2e/           Playwright browser tests
 python/        SciPy reference implementation

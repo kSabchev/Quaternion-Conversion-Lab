@@ -203,8 +203,8 @@ function renderSummary(r: RunResult): string {
       )}</span></li>
     <li><span class="summary__sw"><span class="swatch swatch--naive"></span></span>
       <span>${L(
-        `<strong>All three</strong> keep the error at machine precision. Always starting from ${tex('q_4')} instead loses accuracy as ${tex('q_4 \\to 0')}: see the accuracy chart under Insights.`,
-        `<strong>И трите</strong> запазват грешката на нивото на машинната точност. Ако винаги се започва от ${tex('q_4')}, точността се губи при ${tex('q_4 \\to 0')}: вижте графиката за точността в „Изводи“.`,
+        `<strong>All three</strong> keep the error at machine precision. Always starting from ${tex('q_4')} instead loses accuracy as ${tex('q_4 \\to 0')}: see the accuracy chart under Numerical stability below.`,
+        `<strong>И трите</strong> запазват грешката на нивото на машинната точност. Ако винаги се започва от ${tex('q_4')}, точността се губи при ${tex('q_4 \\to 0')}: вижте графиката за точността в „Числена устойчивост“ по-долу.`,
       )}</span></li>
   </ol>`;
 }
@@ -260,17 +260,17 @@ export function renderInsights(r: RunResult | null): void {
         'student',
         L('Proof', 'Доказателство'),
         `<p>${L(
-          "Substituting the DCM formula (Theory, eq. 4) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:",
-          'Ако в проверките на Шепърд се замести формулата за матрицата („Теория“, ур. 4), всяко сравнение на диагонални елементи става сравнение на квадрати на компоненти:',
+          "Substituting the DCM formula (eq. 4, section 01) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:",
+          'Ако в проверките на Шепърд се замести формулата за матрицата (ур. 4, раздел 01), всяко сравнение на диагонални елементи става сравнение на квадрати на компоненти:',
         )}</p>
         ${dtex('\\operatorname{Tr}(C) - c_{11} = c_{22} + c_{33} = 2\\,(q_4^2 - q_1^2)')}
         ${dtex('c_{11} - c_{22} = 2\\,(q_1^2 - q_2^2)')}
         <p>${L(
           `So Shepperd picks the largest ${tex('|q_i|')}, like max value, using only comparisons. By symmetry each set gets
-          ${tex('\\tfrac14')} of uniformly random rotations. The two differ only on exact ties (see the 90° preset in the Explorer).`,
+          ${tex('\\tfrac14')} of uniformly random rotations. The two differ only on exact ties (see the 90° preset in the converter, section 02).`,
           `Значи Шепърд избира най-големия ${tex('|q_i|')}, както максималната стойност, само със сравнения. От симетрията всеки
           набор получава ${tex('\\tfrac14')} от равномерно случайните завъртания. Двата метода се различават само при точно
-          равенство (вижте примера „90° около x“ в „Изследване“).`,
+          равенство (вижте примера „90° около x“ в преобразувателя, раздел 02).`,
         )}</p>`,
       )}
     </article>
@@ -295,8 +295,8 @@ export function renderInsights(r: RunResult | null): void {
         )}</p>
         ${dtex(L('P(\\text{set 1})', 'P(\\text{набор 1})') + ' = 1 - \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big)')}
         <p>${L(
-          'The full derivation of all four shares is under Theory → Go deeper.',
-          'Пълното извеждане на четирите дяла е в „Теория“ → „За задълбочаване“.',
+          'The full derivation of all four shares is in section 01 → Go deeper.',
+          'Пълното извеждане на четирите дяла е в раздел 01 → „Задълбочете се“.',
         )}</p>`,
       )}
     </article>

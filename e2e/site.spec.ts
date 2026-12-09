@@ -144,12 +144,14 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
       )
       .join(', '),
   );
-  expect(await advanceTo('problem'), `the title slide fits one screen (${fit})`).toBe(1);
-  expect(await advanceTo('results')).toBeGreaterThan(1); // the problem and its three rules are paged through
-  // ← from the top of Run & results goes back to the problem (its start)
+  expect(await advanceTo('theory'), `the title slide fits one screen (${fit})`).toBe(1);
+  // the foundations are taller than a screen: they are paged through, then the converter comes up
+  expect(await advanceTo('converter')).toBeGreaterThan(1);
+  // ← from the top of the converter pages back into the foundations
   await page.keyboard.press('ArrowLeft');
   await settle();
-  expect(await top('problem')).toBeLessThanOrEqual(80);
+  expect(await top('converter')).toBeGreaterThan(80);
+  expect(await top('theory')).toBeLessThan(0);
 
   // no horizontal overflow, and the hero heading is readable at projector size
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -157,29 +159,32 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
   await expect(page.locator('body')).not.toHaveClass(/present/);
 });
 
-test('Bulgarian: the problem, the theory, the results and the language choice', async ({ page }) => {
+test('Bulgarian: the foundations, the rules, the results and the language choice', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
-  await expect(page.locator('#problem-title')).toHaveText('Задачата');
-  await expect(page.locator('#problem-body')).toContainText('Три начина за избор');
-  await expect(page.locator('#theory-body')).toContainText('Четирите набора уравнения');
+  await expect(page.locator('#lang-toggle [data-lang-opt="bg"]')).toHaveClass(/is-current/);
+  await expect(page.locator('#theory-title')).toHaveText('Математически основи');
+  await expect(page.locator('#rules-body')).toContainText('Трите правила за избор');
+  await expect(page.locator('#theory-body')).toContainText('Изборът на първия компонент');
+  await expect(page.locator('#conventions')).toContainText('Конвенции в този сайт');
   await quickRun(page);
   await expect(page.locator('#results-summary')).toContainText('Отговорът в три реда');
   await expect(page.locator('#results-table')).toContainText('Набор 1');
   // the choice survives a reload, and switching back restores the English text
+  await expect(page.locator('#findings-body')).toContainText('Какво показва лабораторията');
   await page.reload();
-  await expect(page.locator('#problem-title')).toHaveText('Задачата');
+  await expect(page.locator('#theory-title')).toHaveText('Математически основи');
   await page.locator('#lang-toggle').click();
-  await expect(page.locator('#problem-title')).toHaveText('The problem');
-  await expect(page.locator('#theory-body')).toContainText('The four equation sets');
+  await expect(page.locator('#theory-title')).toHaveText('Mathematical foundations');
+  await expect(page.locator('#theory-body')).toContainText('Choosing the first component');
   expect(errors).toEqual([]);
 });
 
 test('glossary terms explain themselves on focus', async ({ page }) => {
   await page.goto('/');
-  const dcm = page.locator('#problem .term[data-term="dcm"]');
+  const dcm = page.locator('#theory .term[data-term="dcm"]').first();
   await dcm.focus();
   await expect(page.locator('#term-tip')).toBeVisible();
   await expect(page.locator('#term-tip')).toContainText('rotation matrix');
@@ -281,16 +286,16 @@ test('phone: run button on the first screen; the section menu jumps and closes',
   const menu = page.locator('.mobile-nav');
   await expect(menu).toBeVisible();
   await menu.locator('summary').click();
-  await menu.locator('a[href="#results"]').click();
+  await menu.locator('a[href="#x-run"]').click();
   await expect(menu).not.toHaveAttribute('open', '');
-  await expect(page).toHaveURL(/#results$/);
+  await expect(page).toHaveURL(/#x-run$/);
 });
 
 test('sign-jump panel: the raw slew jumps at 270°, the fixed one does not', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   const panel = page.locator('.extra', { has: page.locator('#chart-slew') });
-  await panel.locator('summary').click();
+  await panel.locator('.extra__summary').click();
   await expect(page.locator('#slew-note')).toContainText('Between 270° and 272°');
   await page.locator('[data-slew="fixed"]').click();
   await expect(page.locator('[data-slew="fixed"]')).toHaveAttribute('aria-checked', 'true');
@@ -342,7 +347,7 @@ test('noisy-matrix panel: computed on first open, optimal beats max value', asyn
   await page.goto('/');
   await expect(page.locator('#noisy-note')).toBeEmpty();
   const panel = page.locator('.extra', { has: page.locator('#chart-noisy') });
-  await panel.locator('summary').click();
+  await panel.locator('.extra__summary').click();
   await expect(page.locator('#noisy-note')).toContainText('optimal quaternion is the most accurate');
   await expect(page.locator('#noisy-note')).toContainText('Markley');
   await expect
@@ -352,4 +357,94 @@ test('noisy-matrix panel: computed on first open, optimal beats max value', asyn
   await setK(page, '0.75');
   await expect(page.locator('#noisy-note')).toContainText('k = 0.75');
   expect(errors).toEqual([]);
+});
+
+test('converter: a spacecraft attitude converts with every rule; bad matrices are flagged', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.locator('[data-preset="spacecraft"]').click();
+  await expect(page.locator('#matrix-meta')).toContainText('Valid rotation');
+  // q = q_z(30°) ⊗ q_y(20°) ⊗ q_x(10°)
+  const q = page.locator('#conv-q');
+  await expect(q).toContainText('0.951548');
+  await expect(q).toContainText('0.0381345');
+  for (const m of ['shepperd', 'norm']) {
+    await page.locator(`[data-conv-method="${m}"]`).click();
+    await expect(page.locator(`[data-conv-method="${m}"]`)).toHaveAttribute('aria-checked', 'true');
+    await expect(q).toContainText('0.951548');
+  }
+  // noise: not a rotation, and |q| before normalising is not 1
+  await page.locator('[data-preset="noisy"]').click();
+  await expect(page.locator('#matrix-meta')).toContainText('Not exactly a rotation');
+  await expect(page.locator('#conv-result')).toContainText('|q| before normalising');
+  // a reflection has no quaternion
+  const cells = page.locator('#matrix input');
+  await page.locator('[data-preset="identity"]').click();
+  await cells.nth(8).fill('-1');
+  await expect(page.locator('#matrix-meta')).toContainText('det C ≤ 0');
+  expect(errors).toEqual([]);
+});
+
+test('algorithm explorer: the pivot and the other three components, and the method filter', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-preset="weak"]').click();
+  const norm = page.locator('.trace-card[data-method="norm"]');
+  await expect(norm.locator('.trace-why')).toContainText('first term above k = 0.25');
+  await expect(norm.locator('.trace-solve')).toContainText('0.3');
+  await expect(page.locator('.tbar .eq-num').first()).toHaveText('(6)');
+  await page.locator('[data-show="shepperd"]').uncheck();
+  await expect(page.locator('.trace-card[data-method="shepperd"]')).toBeHidden();
+  await page.locator('[data-preset="z180"]').click();
+  await expect(page.locator('.trace-card[data-method="shepperd"]')).toBeHidden();
+  await page.locator('[data-show="shepperd"]').check();
+  await expect(page.locator('.trace-card[data-method="shepperd"]')).toBeVisible();
+});
+
+test('navigation: grouped menu, contents panel and the comparison table after a run', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const learn = page.locator('.navgroup[data-group="learn"]');
+  await learn.locator('summary').click();
+  await learn.locator('a[href="#explorer"]').click();
+  await expect(page).toHaveURL(/#explorer$/);
+  await expect(learn).not.toHaveAttribute('open', '');
+  await expect(learn).toHaveClass(/is-active/);
+
+  await page.locator('#toc-toggle').click();
+  const toc = page.locator('#toc-panel');
+  await expect(toc).toBeVisible();
+  await expect(toc.locator('a')).toHaveCount(
+    (await page.locator('main > section.slide').count()) + (await page.locator('main h3.subhead[id]').count()),
+  );
+  await toc.locator('a[href="#x-stability"]').click();
+  await expect(toc).toBeHidden();
+  await expect(page).toHaveURL(/#x-stability$/);
+
+  const comparison = page.locator('#comparison');
+  await expect(comparison).toContainText('after a run');
+  await quickRun(page);
+  await expect(comparison).not.toContainText('after a run');
+  await expect(comparison).toContainText('fastest here');
+  expect(errors).toEqual([]);
+});
+
+test('noisy-matrix table sorts by column and equations copy their LaTeX', async ({ page, context, browserName }) => {
+  await page.goto('/');
+  const panel = page.locator('.extra', { has: page.locator('#chart-noisy') });
+  await panel.locator('.extra__summary').click();
+  const table = page.locator('#noisy-table table');
+  await page.locator('#noisy-table').locator('xpath=ancestor::details[1]/summary').click();
+  const first = () => table.locator('tbody tr:first-child td:first-child').getAttribute('data-v');
+  const sigma = table.locator('thead tr:last-child th').first();
+  const before = Number(await first());
+  await sigma.locator('button').click();
+  await expect(sigma).toHaveAttribute('aria-sort', 'ascending');
+  await sigma.locator('button').click();
+  await expect(sigma).toHaveAttribute('aria-sort', 'descending');
+  expect(Number(await first())).toBeGreaterThan(before);
+
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const btn = page.locator('#theory .eq-row .copy-btn').first();
+  await btn.click();
+  await expect(btn).toHaveClass(/is-copied/);
 });

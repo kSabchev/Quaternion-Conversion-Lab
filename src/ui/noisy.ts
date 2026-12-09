@@ -1,6 +1,8 @@
 import { noisyStudy, type NoisyPoint } from '../core/noisy';
 import { logspace } from '../core/stability';
 import { $, tex } from '../util/dom';
+import { fmtSci } from '../util/format';
+import { sortTh } from './sortable';
 import { L, onLangChange } from '../i18n';
 import { withCharts } from './chartsLazy';
 
@@ -34,6 +36,49 @@ function render(points: NoisyPoint[], k: number): void {
     Без нормализиране максималната стойност дава ${tex('\\big||q| - 1\\big| \\approx ' + d + '\\,\\sigma')}; Маркли и
     оптималният метод дават ${tex('|q| = 1')} до закръгляне.`,
   );
+  renderTable(points, k);
+}
+
+const cell = (x: number) => `<td data-v="${x}">${fmtSci(x)}</td>`;
+
+/** One row per σ: how far the matrices are from a rotation, and each estimator's attitude and reconstruction error. */
+function renderTable(points: NoisyPoint[], k: number): void {
+  const att = L('attitude error, rad', 'грешка на ориентацията, rad');
+  const rec = tex('\\lVert C(\\hat q) - C \\rVert_F');
+  $('#noisy-table').innerHTML = `
+  <table class="data data--compact sortable">
+    <caption class="visually-hidden">${L('Noisy matrices: medians per noise level', 'Матрици с шум: медиани по ниво на шума')}</caption>
+    <thead>
+      <tr><th colspan="3"></th><th colspan="4" scope="colgroup">${att}</th><th colspan="2" scope="colgroup">${rec}</th></tr>
+      <tr>${[
+        tex('\\sigma'),
+        tex('\\varepsilon_\\text{orth}'),
+        tex('\\varepsilon_\\text{det}'),
+        L('max value', 'макс. стойност'),
+        `${L('norm', 'норма')}, k = ${k}`,
+        L('Markley', 'Маркли'),
+        L('optimal', 'оптимален'),
+        L('max value', 'макс. стойност'),
+        L('optimal', 'оптимален'),
+      ]
+        .map(sortTh)
+        .join('')}</tr>
+    </thead>
+    <tbody>${points
+      .map(
+        (p) =>
+          `<tr>${cell(p.sigma)}${cell(p.orth)}${cell(p.det)}${cell(p.angle.max)}${cell(p.angle.norm)}${cell(p.angle.markley)}${cell(p.angle.optimal)}${cell(p.recon.max)}${cell(p.recon.optimal)}</tr>`,
+      )
+      .join('')}</tbody>
+  </table>
+  <p class="table-note">${L(
+    `Medians over 300 random rotations per σ. ${tex('\\varepsilon_\\text{orth}')} and ${tex('\\varepsilon_\\text{det}')} measure
+    the input; the last two columns measure how far the estimated rotation ${tex('C(\\hat q)')} is from the noisy matrix. The
+    optimal quaternion is, by construction, the closest rotation.`,
+    `Медиани от 300 случайни завъртания за всяко σ. ${tex('\\varepsilon_\\text{orth}')} и ${tex('\\varepsilon_\\text{det}')}
+    измерват входа; последните две колони измерват колко е далеч оцененото завъртане ${tex('C(\\hat q)')} от матрицата с шум.
+    Оптималният кватернион по построение е най-близкото завъртане.`,
+  )}</p>`;
 }
 
 function compute(): void {
