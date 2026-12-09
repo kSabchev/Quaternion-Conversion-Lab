@@ -8,7 +8,7 @@ import { cssVar } from '../util/dom';
  * A small satellite drawn on a 2D canvas (no 3D library), turned from the reference orientation to the
  * attitude described by the Explorer's matrix.
  *
- * Eq. (15) is passive (C r = q⁻¹ r q), so a point fixed on the body is at Cᵀ p in the reference frame.
+ * The DCM (Theory, eq. 4) is passive (C r = q⁻¹ r q), so a point fixed on the body is at Cᵀ p in the reference frame.
  * The animation interpolates the quaternion (slerp) from identity to q.
  */
 

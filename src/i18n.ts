@@ -70,8 +70,7 @@ export function applyStatic(root: ParentNode = document): void {
 const BG_STATIC: Record<string, string> = {
   'nav.problem': 'Задача',
   'nav.theory': 'Теория',
-  'nav.experiment': 'Експеримент',
-  'nav.results': 'Резултати',
+  'nav.results': 'Пускане и резултати',
   'nav.insights': 'Изводи',
   'nav.explorer': 'Изследване',
   'nav.label': 'Раздели',
@@ -95,8 +94,7 @@ const BG_STATIC: Record<string, string> = {
   'hero.m.norm': 'Ограничение по норма, k = 0.25',
   'section.problem': 'Задачата',
   'section.theory': 'Теория',
-  'section.experiment': 'Експеримент',
-  'section.results': 'Резултати',
+  'section.results': 'Пускане и резултати',
   'section.insights': 'Изводи',
   'section.explorer': 'Изследване: една матрица, стъпка по стъпка',
   'results.empty': 'Все още няма резултати. Пуснете експеримента, за да попълните таблицата.',
@@ -167,9 +165,9 @@ const BG_STATIC: Record<string, string> = {
   'ins.slewFoot':
     'Изборът на Шепърд се държи по същия начин; ограничението по норма скача там, където се връща към набор 1, а това зависи от k. Филтрите за ориентация (например мултипликативен разширен филтър на Калман) и SLERP се нуждаят от тази поправка или от равностойна проверка за по-краткия път.',
   'foot.1':
-    '<strong>Quaternion Conversion Lab</strong> · по лекция 12 „Управление на ориентацията 3 – Кватерниони“, Орбитална динамика и орбитално проектиране.',
+    '<strong>Quaternion Conversion Lab</strong> · числено изследване на преобразуването на матрици на завъртане в кватерниони.',
   'foot.2':
-    'Теорията е обобщена по: S. Ivanov, <em>Orbital Dynamics and Orbital Design</em>, Lecture 12 „Attitude control 3 – Quaternions“, София, 2025. Алгоритмите са от литературата към лекцията:',
+    'Теорията е обобщена по S. Ivanov, <em>Orbital Dynamics and Orbital Design</em>, учебни материали, София, 2025. Правилата за избор са от:',
   'foot.3':
-    'Изходен код, тестове и проверката със SciPy: <a href="https://github.com/kSabchev/Quaternion-Conversion-Lab">github.com/kSabchev/Quaternion-Conversion-Lab</a> (лиценз MIT; лекцията не е включена).',
+    'Изходен код, тестове и проверката със SciPy: <a href="https://github.com/kSabchev/Quaternion-Conversion-Lab">github.com/kSabchev/Quaternion-Conversion-Lab</a> (лиценз MIT; учебните материали не са включени).',
 };

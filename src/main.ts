@@ -147,7 +147,7 @@ async function run(): Promise<void> {
     lastSweep = sweep;
     withCharts((c) => c.showSweep(sweep));
     renderSweepTable(sweep, SWEEP_KS);
-    if (!document.body.classList.contains('present')) $('#results').scrollIntoView({ block: 'start' });
+    if (!document.body.classList.contains('present')) $('#results-body').scrollIntoView({ block: 'start' });
   } catch (err) {
     const el = $('#run-error');
     el.textContent = err instanceof Error ? err.message : String(err);

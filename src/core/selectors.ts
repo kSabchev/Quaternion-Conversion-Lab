@@ -6,7 +6,7 @@ import { diagonalTerms } from './equations';
  * They take scalars so the batch loops allocate nothing.
  */
 
-/** Largest of eqs. (18)–(21). On a tie the lower set number wins. */
+/** Largest of the four diagonal terms 4q². On a tie the lower set number wins. */
 export function selectMax(c11: number, c22: number, c33: number): EquationSet {
   const t1 = 1 + c11 + c22 + c33;
   const t2 = 1 + c11 - c22 - c33;
@@ -28,7 +28,7 @@ export function selectMax(c11: number, c22: number, c33: number): EquationSet {
   return best;
 }
 
-/** Algorithm 1: Shepperd's selection [8]. */
+/** Shepperd's selection (Shepperd 1978). */
 export function selectShepperd(c11: number, c22: number, c33: number): EquationSet {
   const tr = c11 + c22 + c33;
   if (tr > c11 && tr > c22 && tr > c33) return 1;
@@ -37,7 +37,7 @@ export function selectShepperd(c11: number, c22: number, c33: number): EquationS
   return 4;
 }
 
-/** Algorithm 2: Norm constraint selection [10]. Returns 0 for the error branch. */
+/** Norm constraint selection (Shuster & Natanson 1993). Returns 0 for the error branch. */
 export function selectNorm(c11: number, c22: number, c33: number, k: number): Selection {
   if (1 + c11 + c22 + c33 > k) return 1;
   if (1 + c11 - c22 - c33 > k) return 2;

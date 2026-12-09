@@ -11,8 +11,8 @@ import type { Quat } from '../core/types';
 import selectorsSource from '../core/selectors.ts?raw';
 
 /**
- * Static content: the problem statement and the theory from
- * Lecture 12, written for this site. Equation numbers follow the lecture.
+ * Static content: the problem statement with the three selection rules, and the theory.
+ * Equations are numbered (1)-(15) in the order the Theory section shows them.
  */
 
 const pivotOf = { 1: 'q_4', 2: 'q_1', 3: 'q_2', 4: 'q_3' } as const;
@@ -20,7 +20,7 @@ const pivotOf = { 1: 'q_4', 2: 'q_1', 3: 'q_2', 4: 'q_3' } as const;
 const SETS: { set: 1 | 2 | 3 | 4; uses: string; pivot: string; rest: [string, string, string] }[] = [
   {
     set: 1,
-    uses: '(18), (22), (23), (24)',
+    uses: '(6), (10), (11), (12)',
     pivot: 'q_4 = \\tfrac12\\sqrt{1 + c_{11} + c_{22} + c_{33}}',
     rest: [
       'q_1 = \\dfrac{c_{23} - c_{32}}{4q_4}',
@@ -30,7 +30,7 @@ const SETS: { set: 1 | 2 | 3 | 4; uses: string; pivot: string; rest: [string, st
   },
   {
     set: 2,
-    uses: '(19), (22), (25), (26)',
+    uses: '(7), (10), (13), (14)',
     pivot: 'q_1 = \\tfrac12\\sqrt{1 + c_{11} - c_{22} - c_{33}}',
     rest: [
       'q_4 = \\dfrac{c_{23} - c_{32}}{4q_1}',
@@ -40,7 +40,7 @@ const SETS: { set: 1 | 2 | 3 | 4; uses: string; pivot: string; rest: [string, st
   },
   {
     set: 3,
-    uses: '(20), (23), (25), (27)',
+    uses: '(8), (11), (13), (15)',
     pivot: 'q_2 = \\tfrac12\\sqrt{1 - c_{11} + c_{22} - c_{33}}',
     rest: [
       'q_4 = \\dfrac{c_{31} - c_{13}}{4q_2}',
@@ -50,7 +50,7 @@ const SETS: { set: 1 | 2 | 3 | 4; uses: string; pivot: string; rest: [string, st
   },
   {
     set: 4,
-    uses: '(21), (24), (26), (27)',
+    uses: '(9), (12), (14), (15)',
     pivot: 'q_3 = \\tfrac12\\sqrt{1 - c_{11} - c_{22} + c_{33}}',
     rest: [
       'q_4 = \\dfrac{c_{12} - c_{21}}{4q_3}',
@@ -96,8 +96,8 @@ function plainWordsPanel(): string {
         <li>${tex('(q_1, q_2, q_3)')} points along the <strong>axis</strong>, scaled by ${tex('\\sin(\\theta/2)')}.</li>
       </ul>
       <p>The four numbers always have length 1. Going from the 3×3 matrix back to these four numbers means taking one square
-      root and three divisions, and dividing by a number near zero is where it can go wrong. The Explorer at the end of the
-      page lets you turn a small satellite and watch the four numbers change.</p>`,
+      root and three divisions, and dividing by a number near zero is where it can go wrong. The Explorer section
+      lets you turn a small satellite and watch the four numbers change.</p>`,
       `<p>Всяко завъртане в 3D може да се опише като <em>едно завъртане на ъгъл ${tex('\\theta')} около една ос</em>.
       Кватернионът съхранява точно това в четири числа:</p>
       <ul>
@@ -105,8 +105,8 @@ function plainWordsPanel(): string {
         <li>${tex('(q_1, q_2, q_3)')} сочи по <strong>оста</strong>, умножена по ${tex('\\sin(\\theta/2)')}.</li>
       </ul>
       <p>Четирите числа винаги имат дължина 1. Връщането от матрицата 3×3 към тях изисква един корен квадратен и три деления,
-      а деленето на число близо до нула е мястото, където нещата могат да се объркат. В раздела „Изследване“ в края на
-      страницата можете да завъртите малък спътник и да видите как се променят четирите числа.</p>`,
+      а деленето на число близо до нула е мястото, където нещата могат да се объркат. В раздела „Изследване“
+      можете да завъртите малък спътник и да видите как се променят четирите числа.</p>`,
     ),
     { meta: `1 ${MIN()}` },
   );
@@ -115,21 +115,18 @@ function plainWordsPanel(): string {
 function conventionPanel(): string {
   return extra(
     'expert',
-    L(
-      'Matrix convention: passive or active, and the lecture’s example',
-      'Конвенция за матрицата: пасивна или активна, и примерът от лекцията',
-    ),
+    L('Matrix convention: passive or active, with an example', 'Конвенция за матрицата: пасивна или активна, с пример'),
     L(
       `<p>${tex('C')} transforms <em>coordinates</em> (a ${term('passive', 'passive')} matrix): ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}
       gives the components of ${tex('\\mathbf{r}')} in a frame rotated by ${tex('q')}. Rotating the vector itself,
-      ${tex('q\\,\\mathbf{r}\\,q^{-1}')} as in the lecture's worked example, uses the transpose: ${tex('C^{\\mathsf T}\\mathbf{r}')}.
-      The example's ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')} rotated by 60° gives
+      ${tex('q\\,\\mathbf{r}\\,q^{-1}')}, uses the transpose: ${tex('C^{\\mathsf T}\\mathbf{r}')}.
+      For example, ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')} rotated by the 60° rotation of the worked example below gives
       ${tex("C^{\\mathsf T}\\mathbf{p}_1 = (2.082,\\ 0.633,\\ 2.183) = \\mathbf{p}_1'")}. Both matrices have the same diagonal, so
       the choice of first component is the same for either convention.</p>`,
       `<p>${tex('C')} преобразува <em>координати</em> (${term('passive', 'пасивна')} матрица): ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}
       дава компонентите на ${tex('\\mathbf{r}')} в система, завъртяна с ${tex('q')}. Завъртането на самия вектор,
-      ${tex('q\\,\\mathbf{r}\\,q^{-1}')} както в примера от лекцията, използва транспонираната матрица: ${tex('C^{\\mathsf T}\\mathbf{r}')}.
-      Векторът от примера ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')}, завъртян на 60°, дава
+      ${tex('q\\,\\mathbf{r}\\,q^{-1}')}, използва транспонираната матрица: ${tex('C^{\\mathsf T}\\mathbf{r}')}.
+      Например ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')}, завъртян със завъртането на 60° от решения пример по-долу, дава
       ${tex("C^{\\mathsf T}\\mathbf{p}_1 = (2.082,\\ 0.633,\\ 2.183) = \\mathbf{p}_1'")}. Двете матрици имат един и същ диагонал,
       затова изборът на първи компонент е еднакъв и при двете конвенции.</p>`,
     ),
@@ -139,37 +136,37 @@ function conventionPanel(): string {
 function derivationPanel(): string {
   return extra(
     'student',
-    L('Derivation: from eq. (15) to (17)–(27)', 'Извеждане: от уравнение (15) до (17)–(27)'),
+    L('Derivation: from eq. (4) to (5)–(15)', 'Извеждане: от уравнение (4) до (5)–(15)'),
     `<p>${L(
-      `Write ${tex('S = q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1')} (eq. 8) and read the diagonal of eq. (15):`,
-      `Нека ${tex('S = q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1')} (ур. 8); диагоналът на уравнение (15) е:`,
+      `Write ${tex('S = q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1')} (eq. 3) and read the diagonal of eq. (4):`,
+      `Нека ${tex('S = q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1')} (ур. 3); диагоналът на уравнение (4) е:`,
     )}</p>
     ${dtex('\\begin{aligned} c_{11} &= q_4^2 + q_1^2 - q_2^2 - q_3^2 \\\\ c_{22} &= q_4^2 - q_1^2 + q_2^2 - q_3^2 \\\\ c_{33} &= q_4^2 - q_1^2 - q_2^2 + q_3^2 \\end{aligned}')}
     <p>${L(
-      `<strong>Trace, eqs. (17) and (18).</strong> Add the three: ${tex('q_4^2')} appears with + three times, every other
+      `<strong>Trace, eqs. (5) and (6).</strong> Add the three: ${tex('q_4^2')} appears with + three times, every other
       square once with + and twice with −:`,
-      `<strong>Следа, ур. (17) и (18).</strong> Съберете трите: ${tex('q_4^2')} се появява три пъти с +, а всеки друг
+      `<strong>Следа, ур. (5) и (6).</strong> Съберете трите: ${tex('q_4^2')} се появява три пъти с +, а всеки друг
       квадрат веднъж с + и два пъти с −:`,
     )}</p>
     ${dtex('\\begin{aligned} c_{11} + c_{22} + c_{33} &= 3q_4^2 - (q_1^2 + q_2^2 + q_3^2) \\\\ &= 4q_4^2 - S = 4q_4^2 - 1 \\end{aligned}')}
     <p>${L(
-      `<strong>Eq. (19).</strong> Keep ${tex('c_{11}')} and subtract the other two. Now ${tex('q_1^2')} gets + three times:`,
-      `<strong>Ур. (19).</strong> Запазете ${tex('c_{11}')} и извадете другите два. Сега ${tex('q_1^2')} получава + три пъти:`,
+      `<strong>Eq. (7).</strong> Keep ${tex('c_{11}')} and subtract the other two. Now ${tex('q_1^2')} gets + three times:`,
+      `<strong>Ур. (7).</strong> Запазете ${tex('c_{11}')} и извадете другите два. Сега ${tex('q_1^2')} получава + три пъти:`,
     )}</p>
     ${dtex('\\begin{aligned} c_{11} - c_{22} - c_{33} &= 3q_1^2 - (q_2^2 + q_3^2 + q_4^2) = 4q_1^2 - 1 \\\\ \\Rightarrow\\; 4q_1^2 &= 1 + c_{11} - c_{22} - c_{33} \\end{aligned}')}
     <p>${L(
-      `Eqs. (20) and (21) follow in the same way, keeping ${tex('c_{22}')} or ${tex('c_{33}')}.`,
-      `Ур. (20) и (21) следват по същия начин, като се запазва ${tex('c_{22}')} или ${tex('c_{33}')}.`,
+      `Eqs. (8) and (9) follow in the same way, keeping ${tex('c_{22}')} or ${tex('c_{33}')}.`,
+      `Ур. (8) и (9) следват по същия начин, като се запазва ${tex('c_{22}')} или ${tex('c_{33}')}.`,
     )}</p>
     <p>${L(
-      '<strong>Eqs. (22)–(27).</strong> Each off-diagonal pair has the same product once with + and once with −:',
-      '<strong>Ур. (22)–(27).</strong> Всяка извъндиагонална двойка съдържа едно и също произведение веднъж с + и веднъж с −:',
+      '<strong>Eqs. (10)–(15).</strong> Each off-diagonal pair has the same product once with + and once with −:',
+      '<strong>Ур. (10)–(15).</strong> Всяка извъндиагонална двойка съдържа едно и също произведение веднъж с + и веднъж с −:',
     )}</p>
     ${dtex('\\begin{aligned} c_{23} - c_{32} &= 2(q_2q_3 + q_4q_1) - 2(q_2q_3 - q_4q_1) = 4q_4q_1 \\\\ c_{12} + c_{21} &= 2(q_1q_2 + q_4q_3) + 2(q_1q_2 - q_4q_3) = 4q_1q_2 \\end{aligned}')}
     <p>${L(
-      `The difference of a pair isolates a product with ${tex('q_4')} (22)–(24); the sum isolates a product without it
-      (25)–(27). Every equation set divides three of these by ${tex('4\\times')} its pivot.`,
-      `Разликата в двойката отделя произведение с ${tex('q_4')} (22)–(24); сборът отделя произведение без него (25)–(27).
+      `The difference of a pair isolates a product with ${tex('q_4')} (10)–(12); the sum isolates a product without it
+      (13)–(15). Every equation set divides three of these by ${tex('4\\times')} its pivot.`,
+      `Разликата в двойката отделя произведение с ${tex('q_4')} (10)–(12); сборът отделя произведение без него (13)–(15).
       Всеки набор уравнения дели три от тях на ${tex('4\\times')} своя опорен компонент.`,
     )}</p>`,
     { meta: `5 ${MIN()}` },
@@ -184,9 +181,9 @@ function guaranteesPanel(): string {
       <article class="card guarantee" data-method="max">
         <h4>${L('Max value and Shepperd: pivot ≥ ½', 'Максимална стойност и Шепърд: опорен ≥ ½')}</h4>
         <p>${L(
-          `Adding eqs. (18)–(21) gives ${tex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}. Four numbers that sum to 4 cannot all
+          `Adding eqs. (6)–(9) gives ${tex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}. Four numbers that sum to 4 cannot all
           be below 1, so the largest is at least 1:`,
-          `Събирането на ур. (18)–(21) дава ${tex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}. Четири числа със сбор 4 не могат
+          `Събирането на ур. (6)–(9) дава ${tex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}. Четири числа със сбор 4 не могат
           всички да са под 1, така че най-голямото е поне 1:`,
         )}</p>
         ${dtex('\\max_i 4q_i^2 \\ge 1 \\;\\Rightarrow\\; |q_\\text{pivot}| \\ge \\tfrac12')}
@@ -304,8 +301,8 @@ function sharesPanel(): string {
 const f5 = (x: number) => x.toFixed(5);
 
 function workedPanel(): string {
-  // Lecture 12, example calculation: 60° about r = (0.627507, 0.439385, 0.642788).
-  // The lecture rounds q to 6 digits (|q| = 1.00002), so normalise it first.
+  // 60° about r = (0.627507, 0.439385, 0.642788), with q given to 6 digits
+  // (|q| = 1.00002), so normalise it first.
   const raw: Quat = [0.313754, 0.219693, 0.321394, 0.86605];
   const n = quatNorm(raw);
   const q = raw.map((v) => v / n) as unknown as Quat;
@@ -324,24 +321,24 @@ function workedPanel(): string {
     );
   return extra(
     'student',
-    L('Worked example: the lecture’s 60° rotation, by hand', 'Решен пример: завъртането на 60° от лекцията, на ръка'),
+    L('Worked example: a 60° rotation, by hand', 'Решен пример: завъртане на 60°, на ръка'),
     `<ol class="worked__steps">
       <li><p>${L(
-        `<strong>The rotation.</strong> The lecture rotates by ${tex('\\theta = 60^\\circ')} about
-        ${tex('\\mathbf{r} = (0.627507,\\ 0.439385,\\ 0.642788)')}, so eq. (5) gives
+        `<strong>The rotation.</strong> Take a rotation by ${tex('\\theta = 60^\\circ')} about
+        ${tex('\\mathbf{r} = (0.627507,\\ 0.439385,\\ 0.642788)')}, so eq. (1) gives
         ${tex('q = 0.86605 + 0.313754\\,i + 0.219693\\,j + 0.321394\\,k')}. Its values are rounded to 6 digits
-        (${tex(`|q| = ${n.toFixed(5)}`)}), so we first divide by ${tex('|q|')}. Eq. (15) then gives`,
-        `<strong>Завъртането.</strong> В лекцията завъртането е на ${tex('\\theta = 60^\\circ')} около
-        ${tex('\\mathbf{r} = (0.627507,\\ 0.439385,\\ 0.642788)')}, така че ур. (5) дава
+        (${tex(`|q| = ${n.toFixed(5)}`)}), so we first divide by ${tex('|q|')}. Eq. (4) then gives`,
+        `<strong>Завъртането.</strong> Да вземем завъртане на ${tex('\\theta = 60^\\circ')} около
+        ${tex('\\mathbf{r} = (0.627507,\\ 0.439385,\\ 0.642788)')}, така че ур. (1) дава
         ${tex('q = 0.86605 + 0.313754\\,i + 0.219693\\,j + 0.321394\\,k')}. Стойностите са закръглени до 6 цифри
-        (${tex(`|q| = ${n.toFixed(5)}`)}), затова първо делим на ${tex('|q|')}. Тогава ур. (15) дава`,
+        (${tex(`|q| = ${n.toFixed(5)}`)}), затова първо делим на ${tex('|q|')}. Тогава ур. (4) дава`,
       )}</p>
         ${dtex(mat)}
         <p class="muted">${L(
           `Pretend we only have ${tex('C')} and must recover ${tex('q')}.`,
           `Да приемем, че имаме само ${tex('C')} и трябва да възстановим ${tex('q')}.`,
         )}</p></li>
-      <li><p><strong>${L('The four diagonal terms, eqs. (18)–(21).', 'Четирите диагонални члена, ур. (18)–(21).')}</strong></p>
+      <li><p><strong>${L('The four diagonal terms, eqs. (6)–(9).', 'Четирите диагонални члена, ур. (6)–(9).')}</strong></p>
         ${dtex(`\\begin{aligned} 4q_4^2 &= 1 + c_{11} + c_{22} + c_{33} = ${f5(T[0])} \\\\ 4q_1^2 &= 1 + c_{11} - c_{22} - c_{33} = ${f5(T[1])} \\\\ 4q_2^2 &= 1 - c_{11} + c_{22} - c_{33} = ${f5(T[2])} \\\\ 4q_3^2 &= 1 - c_{11} - c_{22} + c_{33} = ${f5(T[3])} \\end{aligned}`)}
         <p class="muted">${L('Check: they sum to', 'Проверка: сборът им е')} ${f5(T[0] + T[1] + T[2] + T[3])}.</p></li>
       <li><p>${L(
@@ -360,10 +357,10 @@ function workedPanel(): string {
         ${solve('q_2', 'c_{31} - c_{13}', c31, c13, q2)}
         ${solve('q_3', 'c_{12} - c_{21}', c12, c21, q3)}</li>
       <li><p>${L(
-        `<strong>Check.</strong> The result equals the normalised lecture quaternion, and
+        `<strong>Check.</strong> The result equals the normalised starting quaternion, and
         ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Try the same rotation in the Explorer with the
         axis-and-angle controls, or type the matrix into the grid.`,
-        `<strong>Проверка.</strong> Резултатът съвпада с нормализирания кватернион от лекцията и
+        `<strong>Проверка.</strong> Резултатът съвпада с нормализирания начален кватернион и
         ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Опитайте същото завъртане в „Изследване“ с контролите за
         ос и ъгъл или въведете матрицата в таблицата.`,
       )}</p></li>
@@ -377,12 +374,12 @@ function pythonPanel(): string {
 from scipy.spatial.transform import Rotation
 
 N = 1_000_000
-C = Rotation.random(N, random_state=12345).as_matrix().transpose(0, 2, 1)  # eq. (15) is passive: C = active.T
+C = Rotation.random(N, random_state=12345).as_matrix().transpose(0, 2, 1)  # eq. (4) is passive: C = active.T
 d = np.stack([C[:, 0, 0], C[:, 1, 1], C[:, 2, 2]], axis=1)
-T = np.stack([1 + d.sum(1),                          # 4 q4²  (18)
-              1 + d[:, 0] - d[:, 1] - d[:, 2],       # 4 q1²  (19)
-              1 - d[:, 0] + d[:, 1] - d[:, 2],       # 4 q2²  (20)
-              1 - d[:, 0] - d[:, 1] + d[:, 2]], 1)   # 4 q3²  (21)
+T = np.stack([1 + d.sum(1),                          # 4 q4²  (6)
+              1 + d[:, 0] - d[:, 1] - d[:, 2],       # 4 q1²  (7)
+              1 - d[:, 0] + d[:, 1] - d[:, 2],       # 4 q2²  (8)
+              1 - d[:, 0] - d[:, 1] + d[:, 2]], 1)   # 4 q3²  (9)
 
 max_set = T.argmax(1) + 1                            # max value (= Shepperd)
 k = 0.25
@@ -413,13 +410,13 @@ function haarPanel(): string {
       the uniform distribution on the 3-sphere ${tex('S^3')}. Draw four independent standard normal numbers and normalise
       them. Their joint density depends only on the vector's length, so the direction is uniform on ${tex('S^3')}. SciPy's
       ${tex('\\texttt{Rotation.random()}')} uses the same construction. Each quaternion is then turned into a matrix with
-      eq. (15), and a seeded generator (sfc32) makes every run repeatable.`,
+      eq. (4), and a seeded generator (sfc32) makes every run repeatable.`,
       `„Равномерно случайно“ означава разпределено според ${term('haar', 'мярката на Хаар')} върху групата на завъртанията
       SO(3): разпределението, което не се променя, когато всяка извадка се завърти с едно и също фиксирано завъртане. За
       единичните кватерниони това е равномерното разпределение върху 3-сферата ${tex('S^3')}. Изтеглят се четири независими
       стандартни нормални числа и се нормализират. Съвместната им плътност зависи само от дължината на вектора, така че
       посоката е равномерна върху ${tex('S^3')}. ${tex('\\texttt{Rotation.random()}')} в SciPy използва същата конструкция.
-      Всеки кватернион след това се превръща в матрица с ур. (15), а генератор с начално число (sfc32) прави всяко пускане
+      Всеки кватернион след това се превръща в матрица с ур. (4), а генератор с начално число (sfc32) прави всяко пускане
       повторимо.`,
     )}</p>`,
   );
@@ -431,37 +428,38 @@ function pitfallsPanel(): string {
     L('Common pitfalls', 'Чести грешки'),
     L(
       `<ul class="pitfalls">
-        <li><strong>Scalar first or last?</strong> The lecture and SciPy store ${tex('q')} scalar-last, ${tex('(q_1, q_2, q_3, q_4)')}.
+        <li><strong>Scalar first or last?</strong> This site and SciPy store ${tex('q')} scalar-last, ${tex('(q_1, q_2, q_3, q_4)')}.
           So do Unity and ROS messages, as ${tex('(x, y, z, w)')}. Eigen's constructor, MATLAB and many papers put the scalar
           first, ${tex('(w, x, y, z)')}. Mixing the two gives a valid-looking but wrong rotation.</li>
-        <li><strong>Passive or active matrix?</strong> Eq. (15) is passive: it changes coordinates. Rotating a vector uses its
+        <li><strong>Passive or active matrix?</strong> Eq. (4) is passive: it changes coordinates. Rotating a vector uses its
           transpose. SciPy's ${tex('\\texttt{as\\_matrix()}')} returns the active one. The diagonal is the same, so the choice
           of pivot does not change, but the recovered ${tex('q')} is conjugated if you mix them.</li>
         <li><strong>Ties are not rare in practice.</strong> For random rotations they have probability zero, but sensor
           mounting matrices are often exact 90° rotations, which tie exactly. Max value and Shepperd then pick different sets:
           both quaternions are correct, but two implementations compared in a regression test will disagree.</li>
-        <li><strong>The ${tex('tmp/4')} misprint.</strong> Algorithm 2's slide computes the pivot as ${tex('tmp/4')}. With
-          ${tex('tmp = 4q^2')} that gives ${tex('q^2')}, not ${tex('q')}. The pivot is ${tex('\\sqrt{tmp}/2')}.</li>
-        <li><strong>Element ${tex('c_{23}')}.</strong> The slide's eq. (15) prints ${tex('2q_3q_1 + 2q_4q_1')}; it must be
-          ${tex('2(q_2q_3 + q_4q_1)')}, or eqs. (22) and (27) do not hold.</li>
+        <li><strong>Pivot from its term.</strong> With ${tex('T = 4q^2')} the pivot is ${tex('\\sqrt{T}/2')}. Writing
+          ${tex('T/4')} instead is an easy slip in pseudocode: it gives ${tex('q^2')}, not ${tex('q')}.</li>
+        <li><strong>One wrong matrix element.</strong> A copied DCM formula with, say, ${tex('c_{23} = 2q_3q_1 + 2q_4q_1')}
+          instead of ${tex('2(q_2q_3 + q_4q_1)')} still looks plausible, but eqs. (10) and (15) then fail. Checking
+          ${tex('C^{\\mathsf T}C = I')} for a few random quaternions catches it.</li>
       </ul>`,
       `<ul class="pitfalls">
-        <li><strong>Скаларът първи или последен?</strong> Лекцията и SciPy пазят ${tex('q')} със скалара накрая,
+        <li><strong>Скаларът първи или последен?</strong> Този сайт и SciPy пазят ${tex('q')} със скалара накрая,
           ${tex('(q_1, q_2, q_3, q_4)')}. Така правят и Unity и съобщенията в ROS, като ${tex('(x, y, z, w)')}. Конструкторът
           на Eigen, MATLAB и много статии слагат скалара първи, ${tex('(w, x, y, z)')}. Смесването на двете дава завъртане,
           което изглежда валидно, но е грешно.</li>
-        <li><strong>Пасивна или активна матрица?</strong> Ур. (15) е пасивна: тя сменя координатите. Завъртането на вектор
+        <li><strong>Пасивна или активна матрица?</strong> Ур. (4) е пасивна: тя сменя координатите. Завъртането на вектор
           използва транспонираната ѝ. ${tex('\\texttt{as\\_matrix()}')} в SciPy връща активната. Диагоналът е същият, така че
           изборът на опорен компонент не се променя, но възстановеният ${tex('q')} е спрегнат, ако двете се смесят.</li>
         <li><strong>Равенствата не са редки на практика.</strong> При случайни завъртания имат вероятност нула, но матриците
           за монтаж на сензори често са точни завъртания на 90°, които дават точно равенство. Тогава максималната стойност и
           Шепърд избират различни набори: и двата кватерниона са верни, но две реализации, сравнявани в регресионен тест,
           ще се различават.</li>
-        <li><strong>Печатната грешка ${tex('tmp/4')}.</strong> На слайда алгоритъм 2 изчислява опорния компонент като
-          ${tex('tmp/4')}. При ${tex('tmp = 4q^2')} това дава ${tex('q^2')}, а не ${tex('q')}. Опорният компонент е
-          ${tex('\\sqrt{tmp}/2')}.</li>
-        <li><strong>Елементът ${tex('c_{23}')}.</strong> На слайда ур. (15) дава ${tex('2q_3q_1 + 2q_4q_1')}; трябва да е
-          ${tex('2(q_2q_3 + q_4q_1)')}, иначе ур. (22) и (27) не са изпълнени.</li>
+        <li><strong>Опорният компонент от члена.</strong> При ${tex('T = 4q^2')} опорният компонент е ${tex('\\sqrt{T}/2')}.
+          Записът ${tex('T/4')} е лесна грешка в псевдокод: той дава ${tex('q^2')}, а не ${tex('q')}.</li>
+        <li><strong>Един грешен елемент на матрицата.</strong> Преписана формула с, например, ${tex('c_{23} = 2q_3q_1 + 2q_4q_1')}
+          вместо ${tex('2(q_2q_3 + q_4q_1)')} изглежда правдоподобно, но тогава ур. (10) и (15) не са изпълнени. Проверката
+          ${tex('C^{\\mathsf T}C = I')} за няколко случайни кватерниона я открива.</li>
       </ul>`,
     ),
   );
@@ -487,8 +485,8 @@ function renderProblem(): string {
   <div class="grid-2" style="margin-top:0">
     <div class="prose">
       <p>${L(
-        `A rotation can be stored as a 3×3 ${term('dcm', 'direction cosine matrix (DCM)')} ${tex('C')} or as a unit ${term('quaternion', 'quaternion')} ${tex('q')}. Going from ${tex('q')} to ${tex('C')} is direct: eq. (15). Going back is not.`,
-        `Завъртането може да се запише като ${term('dcm', 'матрица на направляващите косинуси (DCM)')} ${tex('C')} с размер 3×3 или като единичен ${term('quaternion', 'кватернион')} ${tex('q')}. Преходът от ${tex('q')} към ${tex('C')} е пряк: уравнение (15). Обратният не е.`,
+        `A rotation can be stored as a 3×3 ${term('dcm', 'direction cosine matrix (DCM)')} ${tex('C')} or as a unit ${term('quaternion', 'quaternion')} ${tex('q')}. Going from ${tex('q')} to ${tex('C')} is a direct formula. Going back is not.`,
+        `Завъртането може да се запише като ${term('dcm', 'матрица на направляващите косинуси (DCM)')} ${tex('C')} с размер 3×3 или като единичен ${term('quaternion', 'кватернион')} ${tex('q')}. Преходът от ${tex('q')} към ${tex('C')} е пряка формула. Обратният не е.`,
       )}</p>
       <p>${L(
         `The diagonal of ${tex('C')} gives the <em>squares</em> of the quaternion components, so their signs are lost. The off-diagonal elements give <em>products</em> of pairs of components. The standard approach:`,
@@ -519,23 +517,9 @@ function renderProblem(): string {
     <article class="card objective">
       <h3>${L('What the lab measures', 'Какво измерва лабораторията')}</h3>
       <p>${L(
-        'Three rules for choosing the pivot run on the same <strong>1,000,000 uniformly random rotation matrices</strong>:',
-        'Три правила за избор на опорния компонент се прилагат върху едни и същи <strong>1 000 000 равномерно случайни матрици на завъртане</strong>:',
+        'The three rules for choosing the pivot, shown below, run on the same <strong>1,000,000 uniformly random rotation matrices</strong>.',
+        'Трите правила за избор на опорния компонент, показани по-долу, се прилагат върху едни и същи <strong>1 000 000 равномерно случайни матрици на завъртане</strong>.',
       )}</p>
-      <ul>
-        <li>${L(
-          '<strong>max value</strong>: take the largest of the four squared terms;',
-          '<strong>максимална стойност</strong>: взема се най-големият от четирите квадратни члена;',
-        )}</li>
-        <li>${L(
-          "<strong>Shepperd's selection</strong> (Algorithm 1): decide from comparisons of the diagonal alone;",
-          '<strong>изборът на Шепърд</strong> (алгоритъм 1): решава само чрез сравнения на диагонала;',
-        )}</li>
-        <li>${L(
-          `<strong>norm constraint</strong> (Algorithm 2): take the first term above a threshold, here ${tex('k = 0.25')}.`,
-          `<strong>ограничение по норма</strong> (алгоритъм 2): взема се първият член над прага, тук ${tex('k = 0.25')}.`,
-        )}</li>
-      </ul>
       <p>${L(
         'For each rule you get <strong>how often each component is picked first</strong> and <strong>how long the choice and the full conversion take</strong>. Insights then shows what each rule costs in accuracy.',
         'За всяко правило получавате <strong>колко често всеки компонент се избира първи</strong> и <strong>колко време отнемат изборът и цялото преобразуване</strong>. В „Изводи“ се вижда и каква точност дава всяко правило.',
@@ -544,6 +528,67 @@ function renderProblem(): string {
         "The rotations are drawn in your browser the same way as SciPy's <code>Rotation.random()</code>; see Theory.",
         'Завъртанията се генерират в браузъра по същия начин като <code>Rotation.random()</code> в SciPy; вижте „Теория“.',
       )}</p>
+    </article>
+  </div>
+
+  <h3 class="subhead">${L('Three ways to choose the pivot', 'Три начина за избор на опорния компонент')}</h3>
+  <div class="prose"><p>${L(
+    `Each rule looks at the four terms ${tex('4q_4^2, 4q_1^2, 4q_2^2, 4q_3^2')}, which come straight from the diagonal of
+    ${tex('C')}, for example ${tex('4q_4^2 = 1 + c_{11} + c_{22} + c_{33}')} (all four are derived under Theory). It then
+    picks an equation set: set 1 starts from ${tex('q_4')}, set 2 from ${tex('q_1')}, set 3 from ${tex('q_2')}, set 4 from
+    ${tex('q_3')}. The colors are used for the methods throughout the site.`,
+    `Всяко правило разглежда четирите члена ${tex('4q_4^2, 4q_1^2, 4q_2^2, 4q_3^2')}, които идват направо от диагонала на
+    ${tex('C')}, например ${tex('4q_4^2 = 1 + c_{11} + c_{22} + c_{33}')} (и четирите са изведени в „Теория“). След това
+    избира набор уравнения: набор 1 започва от ${tex('q_4')}, набор 2 от ${tex('q_1')}, набор 3 от ${tex('q_2')}, набор 4 от
+    ${tex('q_3')}. Цветовете обозначават методите в целия сайт.`,
+  )}</p></div>
+  <div class="grid-3">
+    <article class="card algo" data-method="max">
+      <h4>${L('Max value', 'Максимална стойност')}</h4>
+      <p class="algo__src">${L('The direct approach', 'Прекият подход')}</p>
+<pre class="pseudo"><span class="cm"># evaluate all four terms</span>
+T = [4q₄², 4q₁², 4q₂², 4q₃²]
+<span class="kw">use</span> the set with the largest T</pre>
+      ${algoNote(
+        `Always picks the largest pivot, so ${tex('4q^2 \\ge 1')}. Costs four sums and three comparisons.`,
+        `Винаги избира най-големия опорен компонент, така че ${tex('4q^2 \\ge 1')}. Струва четири събирания и три сравнения.`,
+      )}
+      ${codeOf('selectMax')}
+    </article>
+    <article class="card algo" data-method="shepperd">
+      <h4>${L("Shepperd's selection", 'Изборът на Шепърд')}</h4>
+      <p class="algo__src">${L('Shepperd (1978)', 'Шепърд (1978)')}</p>
+<pre class="pseudo"><span class="kw">if</span> Tr(C) > c₁₁ <span class="kw">and</span> Tr(C) > c₂₂
+   <span class="kw">and</span> Tr(C) > c₃₃
+  <span class="kw">use</span> set 1
+<span class="kw">else if</span> c₁₁ > c₂₂ <span class="kw">and</span> c₁₁ > c₃₃
+  <span class="kw">use</span> set 2
+<span class="kw">else if</span> c₂₂ > c₃₃
+  <span class="kw">use</span> set 3
+<span class="kw">else</span>
+  <span class="kw">use</span> set 4</pre>
+      ${algoNote(
+        'Uses only comparisons of the diagonal elements. It always picks the same set as max value: <a href="#insight-shepperd">see the proof under Insights</a>.',
+        'Използва само сравнения на диагоналните елементи. Винаги избира същия набор като максималната стойност: <a href="#insight-shepperd">вижте доказателството в „Изводи“</a>.',
+      )}
+      ${codeOf('selectShepperd')}
+    </article>
+    <article class="card algo" data-method="norm">
+      <h4>${L('Norm constraint', 'Ограничение по норма')}</h4>
+      <p class="algo__src">${L('Shuster &amp; Natanson (1993)', 'Шустър и Натансън (1993)')}</p>
+<pre class="pseudo"><span class="cm"># k usually between 0.25 and 1.0</span>
+<span class="kw">if</span>      4q₄² > k : <span class="kw">use</span> set 1
+<span class="kw">else if</span> 4q₁² > k : <span class="kw">use</span> set 2
+<span class="kw">else if</span> 4q₂² > k : <span class="kw">use</span> set 3
+<span class="kw">else if</span> 4q₃² > k : <span class="kw">use</span> set 4
+<span class="kw">else</span>
+  error
+<span class="cm"># pivot = √(4q²) / 2</span></pre>
+      ${algoNote(
+        `Takes the <em>first</em> pivot that is large enough, not the largest. The pivot is ${tex('\\sqrt{4q^2}/2 = |q|')}.`,
+        `Взема <em>първия</em> достатъчно голям опорен компонент, а не най-големия. Опорният компонент е ${tex('\\sqrt{4q^2}/2 = |q|')}.`,
+      )}
+      ${codeOf('selectNorm')}
     </article>
   </div>`;
 }
@@ -579,9 +624,9 @@ function renderTheory(): string {
     )}</p>
   </div>
   <div class="eq-block">
-    ${eqRow('q = \\cos\\tfrac{\\theta}{2} + \\sin\\tfrac{\\theta}{2}\\,(x_0 i + y_0 j + z_0 k)', '5')}
-    ${eqRow('q = q_4 + q_1 i + q_2 j + q_3 k', '7')}
-    ${eqRow('q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1, \\qquad i^2 = j^2 = k^2 = ijk = -1', '8')}
+    ${eqRow('q = \\cos\\tfrac{\\theta}{2} + \\sin\\tfrac{\\theta}{2}\\,(x_0 i + y_0 j + z_0 k)', '1')}
+    ${eqRow('q = q_4 + q_1 i + q_2 j + q_3 k', '2')}
+    ${eqRow('q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1, \\qquad i^2 = j^2 = k^2 = ijk = -1', '3')}
   </div>
   <div class="prose">
     <p>${L(
@@ -591,7 +636,7 @@ function renderTheory(): string {
       оста. На кватерниона съответства ${term('dcm', 'матрицата на направляващите косинуси')}`,
     )}</p>
   </div>
-  <div class="eq-block">${eqRow(dcm, '15')}</div>
+  <div class="eq-block">${eqRow(dcm, '4')}</div>
   ${conventionPanel()}
 
   <h3 class="subhead">${L('From DCM back to quaternion', 'От матрицата обратно към кватерниона')}</h3>
@@ -601,7 +646,7 @@ function renderTheory(): string {
       `${term('trace', 'Следата')} на ${tex('C')} (сборът на диагонала ѝ) зависи само от ${tex('q_4')}:`,
     )}</p>
   </div>
-  <div class="eq-block">${eqRow('\\operatorname{Tr}(C) = c_{11} + c_{22} + c_{33} = 3q_4^2 - (q_1^2 + q_2^2 + q_3^2) = 4q_4^2 - 1', '17')}</div>
+  <div class="eq-block">${eqRow('\\operatorname{Tr}(C) = c_{11} + c_{22} + c_{33} = 3q_4^2 - (q_1^2 + q_2^2 + q_3^2) = 4q_4^2 - 1', '5')}</div>
   <div class="prose">
     <p>${L(
       "Adding and subtracting the diagonal elements in the other three useful ways isolates each component's square:",
@@ -609,10 +654,10 @@ function renderTheory(): string {
     )}</p>
   </div>
   <div class="eq-block eq-grid">
-    ${eqRow('4q_4^2 = 1 + c_{11} + c_{22} + c_{33}', '18')}
-    ${eqRow('4q_1^2 = 1 + c_{11} - c_{22} - c_{33}', '19')}
-    ${eqRow('4q_2^2 = 1 - c_{11} + c_{22} - c_{33}', '20')}
-    ${eqRow('4q_3^2 = 1 - c_{11} - c_{22} + c_{33}', '21')}
+    ${eqRow('4q_4^2 = 1 + c_{11} + c_{22} + c_{33}', '6')}
+    ${eqRow('4q_1^2 = 1 + c_{11} - c_{22} - c_{33}', '7')}
+    ${eqRow('4q_2^2 = 1 - c_{11} + c_{22} - c_{33}', '8')}
+    ${eqRow('4q_3^2 = 1 - c_{11} - c_{22} + c_{33}', '9')}
   </div>
   <div class="prose">
     <p>${L(
@@ -621,81 +666,23 @@ function renderTheory(): string {
     )}</p>
   </div>
   <div class="eq-block eq-grid">
-    ${eqRow('4q_4q_1 = c_{23} - c_{32}', '22')}
-    ${eqRow('4q_1q_2 = c_{12} + c_{21}', '25')}
-    ${eqRow('4q_4q_2 = c_{31} - c_{13}', '23')}
-    ${eqRow('4q_1q_3 = c_{31} + c_{13}', '26')}
-    ${eqRow('4q_4q_3 = c_{12} - c_{21}', '24')}
-    ${eqRow('4q_2q_3 = c_{23} + c_{32}', '27')}
+    ${eqRow('4q_4q_1 = c_{23} - c_{32}', '10')}
+    ${eqRow('4q_1q_2 = c_{12} + c_{21}', '13')}
+    ${eqRow('4q_4q_2 = c_{31} - c_{13}', '11')}
+    ${eqRow('4q_1q_3 = c_{31} + c_{13}', '14')}
+    ${eqRow('4q_4q_3 = c_{12} - c_{21}', '12')}
+    ${eqRow('4q_2q_3 = c_{23} + c_{32}', '15')}
   </div>
   ${derivationPanel()}
 
   <h3 class="subhead">${L('The four equation sets', 'Четирите набора уравнения')}</h3>
   <div class="prose"><p>${L(
-    `Pick one ${term('pivot', 'pivot')} from (18)–(21); the other three follow from three of (22)–(27).
+    `Pick one ${term('pivot', 'pivot')} from (6)–(9); the other three follow from three of (10)–(15).
     The colors below are used for the equation sets throughout the site.`,
-    `Изберете един ${term('pivot', 'опорен компонент')} от (18)–(21); другите три следват от три от (22)–(27).
+    `Изберете един ${term('pivot', 'опорен компонент')} от (6)–(9); другите три следват от три от (10)–(15).
     Цветовете по-долу обозначават наборите уравнения в целия сайт.`,
   )}</p></div>
   <div class="grid-4">${setCards}</div>
-
-  <h3 class="subhead">${L('Three ways to choose the pivot', 'Три начина за избор на опорния компонент')}</h3>
-  <div class="prose"><p>${L(
-    `Every equation set fails when its pivot approaches zero. These are the three selection
-    rules this lab compares. The colors are used for the methods throughout the site.`,
-    `Всеки набор уравнения се проваля, когато опорният му компонент клони към нула. Това са трите правила за избор,
-    които сравнява лабораторията. Цветовете обозначават методите в целия сайт.`,
-  )}</p></div>
-  <div class="grid-3">
-    <article class="card algo" data-method="max">
-      <h4>${L('Max value', 'Максимална стойност')}</h4>
-      <p class="algo__src">${L('The direct approach', 'Прекият подход')}</p>
-<pre class="pseudo"><span class="cm"># evaluate all four of (18)–(21)</span>
-T = [4q₄², 4q₁², 4q₂², 4q₃²]
-<span class="kw">use</span> the set with the largest T</pre>
-      ${algoNote(
-        `Always picks the largest pivot, so ${tex('4q^2 \\ge 1')}. Costs four sums and three comparisons.`,
-        `Винаги избира най-големия опорен компонент, така че ${tex('4q^2 \\ge 1')}. Струва четири събирания и три сравнения.`,
-      )}
-      ${codeOf('selectMax')}
-    </article>
-    <article class="card algo" data-method="shepperd">
-      <h4>${L("Algorithm 1: Shepperd's selection", 'Алгоритъм 1: изборът на Шепърд')}</h4>
-      <p class="algo__src">${L('Shepperd (1978)', 'Шепърд (1978)')}</p>
-<pre class="pseudo"><span class="kw">if</span> Tr(C) > c₁₁ <span class="kw">and</span> Tr(C) > c₂₂
-   <span class="kw">and</span> Tr(C) > c₃₃
-  <span class="kw">use</span> set 1
-<span class="kw">else if</span> c₁₁ > c₂₂ <span class="kw">and</span> c₁₁ > c₃₃
-  <span class="kw">use</span> set 2
-<span class="kw">else if</span> c₂₂ > c₃₃
-  <span class="kw">use</span> set 3
-<span class="kw">else</span>
-  <span class="kw">use</span> set 4</pre>
-      ${algoNote(
-        'Uses only comparisons of the diagonal elements. It always picks the same set as max value: <a href="#insight-shepperd">see the proof under Insights</a>.',
-        'Използва само сравнения на диагоналните елементи. Винаги избира същия набор като максималната стойност: <a href="#insight-shepperd">вижте доказателството в „Изводи“</a>.',
-      )}
-      ${codeOf('selectShepperd')}
-    </article>
-    <article class="card algo" data-method="norm">
-      <h4>${L('Algorithm 2: Norm constraint', 'Алгоритъм 2: ограничение по норма')}</h4>
-      <p class="algo__src">${L('Shuster &amp; Natanson (1993)', 'Шустър и Натансън (1993)')}</p>
-<pre class="pseudo"><span class="cm"># k usually between 0.25 and 1.0</span>
-<span class="cm"># 4q² terms from (18)–(21)</span>
-<span class="kw">if</span>      4q₄² > k : <span class="kw">use</span> set 1
-<span class="kw">else if</span> 4q₁² > k : <span class="kw">use</span> set 2
-<span class="kw">else if</span> 4q₂² > k : <span class="kw">use</span> set 3
-<span class="kw">else if</span> 4q₃² > k : <span class="kw">use</span> set 4
-<span class="kw">else</span>
-  error
-<span class="cm"># pivot = √(4q²) / 2</span></pre>
-      ${algoNote(
-        `Takes the <em>first</em> pivot that is large enough, not the largest. The pivot is ${tex('\\sqrt{4q^2}/2 = |q|')}, as in eqs. (18)–(21).`,
-        `Взема <em>първия</em> достатъчно голям опорен компонент, а не най-големия. Опорният компонент е ${tex('\\sqrt{4q^2}/2 = |q|')}, както в ур. (18)–(21).`,
-      )}
-      ${codeOf('selectNorm')}
-    </article>
-  </div>
 
   <h3 class="subhead">${L('Go deeper', 'Задълбочете се')}</h3>
   <div class="extras-stack">
@@ -708,19 +695,13 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
   </div>
 
   <aside class="footnotes" aria-labelledby="notation-title">
-    <h4 id="notation-title">${L('Notation and corrections', 'Означения и поправки')}</h4>
+    <h4 id="notation-title">${L('Notation', 'Означения')}</h4>
     <ol>${L(
-      `<li>Eq. (15), element ${tex('c_{23}')}: the slide prints ${tex('2q_3q_1 + 2q_4q_1')}. The site uses
-        ${tex('2(q_2q_3 + q_4q_1)')}, which is what eqs. (22) and (27) require.</li>
-      <li>Algorithm 2: the slide writes the pivot as ${tex('q_4 = tmp/4')}. With ${tex('tmp = 4q_4^2')} from eq. (18) the pivot is
-        ${tex('\\sqrt{tmp}/2')}, which the site uses. The pseudocode above writes ${tex('tmp')} as ${tex('4q^2')}.</li>
-      <li>Matrix convention: eq. (15) is the coordinate-transformation (passive) matrix, see the note under it.
+      `<li>Quaternions are written scalar-last, ${tex('q = (q_1, q_2, q_3, q_4)')} with ${tex('q_4')} the scalar part.</li>
+      <li>Matrix convention: eq. (4) is the coordinate-transformation (passive) matrix, see the panel under it.
         SciPy's ${tex('\\texttt{as\\_matrix()}')} returns the active matrix ${tex('C^{\\mathsf T}')} with the scalar last.</li>`,
-      `<li>Ур. (15), елемент ${tex('c_{23}')}: на слайда е ${tex('2q_3q_1 + 2q_4q_1')}. Сайтът използва
-        ${tex('2(q_2q_3 + q_4q_1)')}, както изискват ур. (22) и (27).</li>
-      <li>Алгоритъм 2: на слайда опорният компонент е ${tex('q_4 = tmp/4')}. При ${tex('tmp = 4q_4^2')} от ур. (18) опорният
-        компонент е ${tex('\\sqrt{tmp}/2')}, което използва сайтът. Псевдокодът по-горе записва ${tex('tmp')} като ${tex('4q^2')}.</li>
-      <li>Конвенция за матрицата: ур. (15) е матрицата на преобразуване на координати (пасивна), вижте бележката под нея.
+      `<li>Кватернионите се записват със скалара накрая, ${tex('q = (q_1, q_2, q_3, q_4)')}, където ${tex('q_4')} е скаларната част.</li>
+      <li>Конвенция за матрицата: ур. (4) е матрицата на преобразуване на координати (пасивна), вижте панела под нея.
         ${tex('\\texttt{as\\_matrix()}')} в SciPy връща активната матрица ${tex('C^{\\mathsf T}')} със скалара накрая.</li>`,
     )}</ol>
   </aside>`;

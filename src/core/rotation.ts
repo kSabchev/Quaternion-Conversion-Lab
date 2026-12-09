@@ -18,10 +18,10 @@ export function randomQuaternion(rng: Rng): Quat {
 }
 
 /**
- * DCM from quaternion, Lecture 12 eq. (15).
+ * DCM from quaternion, eq. (4) of the Theory section.
  *
- * Erratum: the slide prints c23 as 2q3q1 + 2q4q1; the correct element is
- * 2q2q3 + 2q4q1, which is what eqs. (22) and (27) require.
+ * Element c23 is 2q2q3 + 2q4q1, which is what eqs. (10) and (15) require
+ * (a common transcription slip is 2q3q1 + 2q4q1).
  */
 export function quatToDcm(q: Quat): Dcm {
   const [q1, q2, q3, q4] = q;
@@ -38,7 +38,7 @@ export function quatToDcm(q: Quat): Dcm {
   ];
 }
 
-/** Quaternion for a rotation of `angleRad` about `axis` (normalised here), eq. (5). */
+/** Quaternion for a rotation of `angleRad` about `axis` (normalised here), eq. (1). */
 export function axisAngleToQuat(axis: readonly [number, number, number], angleRad: number): Quat {
   const n = Math.hypot(axis[0], axis[1], axis[2]);
   if (n === 0) throw new Error('Rotation axis must be non-zero');

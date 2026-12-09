@@ -7,7 +7,7 @@ import type { EquationSet } from './types';
  * Numerical stability study: why the choice of first component matters.
  *
  * For a sweep of scalar parts q4 from 1e-10 to 1, build rotations with exactly
- * that q4 (random axis), form C with eq. (15) in double precision, and recover q
+ * that q4 (random axis), form C with eq. (4) in double precision, and recover q
  *   - always with equation set 1 (divide by 4q4, the naive choice),
  *   - with the max-value pivot (Shepperd gives the same pivot),
  *   - with the norm-constraint pivot.
@@ -165,7 +165,7 @@ export function stabilityStudy(
       truth[1] = q2;
       truth[2] = q3;
       truth[3] = q4;
-      // eq. (15), corrected c23
+      // eq. (4), corrected c23
       const c11 = q4 * q4 + q1 * q1 - q2 * q2 - q3 * q3,
         c12 = 2 * (q1 * q2 + q4 * q3),
         c13 = 2 * (q1 * q3 - q4 * q2);

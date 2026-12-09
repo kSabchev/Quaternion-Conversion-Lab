@@ -4,13 +4,13 @@ Reference implementation with SciPy (independent cross-check of the website).
 Generates N random rotations with scipy.spatial.transform.Rotation.random, then counts
 which equation set (first quaternion component) each method picks:
 
-  - max value of eqs. (18)-(21)
-  - Algorithm 1: Shepperd's selection
-  - Algorithm 2: norm constraint with threshold k
+  - max value: the largest of the four diagonal terms 4q^2
+  - Shepperd's selection
+  - norm constraint with threshold k
 
 and times each method (vectorised NumPy, selection only and full conversion).
 
-Convention: SciPy's as_matrix() returns the active rotation matrix. The lecture's eq. (15)
+Convention: SciPy's as_matrix() returns the active rotation matrix. The site's DCM, eq. (4),
 is its transpose (coordinate transformation), so C = R.T. The diagonal is the same either
 way, so the selection percentages do not depend on this; the recovered quaternion does.
 
@@ -33,14 +33,14 @@ from scipy.spatial.transform import Rotation
 
 METHODS = ("max", "shepperd", "norm")
 LABELS = {
-    "max": "Max. value (18)-(21)",
-    "shepperd": "Algorithm 1: Shepperd's selection",
-    "norm": "Algorithm 2: Norm constraint",
+    "max": "Max value",
+    "shepperd": "Shepperd's selection",
+    "norm": "Norm constraint",
 }
 
 
 def diagonal_terms(c11, c22, c33):
-    """Eqs. (18)-(21): T[0] = 4q4^2, T[1] = 4q1^2, T[2] = 4q2^2, T[3] = 4q3^2."""
+    """Eqs. (6)-(9): T[0] = 4q4^2, T[1] = 4q1^2, T[2] = 4q2^2, T[3] = 4q3^2."""
     return np.stack(
         [1 + c11 + c22 + c33, 1 + c11 - c22 - c33, 1 - c11 + c22 - c33, 1 - c11 - c22 + c33]
     )
@@ -66,7 +66,7 @@ def select_norm(c11, c22, c33, k):
 
 
 def solve(sets, C):
-    """Equation sets 1-4 (lecture p. 17), vectorised. Returns q as (N, 4), scalar last."""
+    """Equation sets 1-4, vectorised. Returns q as (N, 4), scalar last."""
     c = {f"c{i + 1}{j + 1}": C[:, i, j] for i in range(3) for j in range(3)}
     q = np.full((len(sets), 4), np.nan)
     for s in (1, 2, 3, 4):
@@ -77,12 +77,12 @@ def solve(sets, C):
         t = diagonal_terms(g["c11"], g["c22"], g["c33"])[s - 1]
         p = 0.5 * np.sqrt(np.maximum(t, 0))
         f = 1 / (4 * p)
-        a = g["c23"] - g["c32"]  # 4 q4 q1   (22)
-        b = g["c31"] - g["c13"]  # 4 q4 q2   (23)
-        d = g["c12"] - g["c21"]  # 4 q4 q3   (24)
-        e = g["c12"] + g["c21"]  # 4 q1 q2   (25)
-        h = g["c31"] + g["c13"]  # 4 q1 q3   (26)
-        i = g["c23"] + g["c32"]  # 4 q2 q3   (27)
+        a = g["c23"] - g["c32"]  # 4 q4 q1   (10)
+        b = g["c31"] - g["c13"]  # 4 q4 q2   (11)
+        d = g["c12"] - g["c21"]  # 4 q4 q3   (12)
+        e = g["c12"] + g["c21"]  # 4 q1 q2   (13)
+        h = g["c31"] + g["c13"]  # 4 q1 q3   (14)
+        i = g["c23"] + g["c32"]  # 4 q2 q3   (15)
         if s == 1:
             q[m] = np.stack([a * f, b * f, d * f, p], axis=1)
         elif s == 2:
@@ -119,7 +119,7 @@ def main() -> None:
     t0 = time.perf_counter()
     rot = Rotation.random(args.n, random_state=args.seed)
     q_true = rot.as_quat()  # (x, y, z, w) = (q1, q2, q3, q4)
-    C = np.transpose(rot.as_matrix(), (0, 2, 1))  # lecture convention, eq. (15)
+    C = np.transpose(rot.as_matrix(), (0, 2, 1))  # passive convention, eq. (4)
     gen_s = time.perf_counter() - t0
     c11, c22, c33 = C[:, 0, 0], C[:, 1, 1], C[:, 2, 2]
 

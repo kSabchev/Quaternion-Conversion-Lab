@@ -4,7 +4,7 @@ import { diagonalTerms, solveSet } from '../src/core/equations';
 import { quatSignlessError, quatToDcm, randomQuaternion } from '../src/core/rotation';
 import type { EquationSet } from '../src/core/types';
 
-describe('diagonal terms (18)–(21)', () => {
+describe('diagonal terms (6)–(9)', () => {
   it('equal 4q4², 4q1², 4q2², 4q3² and sum to 4', () => {
     const r = new Rng(2);
     for (let i = 0; i < 1000; i++) {

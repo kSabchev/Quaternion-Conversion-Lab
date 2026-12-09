@@ -137,7 +137,7 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
   };
   // If a slide is too tall (e.g. a wider system font on another OS), report how tall.
   const fit = await page.evaluate(() =>
-    ['.hero', '#problem']
+    ['.hero']
       .map((sel) => `${sel} ${Math.round(document.querySelector(sel)!.scrollHeight)}px`)
       .concat(
         `available ${innerHeight - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || '0')}px`,
@@ -145,12 +145,11 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
       .join(', '),
   );
   expect(await advanceTo('problem'), `the title slide fits one screen (${fit})`).toBe(1);
-  expect(await advanceTo('theory'), `the problem slide fits one screen (${fit})`).toBe(1);
-  expect(await advanceTo('experiment')).toBeGreaterThan(2); // Theory is paged through first
-  // ← from the top of Experiment goes back to Theory (its start)
+  expect(await advanceTo('results')).toBeGreaterThan(1); // the problem and its three rules are paged through
+  // ← from the top of Run & results goes back to the problem (its start)
   await page.keyboard.press('ArrowLeft');
   await settle();
-  expect(await top('theory')).toBeLessThanOrEqual(80);
+  expect(await top('problem')).toBeLessThanOrEqual(80);
 
   // no horizontal overflow, and the hero heading is readable at projector size
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -219,7 +218,7 @@ test('guided tour loads the 180° preset and the 3D view explains it', async ({ 
   expect(errors).toEqual([]);
 });
 
-test('theory shows the selector source code next to the pseudocode', async ({ page }) => {
+test('the three rules show their selector source code next to the pseudocode', async ({ page }) => {
   await page.goto('/');
   const code = page.locator('.algo[data-method="shepperd"] .extra');
   await code.locator('summary').click();

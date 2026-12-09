@@ -48,7 +48,7 @@ describe('quatToDcm (eq. 15, corrected)', () => {
     expect(quatToDcm([0, 0, 0, 1])).toEqual([1, 0, 0, 0, 1, 0, 0, 0, 1]);
   });
 
-  it('matches the lecture example rotation (θ = 60°)', () => {
+  it('matches the worked example rotation (θ = 60°)', () => {
     const q = axisAngleToQuat([0.627507, 0.439385, 0.642788], Math.PI / 3);
     expect(q[3]).toBeCloseTo(0.86603, 4);
     expect(q[0]).toBeCloseTo(0.313754, 4);

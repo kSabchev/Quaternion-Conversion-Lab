@@ -31,8 +31,8 @@ const DEFS: Record<TermId, () => string> = {
     ),
   eqset: () =>
     L(
-      'One of four recipes for the conversion. Set 1 starts from q₄, set 2 from q₁, set 3 from q₂, set 4 from q₃; each uses one of eqs. (18)–(21) and three of (22)–(27).',
-      'Една от четирите рецепти за преобразуването. Набор 1 започва от q₄, набор 2 от q₁, набор 3 от q₂, набор 4 от q₃; всеки използва едно от уравнения (18)–(21) и три от (22)–(27).',
+      'One of four recipes for the conversion. Set 1 starts from q₄, set 2 from q₁, set 3 from q₂, set 4 from q₃; each takes its first component from one diagonal term and the other three from off-diagonal pairs.',
+      'Една от четирите рецепти за преобразуването. Набор 1 започва от q₄, набор 2 от q₁, набор 3 от q₂, набор 4 от q₃; всеки взема първия компонент от един диагонален член, а другите три от извъндиагонални двойки.',
     ),
   haar: () =>
     L(

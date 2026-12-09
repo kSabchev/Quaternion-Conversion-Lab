@@ -1,11 +1,11 @@
 import type { Dcm, EquationSet, Quat } from './types';
 
 /**
- * Diagonal terms, eqs. (18)–(21), indexed by equation set:
- *   T[0] = 4q4² = 1 + c11 + c22 + c33   (18) → set 1
- *   T[1] = 4q1² = 1 + c11 − c22 − c33   (19) → set 2
- *   T[2] = 4q2² = 1 − c11 + c22 − c33   (20) → set 3
- *   T[3] = 4q3² = 1 − c11 − c22 + c33   (21) → set 4
+ * Diagonal terms, eqs. (6)–(9), indexed by equation set:
+ *   T[0] = 4q4² = 1 + c11 + c22 + c33   (6) → set 1
+ *   T[1] = 4q1² = 1 + c11 − c22 − c33   (7) → set 2
+ *   T[2] = 4q2² = 1 − c11 + c22 − c33   (8) → set 3
+ *   T[3] = 4q3² = 1 − c11 − c22 + c33   (9) → set 4
  */
 export function diagonalTerms(c11: number, c22: number, c33: number): [number, number, number, number] {
   return [1 + c11 + c22 + c33, 1 + c11 - c22 - c33, 1 - c11 + c22 - c33, 1 - c11 - c22 + c33];
@@ -26,9 +26,9 @@ export function pivotTerm(set: EquationSet, c11: number, c22: number, c33: numbe
 }
 
 /**
- * Solve the quaternion with one equation set (lecture page 17), writing
+ * Solve the quaternion with one equation set, writing
  * [q1, q2, q3, q4] into `out`. The pivot is taken positive: ½√T.
- * The other three components come from the off-diagonal eqs. (22)–(27).
+ * The other three components come from the off-diagonal eqs. (10)–(15).
  *
  * Takes the nine elements as scalars so the batch loops allocate nothing.
  */
@@ -49,25 +49,25 @@ export function solveSetInto(
   const p = 0.5 * Math.sqrt(t > 0 ? t : 0);
   const f = 1 / (4 * p);
   switch (set) {
-    case 1: // q4 first; (22), (23), (24)
+    case 1: // q4 first; (10), (11), (12)
       out[3] = p;
       out[0] = (c23 - c32) * f;
       out[1] = (c31 - c13) * f;
       out[2] = (c12 - c21) * f;
       return;
-    case 2: // q1 first; (22), (25), (26)
+    case 2: // q1 first; (10), (13), (14)
       out[0] = p;
       out[3] = (c23 - c32) * f;
       out[1] = (c12 + c21) * f;
       out[2] = (c31 + c13) * f;
       return;
-    case 3: // q2 first; (23), (25), (27)
+    case 3: // q2 first; (11), (13), (15)
       out[1] = p;
       out[3] = (c31 - c13) * f;
       out[0] = (c12 + c21) * f;
       out[2] = (c23 + c32) * f;
       return;
-    case 4: // q3 first; (24), (26), (27)
+    case 4: // q3 first; (12), (14), (15)
       out[2] = p;
       out[3] = (c12 - c21) * f;
       out[0] = (c31 + c13) * f;

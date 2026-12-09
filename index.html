@@ -30,21 +30,19 @@
         </a>
         <nav class="topnav" aria-label="Sections" data-i18n-label="nav.label">
           <a href="#problem" data-i18n="nav.problem">Problem</a>
-          <a href="#theory" data-i18n="nav.theory">Theory</a>
-          <a href="#experiment" data-i18n="nav.experiment">Experiment</a>
-          <a href="#results" data-i18n="nav.results">Results</a>
-          <a href="#insights" data-i18n="nav.insights">Insights</a>
+          <a href="#results" data-i18n="nav.results">Run &amp; results</a>
           <a href="#explorer" data-i18n="nav.explorer">Explorer</a>
+          <a href="#insights" data-i18n="nav.insights">Insights</a>
+          <a href="#theory" data-i18n="nav.theory">Theory</a>
         </nav>
         <details class="mobile-nav">
           <summary data-i18n="nav.menu">Sections</summary>
           <nav aria-label="Sections" data-i18n-label="nav.label">
             <a href="#problem" data-i18n="nav.problem">Problem</a>
-            <a href="#theory" data-i18n="nav.theory">Theory</a>
-            <a href="#experiment" data-i18n="nav.experiment">Experiment</a>
-            <a href="#results" data-i18n="nav.results">Results</a>
-            <a href="#insights" data-i18n="nav.insights">Insights</a>
+            <a href="#results" data-i18n="nav.results">Run &amp; results</a>
             <a href="#explorer" data-i18n="nav.explorer">Explorer</a>
+            <a href="#insights" data-i18n="nav.insights">Insights</a>
+            <a href="#theory" data-i18n="nav.theory">Theory</a>
           </nav>
         </details>
         <div class="topbar__actions">
@@ -140,133 +138,115 @@
         <div id="problem-body"></div>
       </section>
 
-      <!-- 2 THEORY -->
-      <section class="slide" id="theory" aria-labelledby="theory-title">
-        <header class="section-head">
-          <span class="section-num">02</span>
-          <h2 id="theory-title" data-i18n="section.theory">Theory</h2>
-        </header>
-        <div id="theory-body"></div>
-      </section>
-
-      <!-- 3 EXPERIMENT -->
-      <section class="slide" id="experiment" aria-labelledby="experiment-title">
-        <header class="section-head">
-          <span class="section-num">03</span>
-          <h2 id="experiment-title" data-i18n="section.experiment">Experiment</h2>
-        </header>
-        <p class="section-lede" data-i18n="exp.lede">
-          Generate random rotation matrices, then let each method choose an equation set for every matrix. All three
-          methods read the same matrices. Each is timed over several repetitions, after a warm-up pass.
-        </p>
-        <div id="quiz"></div>
-        <form class="controls card" id="controls" novalidate>
-          <div class="field">
-            <label for="ctl-n"
-              ><span data-i18n="exp.n">Number of rotations</span> <span class="field__hint">N</span></label
-            >
-            <select id="ctl-n" name="n">
-              <option value="10000">10,000</option>
-              <option value="100000">100,000</option>
-              <option value="1000000" selected>1,000,000</option>
-              <option value="2000000" data-heavy data-i18n="exp.n2m">2,000,000 (≈ 200 MB memory)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="ctl-seed" data-i18n="exp.seed">Random seed</label>
-            <div class="field__row">
-              <input
-                id="ctl-seed"
-                name="seed"
-                type="number"
-                inputmode="numeric"
-                min="0"
-                max="4294967295"
-                step="1"
-                value="12345"
-              />
-              <button
-                class="btn btn--small btn--ghost"
-                type="button"
-                id="ctl-reseed"
-                title="New random seed"
-                data-i18n-title="exp.reseed"
-              >
-                ↻
-              </button>
-            </div>
-          </div>
-          <div class="field field--wide">
-            <label for="ctl-k"
-              ><span data-i18n="exp.k">Norm-constraint threshold</span>
-              <span class="field__hint">k = <output id="ctl-k-out" for="ctl-k">0.25</output></span></label
-            >
-            <input id="ctl-k" name="k" type="range" min="0.05" max="1" step="0.05" value="0.25" />
-            <div class="field__scale" aria-hidden="true">
-              <span>0.05</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1.0</span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="ctl-reps" data-i18n="exp.reps">Timed repetitions</label>
-            <select id="ctl-reps" name="reps">
-              <option value="3">3</option>
-              <option value="5" selected>5</option>
-              <option value="9">9</option>
-            </select>
-          </div>
-          <div class="controls__run">
-            <button class="btn btn--primary" type="submit" id="ctl-run" data-i18n="exp.run">Run experiment</button>
-          </div>
-          <div class="progress" id="progress" hidden>
-            <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
-            <p class="progress__label" id="progress-label" aria-live="polite"></p>
-          </div>
-          <p class="form-error" id="run-error" role="alert" hidden></p>
-        </form>
-        <div class="extras-stack">
-          <div
-            data-extra="expert"
-            data-title="Why timed repetitions, and what the times include"
-            data-i18n-title="extra.timing"
-          >
-            <p data-i18n="exp.t1">
-              A single timing in the browser is not reliable. The same work on the same matrices can take twice as long
-              from one pass to the next, because of garbage collection, CPU frequency changes and other programs. One
-              measurement could make one method look faster than another by chance.
-            </p>
-            <ul>
-              <li data-i18n="exp.t2">
-                <strong>Median, not mean.</strong> Each method runs several times and the table shows the median, so one
-                slow pass does not distort the result. The min–max range is shown below each time.
-              </li>
-              <li data-i18n="exp.t3">
-                <strong>Interleaved order.</strong> Repetitions run max → Shepperd → norm, then again. If the machine
-                slows down during the run, every method is affected equally.
-              </li>
-              <li data-i18n="exp.t4">
-                <strong>Warm-up first.</strong> JavaScript compiles code to fast machine code only after it has run a
-                few times. One untimed pass runs first so the timings measure the algorithms, not the compiler.
-              </li>
-            </ul>
-            <p class="muted" style="margin: 0" data-i18n="exp.t5">
-              Each pass takes only tens of milliseconds, so 5 repetitions add well under a second. Browser timings
-              differ between machines and runs; compare methods within one run.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4 RESULTS -->
+      <!-- 2 RUN AND RESULTS -->
       <section class="slide" id="results" aria-labelledby="results-title">
         <header class="section-head">
-          <span class="section-num">04</span>
-          <h2 id="results-title" data-i18n="section.results">Results</h2>
+          <span class="section-num">02</span>
+          <h2 id="results-title" data-i18n="section.results">Run and results</h2>
         </header>
+        <div id="experiment" class="run-block">
+          <p class="section-lede" data-i18n="exp.lede">
+            Generate random rotation matrices, then let each method choose an equation set for every matrix. All three
+            methods read the same matrices. Each is timed over several repetitions, after a warm-up pass.
+          </p>
+          <div id="quiz"></div>
+          <form class="controls card" id="controls" novalidate>
+            <div class="field">
+              <label for="ctl-n"
+                ><span data-i18n="exp.n">Number of rotations</span> <span class="field__hint">N</span></label
+              >
+              <select id="ctl-n" name="n">
+                <option value="10000">10,000</option>
+                <option value="100000">100,000</option>
+                <option value="1000000" selected>1,000,000</option>
+                <option value="2000000" data-heavy data-i18n="exp.n2m">2,000,000 (≈ 200 MB memory)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ctl-seed" data-i18n="exp.seed">Random seed</label>
+              <div class="field__row">
+                <input
+                  id="ctl-seed"
+                  name="seed"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="4294967295"
+                  step="1"
+                  value="12345"
+                />
+                <button
+                  class="btn btn--small btn--ghost"
+                  type="button"
+                  id="ctl-reseed"
+                  title="New random seed"
+                  data-i18n-title="exp.reseed"
+                >
+                  ↻
+                </button>
+              </div>
+            </div>
+            <div class="field field--wide">
+              <label for="ctl-k"
+                ><span data-i18n="exp.k">Norm-constraint threshold</span>
+                <span class="field__hint">k = <output id="ctl-k-out" for="ctl-k">0.25</output></span></label
+              >
+              <input id="ctl-k" name="k" type="range" min="0.05" max="1" step="0.05" value="0.25" />
+              <div class="field__scale" aria-hidden="true">
+                <span>0.05</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1.0</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ctl-reps" data-i18n="exp.reps">Timed repetitions</label>
+              <select id="ctl-reps" name="reps">
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+                <option value="9">9</option>
+              </select>
+            </div>
+            <div class="controls__run">
+              <button class="btn btn--primary" type="submit" id="ctl-run" data-i18n="exp.run">Run experiment</button>
+            </div>
+            <div class="progress" id="progress" hidden>
+              <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
+              <p class="progress__label" id="progress-label" aria-live="polite"></p>
+            </div>
+            <p class="form-error" id="run-error" role="alert" hidden></p>
+          </form>
+          <div class="extras-stack">
+            <div
+              data-extra="expert"
+              data-title="Why timed repetitions, and what the times include"
+              data-i18n-title="extra.timing"
+            >
+              <p data-i18n="exp.t1">
+                A single timing in the browser is not reliable. The same work on the same matrices can take twice as
+                long from one pass to the next, because of garbage collection, CPU frequency changes and other programs.
+                One measurement could make one method look faster than another by chance.
+              </p>
+              <ul>
+                <li data-i18n="exp.t2">
+                  <strong>Median, not mean.</strong> Each method runs several times and the table shows the median, so
+                  one slow pass does not distort the result. The min–max range is shown below each time.
+                </li>
+                <li data-i18n="exp.t3">
+                  <strong>Interleaved order.</strong> Repetitions run max → Shepperd → norm, then again. If the machine
+                  slows down during the run, every method is affected equally.
+                </li>
+                <li data-i18n="exp.t4">
+                  <strong>Warm-up first.</strong> JavaScript compiles code to fast machine code only after it has run a
+                  few times. One untimed pass runs first so the timings measure the algorithms, not the compiler.
+                </li>
+              </ul>
+              <p class="muted" style="margin: 0" data-i18n="exp.t5">
+                Each pass takes only tens of milliseconds, so 5 repetitions add well under a second. Browser timings
+                differ between machines and runs; compare methods within one run.
+              </p>
+            </div>
+          </div>
+        </div>
         <div id="results-empty" class="empty card">
           <p data-i18n="results.empty">No results yet. Run the experiment to fill in the table.</p>
-          <button class="btn btn--primary" type="button" data-action="quick-run" data-i18n="hero.run">
-            Run 1,000,000 rotations
-          </button>
         </div>
         <div id="results-body" hidden>
           <div class="stale" id="stale-banner" role="status" hidden>
@@ -345,10 +325,19 @@
         </div>
       </section>
 
-      <!-- 5 INSIGHTS -->
+      <!-- 3 EXPLORER -->
+      <section class="slide" id="explorer" aria-labelledby="explorer-title">
+        <header class="section-head">
+          <span class="section-num">03</span>
+          <h2 id="explorer-title" data-i18n="section.explorer">Explorer: one matrix, step by step</h2>
+        </header>
+        <div id="explorer-body"></div>
+      </section>
+
+      <!-- 4 INSIGHTS -->
       <section class="slide" id="insights" aria-labelledby="insights-title">
         <header class="section-head">
-          <span class="section-num">05</span>
+          <span class="section-num">04</span>
           <h2 id="insights-title" data-i18n="section.insights">Insights</h2>
         </header>
         <figure class="card chart-card" id="stability-card">
@@ -501,13 +490,13 @@ if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(
         </div>
       </section>
 
-      <!-- 6 EXPLORER -->
-      <section class="slide" id="explorer" aria-labelledby="explorer-title">
+      <!-- 5 THEORY -->
+      <section class="slide" id="theory" aria-labelledby="theory-title">
         <header class="section-head">
-          <span class="section-num">06</span>
-          <h2 id="explorer-title" data-i18n="section.explorer">Explorer: one matrix, step by step</h2>
+          <span class="section-num">05</span>
+          <h2 id="theory-title" data-i18n="section.theory">Theory</h2>
         </header>
-        <div id="explorer-body"></div>
+        <div id="theory-body"></div>
       </section>
     </main>
 
@@ -515,12 +504,12 @@ if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(
       <div class="footer__inner">
         <div>
           <p data-i18n="foot.1">
-            <strong>Quaternion Conversion Lab</strong> · based on Lecture 12 "Attitude control 3 – Quaternions", Orbital
-            Dynamics and Orbital Design.
+            <strong>Quaternion Conversion Lab</strong> · a numerical study of converting rotation matrices to
+            quaternions.
           </p>
           <p class="muted" data-i18n="foot.2">
-            Theory summarised from: S. Ivanov, <em>Orbital Dynamics and Orbital Design</em>, Lecture 12 "Attitude
-            control 3 – Quaternions", Sofia, 2025. Algorithms from the lecture's references:
+            Theory summarised from S. Ivanov, <em>Orbital Dynamics and Orbital Design</em>, course notes, Sofia, 2025.
+            The selection rules come from:
           </p>
           <ul class="refs">
             <li>
@@ -538,7 +527,7 @@ if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(
             <a href="https://github.com/kSabchev/Quaternion-Conversion-Lab"
               >github.com/kSabchev/Quaternion-Conversion-Lab</a
             >
-            (MIT license; the lecture is not included).
+            (MIT license; the course notes are not included).
           </p>
           <p class="muted build-stamp" id="build-stamp"></p>
         </div>

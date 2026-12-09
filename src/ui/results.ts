@@ -21,14 +21,14 @@ const SET_ROWS = [
 
 const setLabel = (set: number) => L(`Eq. set ${set}`, `Набор ${set}`);
 
-/** Method names in the current language (the English ones match the lecture). */
+/** Method names in the current language. */
 export function methodLabel(m: MethodId): string {
   return L(
     METHOD_LABELS[m],
     {
-      max: 'Макс. стойност (18)–(21)',
-      shepperd: 'Алгоритъм 1: избор на Шепърд',
-      norm: 'Алгоритъм 2: ограничение по норма',
+      max: 'Максимална стойност',
+      shepperd: 'Изборът на Шепърд',
+      norm: 'Ограничение по норма',
     }[m],
   );
 }
@@ -37,8 +37,7 @@ let timeMode: 'convert' | 'select' = 'convert';
 let last: RunResult | null = null;
 
 function methodHeader(m: MethodId, k: number): string {
-  // keep equation ranges like "(18)–(21)" on one line in the header
-  const base = methodLabel(m).replace(/\((\d+)\)–\((\d+)\)/, '<span style="white-space:nowrap">($1)–($2)</span>');
+  const base = methodLabel(m);
   const label = m === 'norm' ? `${base}, k = ${k}` : base;
   return `<th scope="col"><span class="th-inner"><span class="swatch" data-method="${m}"></span>${label}</span></th>`;
 }
@@ -257,8 +256,8 @@ export function renderInsights(r: RunResult | null): void {
         'student',
         L('Proof', 'Доказателство'),
         `<p>${L(
-          "Substituting eq. (15) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:",
-          'Ако в проверките на Шепърд се замести уравнение (15), всяко сравнение на диагонални елементи става сравнение на квадрати на компоненти:',
+          "Substituting the DCM formula (Theory, eq. 4) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:",
+          'Ако в проверките на Шепърд се замести формулата за матрицата („Теория“, ур. 4), всяко сравнение на диагонални елементи става сравнение на квадрати на компоненти:',
         )}</p>
         ${dtex('\\operatorname{Tr}(C) - c_{11} = c_{22} + c_{33} = 2\\,(q_4^2 - q_1^2)')}
         ${dtex('c_{11} - c_{22} = 2\\,(q_1^2 - q_2^2)')}
@@ -310,7 +309,7 @@ export function renderInsights(r: RunResult | null): void {
       ${extra(
         'student',
         L('Proof', 'Доказателство'),
-        `<p>${L('Adding eqs. (18)–(21) gives', 'Събирането на уравнения (18)–(21) дава')}</p>
+        `<p>${L('Adding the four diagonal terms gives', 'Събирането на четирите диагонални члена дава')}</p>
         ${dtex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}
         <p>${L(
           `so the largest of the four is at least 1. For any ${tex('k < 1')} at least one test passes.`,

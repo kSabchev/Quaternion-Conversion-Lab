@@ -8,7 +8,7 @@ import type { Dcm, EquationSet, Quat } from './types';
  * Noisy matrices: what happens when C is not exactly a rotation.
  *
  * A measured or propagated attitude matrix carries noise, so it is only nearly orthogonal. Four estimators:
- *   - the lecture's max value (= Shepperd): pivot ½√T, the rest from three off-diagonal sums; |q| drifts from 1;
+ *   - max value (= Shepperd): pivot ½√T, the rest from three off-diagonal sums; |q| drifts from 1;
  *   - the norm constraint: the same with the first pivot above √k/2, so a smaller pivot is possible;
  *   - Markley (2008): the same four candidate vectors 4·q_pivot·q, the one with the largest diagonal term,
  *     normalised. Its direction is exactly that of max value, so the attitude error is identical; only |q| = 1;
@@ -24,8 +24,8 @@ export const NOISY_METHODS: readonly NoisyMethod[] = ['max', 'norm', 'markley', 
 type M4 = number[][];
 
 /**
- * Each element of eq. (15) is a quadratic form C(q)_ij = qᵀ A_ij q. Recover A_ij by polarisation,
- * A_ab = (Q(e_a + e_b) − Q(e_a − e_b)) / 4, so K = Σ C_ij A_ij follows the lecture's convention exactly.
+ * Each element of eq. (4) is a quadratic form C(q)_ij = qᵀ A_ij q. Recover A_ij by polarisation,
+ * A_ab = (Q(e_a + e_b) − Q(e_a − e_b)) / 4, so K = Σ C_ij A_ij follows the convention exactly.
  */
 const unit = (i: number) => [0, 1, 2, 3].map((j) => (j === i ? 1 : 0));
 

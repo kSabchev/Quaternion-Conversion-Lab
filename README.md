@@ -1,37 +1,35 @@
 # Quaternion Conversion Lab
 
 Which quaternion component should be computed first when converting a rotation matrix to a quaternion?
-Based on Lecture 12, *Attitude control 3 – Quaternions*
-(S. Ivanov, *Orbital Dynamics and Orbital Design*, Sofia, 2025).
 
 Converting a direction cosine matrix (DCM) to a quaternion starts by solving one component (the pivot) and
 deriving the other three from it. This site generates random rotation matrices and compares three ways of
 choosing the pivot:
 
-- the maximum of eqs. (18)–(21),
-- Algorithm 1: Shepperd's selection,
-- Algorithm 2: norm constraint with threshold *k*.
+- max value: the largest of the four diagonal terms 4q²,
+- Shepperd's selection (Shepperd 1978),
+- the norm constraint with threshold *k* (Shuster & Natanson 1993).
 
 It reports the share of each equation set and the calculation time, and explains the results.
 
 Live site: https://ksabchev.github.io/Quaternion-Conversion-Lab/
 
-For readers new to the topic or taking the course, the site also has:
+For readers new to the topic, the site also has:
 
 - why the conversion matters, a three-line summary above the results table, and hover definitions for the jargon;
 - a 3D view of each rotation, an axis-and-angle slider and a guided tour of the Explorer (identity, 180°, weak pivot, ties);
 - the pivot guarantee of each method (≥ ½ for max value and Shepperd, > √k/2 for the norm constraint);
-- derivations of eqs. (17)–(27), of the 25 % shares and of the analytic 68.50 %, with a calculator for any k;
-- the lecture's 60° example worked by hand, "predict, then run" questions and a pitfalls box;
+- derivations of the conversion formulas, of the 25 % shares and of the analytic 68.50 %, with a calculator for any k;
+- a 60° example worked by hand, "predict, then run" questions and a pitfalls box;
 - the real selector code next to each algorithm's pseudocode;
 - a full Bulgarian version of the site (БГ button).
 
-The main path (Problem → Results) stays short. Everything else is a folded panel labelled by its reader:
-**Enthusiast** (intuition, no background), **Student** (derivations, worked example, code, at course level) and
-**Expert** (numerics and engineering beyond the assignment). A filter under the title hides a level; the choice is
+The page reads Problem → Run & results → Explorer → Insights → Theory, and the main path stays short. Everything else is a folded panel labelled by its reader:
+**Enthusiast** (intuition, no background), **Student** (derivations, worked example, code) and
+**Expert** (numerics and engineering beyond the main question). A filter under the title hides a level; the choice is
 remembered.
 
-For engineers and lecturers, the Expert panels add:
+For engineers, the Expert panels add:
 
 - sign jumps along a slew (q → −q where the selected set changes) and the q·q_prev continuity fix;
 - the accuracy study in single precision (float32) and a fitted error model c·u/q4² on the chart;
@@ -65,7 +63,7 @@ clone still has CRLF files, run `git add --renormalize .` once.
 
 N = 1,000,000 uniformly random rotations, seed 12345, k = 0.25.
 
-| Chosen equation set | Max. value (18)–(21) | Algorithm 1: Shepperd | Algorithm 2: Norm constraint, k = 0.25 | Theory |
+| Chosen equation set | Max value | Shepperd | Norm constraint, k = 0.25 | Theory |
 |---|---:|---:|---:|---:|
 | Eq. set 1 (q4) | 24.99 % | 24.99 % | 68.54 % | 25 % / 68.50 % |
 | Eq. set 2 (q1) | 25.00 % | 25.00 % | 23.49 % | 25 % / 23.54 % |
@@ -88,7 +86,7 @@ python python/reference.py --compare site.csv   # site CSV from "Download CSV"
 
 Output (SciPy 1.18.1):
 
-| Chosen equation set | Max. value (18)–(21) | Algorithm 1: Shepperd | Algorithm 2: Norm constraint, k = 0.25 |
+| Chosen equation set | Max value | Shepperd | Norm constraint, k = 0.25 |
 |---|---:|---:|---:|
 | Eq. set 1 (q4) | 25.04 % | 25.04 % | 68.55 % |
 | Eq. set 2 (q1) | 25.05 % | 25.05 % | 23.51 % |
@@ -123,20 +121,24 @@ the flat result has not appeared since. The exact machine code Chrome generated 
 
 Compare methods within one implementation, not across them.
 
-## Conventions and corrections
+## Conventions
 
-- Quaternions are scalar-last, `q = q4 + q1 i + q2 j + q3 k`, as in the lecture and in SciPy.
-- Eq. (15) is the coordinate-transformation (passive) matrix: `C r = q⁻¹ r q`. Rotating a vector,
+- Quaternions are scalar-last, `q = q4 + q1 i + q2 j + q3 k`, as in SciPy.
+- The DCM (eq. (4) on the site) is the coordinate-transformation (passive) matrix: `C r = q⁻¹ r q`. Rotating a vector,
   `q r q⁻¹`, uses `Cᵀ`. SciPy's `as_matrix()` returns `Cᵀ`. The diagonal is the same, so the selection
   results do not depend on the convention.
-- Eq. (15), element c23: the slide prints `2q3q1 + 2q4q1`; the site uses `2(q2q3 + q4q1)`, as eqs. (22) and (27)
-  require.
-- Algorithm 2: the slide writes the pivot as `tmp/4`; with `tmp = 4q4²` from eq. (18) the pivot is `√tmp / 2`.
+- Equations are numbered (1)–(15) in the order the Theory section shows them.
+
+## Sources
+
+Theory summarised from S. Ivanov, *Orbital Dynamics and Orbital Design*, course notes, Sofia, 2025. The selection
+rules: S. W. Shepperd, *Quaternion from Rotation Matrix*, J. Guidance and Control 1 (1978), 223–224; M. D. Shuster,
+G. A. Natanson, *Quaternion Computation from a Geometric Point of View*, J. Astronautical Sciences 41 (1993), 545–556.
 
 ## Project layout
 
 ```
-src/core/      math: RNG, rotations, eqs. (18)–(27), selectors, theory, batch benchmark, stability study
+src/core/      math: RNG, rotations, conversion formulas, selectors, theory, batch benchmark, stability study
 src/worker/    web worker that runs the 1M-sample benchmark off the main thread
 src/ui/        page sections: theory, results, charts, explorer, export
 tests/         Vitest unit tests, including simulation vs analytic predictions
@@ -149,4 +151,4 @@ docs/PLAN.md   development plan
 
 MIT for the code (see `LICENSE`). MIT is a common default for course projects: anyone may reuse the code with
 attribution, without warranty. Change `LICENSE` and the `license` field in `package.json` together if the course or
-university requires different terms. The lecture itself is not included and is not covered by the license.
+university requires different terms. The course notes are not included and are not covered by the license.

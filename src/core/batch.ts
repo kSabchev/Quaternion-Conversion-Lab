@@ -70,7 +70,7 @@ export function generateBatch(
     q2 /= norm;
     q3 /= norm;
     q4 /= norm;
-    // eq. (15), corrected c23
+    // eq. (4), corrected c23
     b.c11[i] = q4 * q4 + q1 * q1 - q2 * q2 - q3 * q3;
     b.c12[i] = 2 * (q1 * q2 + q4 * q3);
     b.c13[i] = 2 * (q1 * q3 - q4 * q2);

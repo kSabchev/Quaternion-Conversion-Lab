@@ -1166,3 +1166,8 @@ pre.code {
 .data tr.is-current td {
   background: var(--accent-soft);
 }
+
+/* Run controls sit above the results in one section. */
+.run-block {
+  margin-bottom: 1.75rem;
+}

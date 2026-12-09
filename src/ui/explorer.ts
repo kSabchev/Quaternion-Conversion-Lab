@@ -296,7 +296,7 @@ const SHELL: Record<string, () => string> = {
   axis: () => L('Axis', 'Ос'),
   angle: () => L('Angle', 'Ъгъл'),
   randomAxis: () => L('random', 'случайна'),
-  diagTitle: () => L('Diagonal terms (18)–(21)', 'Диагонални членове (18)–(21)'),
+  diagTitle: () => L('Diagonal terms 4q²', 'Диагонални членове 4q²'),
   diagText: () =>
     L(
       `Each term equals 4 × the square of one component; the largest gives the safest ${term('pivot', 'pivot')}. The four always sum to 4.`,
