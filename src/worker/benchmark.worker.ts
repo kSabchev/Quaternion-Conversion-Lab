@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
-import { benchmark, branchPredictionTest, generateBatch, sweepNorm, type Batch } from '../core/batch';
-import type { Dcm, Quat } from '../core/types';
-import type { WorkerRequest, WorkerResponse } from './protocol';
+import { benchmark, generateBatch, sweepNorm, type Batch, type BranchTest } from '../core/batch';
+import { METHODS, type Dcm, type MethodId, type Quat } from '../core/types';
+import type { BranchRequest, BranchResponse, WorkerRequest, WorkerResponse } from './protocol';
 
 /**
  * Runs generation and benchmarking off the main thread.
@@ -14,7 +14,27 @@ let batch: Batch | null = null;
 
 const post = (msg: WorkerResponse) => self.postMessage(msg);
 
-function handle(req: WorkerRequest): void {
+/** Branch-prediction test for one method in a fresh worker (see branch.worker.ts). */
+function branchTestIsolated(b: Batch, method: MethodId, k: number, reps: number): Promise<BranchTest> {
+  return new Promise((resolve, reject) => {
+    const w = new Worker(new URL('./branch.worker.ts', import.meta.url), { type: 'module' });
+    const done = () => w.terminate();
+    w.addEventListener('message', (e: MessageEvent<BranchResponse>) => {
+      done();
+      if (e.data.ok) resolve(e.data.test);
+      else reject(new Error(e.data.message));
+    });
+    w.addEventListener('error', (e) => {
+      done();
+      reject(new Error(e.message || 'Branch-prediction worker failed'));
+    });
+    // copies, not transfers: the batch stays usable here
+    const req: BranchRequest = { method, k, reps, c11: b.c11, c22: b.c22, c33: b.c33 };
+    w.postMessage(req);
+  });
+}
+
+async function handle(req: WorkerRequest): Promise<void> {
   switch (req.type) {
     case 'run': {
       batch = null; // release the old buffers before allocating new ones
@@ -35,8 +55,11 @@ function handle(req: WorkerRequest): void {
         () => performance.now(),
         (done, total) => post({ type: 'progress', id: req.id, phase: 'benchmark', done, total }),
       );
-      post({ type: 'progress', id: req.id, phase: 'branch', done: 0, total: 1 });
-      const branchTest = branchPredictionTest(batch, req.k, req.reps);
+      const branchTest = {} as Record<MethodId, BranchTest>;
+      for (const [i, m] of METHODS.entries()) {
+        post({ type: 'progress', id: req.id, phase: 'branch', done: i, total: METHODS.length });
+        branchTest[m] = await branchTestIsolated(batch, m, req.k, req.reps);
+      }
       post({
         type: 'result',
         id: req.id,
@@ -62,9 +85,9 @@ function handle(req: WorkerRequest): void {
   }
 }
 
-self.addEventListener('message', (e: MessageEvent<WorkerRequest>) => {
+self.addEventListener('message', async (e: MessageEvent<WorkerRequest>) => {
   try {
-    handle(e.data);
+    await handle(e.data);
   } catch (err) {
     const message =
       err instanceof RangeError

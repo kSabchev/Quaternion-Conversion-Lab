@@ -215,8 +215,14 @@ function renderSpeed(r: RunResult, pSet1: number): string {
          mispredictions cost ${helped.length > 1 ? 'these methods' : 'this method'} a large share of ${helped.length > 1 ? 'their' : 'its'} time.`
       : 'Sorting did not clearly speed up any method on this run.',
     flat.length
-      ? `${names(flat)} did not get faster, so ${flat.length > 1 ? 'their' : 'its'} time goes elsewhere. One possible reason is that
-         the JavaScript compiler turned ${flat.length > 1 ? 'their' : 'its'} simple comparisons into branch-free instructions.`
+      ? `${names(flat)} did not get faster on this run, so branch mispredictions do not explain ${flat.length > 1 ? 'their' : 'its'}
+         time here. Run again to check that this repeats.`
+      : '',
+    helped.includes('max') && helped.includes('shepperd')
+      ? 'Max value and Shepperd always pick the same set, so they meet the same branch pattern and gain about the same.'
+      : '',
+    helped.length
+      ? 'Sorting by the chosen set does not make every branch predictable: the comparisons that come before the final decision can still go either way.'
       : '',
   ].join(' ');
   const rows = METHODS.map(

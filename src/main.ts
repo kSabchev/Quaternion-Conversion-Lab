@@ -102,7 +102,11 @@ async function run(): Promise<void> {
         setProgress(0.6 * (done / total), `Generating rotations: ${fmtInt(done)} / ${fmtInt(total)}`);
       else if (phase === 'benchmark')
         setProgress(0.6 + 0.3 * (done / total), `Timing the methods: pass ${done} of ${total}`);
-      else setProgress(0.92, 'Branch-prediction test: timing sorted vs random order…');
+      else
+        setProgress(
+          0.9 + 0.1 * (done / total),
+          `Branch-prediction test, method ${done + 1} of ${total}: timing sorted vs random order…`,
+        );
     });
     lastResult = result;
     setProgress(1, `Done: ${fmtInt(n)} rotations, seed ${seed}.`);

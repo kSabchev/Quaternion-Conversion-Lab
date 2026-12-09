@@ -285,6 +285,26 @@ export function benchmark(
 
 /* --------------------------- branch-prediction test --------------------------- */
 
+/** A batch that holds only the diagonal, which is all the selection rules read. */
+export function diagonalBatch(c11: Float64Array, c22: Float64Array, c33: Float64Array): Batch {
+  const none = new Float64Array(0);
+  return {
+    n: c11.length,
+    seed: 0,
+    c11,
+    c12: none,
+    c13: none,
+    c21: none,
+    c22,
+    c23: none,
+    c31: none,
+    c32: none,
+    c33,
+    verifyCount: 0,
+    qTrue: none,
+  };
+}
+
 export interface BranchTest {
   /** Median selection time on the batch in random order, ms. */
   shuffledMs: TimingStats;
@@ -303,9 +323,10 @@ export function branchPredictionTest(
   k: number,
   reps: number,
   now: () => number = () => performance.now(),
+  methods: readonly MethodId[] = ORDER,
 ): Record<MethodId, BranchTest> {
   const result = {} as Record<MethodId, BranchTest>;
-  for (const m of ORDER) {
+  for (const m of methods) {
     // counting sort of sample indices by the set this method picks
     const { n, c11, c22, c33 } = b;
     const sel = new Uint8Array(n);
@@ -330,10 +351,15 @@ export function branchPredictionTest(
       s22[j] = c22[i];
       s33[j] = c33[i];
     }
-    const sorted = { ...b, c11: s11, c22: s22, c33: s33 } as Batch;
+    const sorted = diagonalBatch(s11, s22, s33);
 
-    runSelection(b, m, k); // warm-up
-    runSelection(sorted, m, k);
+    // Warm-up on both orders. The site runs each method in its own fresh worker (branch.worker.ts):
+    // in one shared engine the second method tested was sometimes compiled differently and showed
+    // no speed-up (~0.96×), whichever method it was.
+    for (let w = 0; w < 3; w++) {
+      runSelection(b, m, k);
+      runSelection(sorted, m, k);
+    }
     const sh: number[] = [],
       so: number[] = [];
     for (let r = 0; r < reps; r++) {

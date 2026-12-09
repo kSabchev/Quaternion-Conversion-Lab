@@ -43,6 +43,13 @@ test('the 1M run fills the Problem 12-2 table with the expected shares', async (
   await expect(page.locator('#verification .badge--bad')).toHaveCount(0);
   // the branch-prediction table is rendered
   await expect(page.locator('#insights-body table')).toContainText('sorted by set');
+  // Sorting speeds up every method (~2.2–3× locally). When all methods shared one worker, the second one tested
+  // sometimes showed ~0.96×. Timing on shared CI runners is too noisy, so this check runs only locally.
+  if (!process.env.CI) {
+    const speedups = await page.locator('#insights-body table tbody td:last-child').allInnerTexts();
+    expect(speedups).toHaveLength(3);
+    for (const s of speedups) expect(parseFloat(s)).toBeGreaterThan(1.3);
+  }
   expect(errors).toEqual([]);
 });
 

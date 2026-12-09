@@ -29,6 +29,10 @@ The site is static: `dist/` can be hosted anywhere. `.github/workflows/deploy.ym
 deploys `main` to GitHub Pages (set *Settings → Pages → Source* to *GitHub Actions*). To build for Pages by hand:
 `BASE_PATH=/<repository-name>/ npm run build`.
 
+**Line endings.** `.gitattributes` keeps every text file in LF, also in Windows checkouts. Without it Git converts
+files to CRLF on Windows and `npm run format:check` fails (Prettier expects LF) on a fresh clone. If an old
+clone still has CRLF files, run `git add --renormalize .` once.
+
 ## Results
 
 N = 1,000,000 uniformly random rotations, seed 12345, k = 0.25.
@@ -72,10 +76,24 @@ recovered quaternion equals ±q_true to within 2 × 10⁻¹⁵.
 **Timing depends on the implementation.** In vectorised NumPy, Shepperd's selection is fastest: it uses only
 comparisons, and NumPy evaluates every branch for every sample anyway. In the website's per-sample JavaScript
 loop, norm constraint is fastest. The site tests whether branch prediction explains this by timing the same matrices
-in random order and sorted by chosen set. In one run (Chrome), sorting made max value 2.3× and norm constraint 2.6×
-faster, while Shepperd did not change (0.99×). So branch mispredictions cost max value and norm constraint a large
-share of their time, but they do not explain Shepperd's time. Compare methods within one implementation, not across
-them.
+in random order and sorted by chosen set. Over 8 runs in Chrome 158, sorting made max value 2.3–2.5×, Shepperd
+2.2–2.4× and norm constraint 2.5–3.3× faster, with identical work. So branch mispredictions cost all three methods a
+large share of their time. Max value and Shepperd always pick the same set, so they gain about the same. Norm
+constraint is fastest in random order because it takes its first branch 68.5 % of the time.
+
+An earlier version of the test reported Shepperd at about 1.0×, as if sorting did not help it. That was a measurement
+artefact, not a property of Shepperd's algorithm:
+
+- With Shepperd tested first, the flat result moved to max value. With norm constraint first, it did not appear.
+- A standalone copy of the same loops, outside the site, gave Shepperd ~2.3× in Chrome and in Node.
+- Adding unrelated code to the test (logging) made the effect disappear.
+
+So when all methods ran one after another in one worker, Chrome sometimes compiled the second method's loop
+differently, depending on what it had run before. More warm-up passes did not remove it. The test now runs each
+method in its own fresh worker (`src/worker/branch.worker.ts`), so every method starts with no compiled code, and
+the flat result has not appeared since. The exact machine code Chrome generated for the slow case was not inspected.
+
+Compare methods within one implementation, not across them.
 
 ## Conventions and corrections
 
@@ -101,4 +119,6 @@ docs/PLAN.md   development plan
 
 ## License
 
-MIT for the code (see `LICENSE`). The lecture itself is not included and is not covered by the license.
+MIT for the code (see `LICENSE`). MIT is a common default for course projects: anyone may reuse the code with
+attribution, without warranty. Change `LICENSE` and the `license` field in `package.json` together if the course or
+university requires different terms. The lecture itself is not included and is not covered by the license.

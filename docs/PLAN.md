@@ -12,12 +12,17 @@ Beyond the original plan, the site also has:
   the three selection rules. Set 1's error grows as 1/q4², not 1/q4, because the pivot comes from the cancelling sum
   `1 + c11 + c22 + c33`.
 - **Branch-prediction test**: the same matrices timed in random order and sorted by chosen set. Sorting speeds up
-  max value (~2.4×) and norm constraint (~2.8×) but not Shepperd (~1.0×).
+  all three methods: max value ~2.4×, Shepperd ~2.3×, norm constraint ~2.8× (Chrome 158, 8 runs). An earlier
+  "Shepperd ~1.0×" was a measurement artefact: it hit whichever of max value and Shepperd was tested second in the
+  shared worker. Each method now runs in its own fresh worker (see README).
 - **Statistics**: 95 % confidence of every share, a 3σ theory check, and "fastest" named only when ranges do not overlap.
 - **SciPy cross-check** (`python/reference.py`): same percentages; vectorised NumPy ranks Shepperd fastest.
 - **Stale-results banner**, a "Notation and corrections" footnote, the matrix-convention note (C is passive;
   rotating a vector uses Cᵀ), complete CSV export, Chart.js loaded lazily.
 - **Tooling**: oxlint + Prettier, 27 Vitest tests, 7 Playwright browser tests, CI workflow.
+- **License**: MIT for the code (`LICENSE`, `package.json`), a common default for course projects; the lecture is
+  excluded. Change both files if the course requires other terms.
+- **Line endings**: `.gitattributes` keeps LF everywhere, so Prettier's check passes on fresh Windows clones.
 
 Sections below are the original plan; where the implementation differs, the text says so.
 
