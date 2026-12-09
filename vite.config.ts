@@ -1,8 +1,25 @@
+import { execSync } from 'node:child_process';
 import { defineConfig } from 'vitest/config';
+
+/** The commit the site was built from: GITHUB_SHA in CI, else the local HEAD (with "+" when the tree has changes). */
+function buildSha(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7);
+  try {
+    const sha = execSync('git rev-parse --short=7 HEAD', { encoding: 'utf8' }).trim();
+    const dirty = execSync('git status --porcelain', { encoding: 'utf8' }).trim() !== '';
+    return sha + (dirty ? '+' : '');
+  } catch {
+    return 'unknown';
+  }
+}
 
 // BASE_PATH is set by the GitHub Pages workflow (e.g. "/Quaternion-Conversion-Lab/").
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   worker: { format: 'es' },
+  define: {
+    __BUILD_SHA__: JSON.stringify(buildSha()),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 });

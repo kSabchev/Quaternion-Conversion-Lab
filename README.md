@@ -18,9 +18,9 @@ Live site: https://ksabchev.github.io/Quaternion-Conversion-Lab/
 For readers new to the topic or taking the course, the site also has:
 
 - why the conversion matters, a three-line summary above the results table, and hover definitions for the jargon;
-- a 3D view of each rotation and a guided tour of the Explorer (identity, 180°, weak pivot, ties);
+- a 3D view of each rotation, an axis-and-angle slider and a guided tour of the Explorer (identity, 180°, weak pivot, ties);
 - the pivot guarantee of each method (≥ ½ for max value and Shepperd, > √k/2 for the norm constraint);
-- derivations of eqs. (17)–(27), of the 25 % shares and of the analytic 68.50 %;
+- derivations of eqs. (17)–(27), of the 25 % shares and of the analytic 68.50 %, with a calculator for any k;
 - the lecture's 60° example worked by hand, "predict, then run" questions and a pitfalls box;
 - the real selector code next to each algorithm's pseudocode;
 - a Bulgarian version of the hero, the Problem section, the questions and the Results section (БГ button).
@@ -29,6 +29,16 @@ The main path (Problem → Results) stays short. Everything else is a folded pan
 **Enthusiast** (intuition, no background), **Student** (derivations, worked example, code, at course level) and
 **Expert** (numerics and engineering beyond the assignment). A filter under the title hides a level; the choice is
 remembered.
+
+For engineers and lecturers, the Expert panels add:
+
+- sign jumps along a slew (q → −q where the selected set changes) and the q·q_prev continuity fix;
+- the accuracy study in single precision (float32) and a fitted error model c·u/q4² on the chart;
+- a cost model: operation counts, expected and worst-case tests of the norm constraint, and the choice of k;
+- the branch-prediction speed test.
+
+Every run checks all four shares of each method against theory with a χ² test (3 degrees of freedom). The footer
+and the CSV name the commit the site was built from; `CITATION.cff` gives the citation.
 
 ## Run it
 

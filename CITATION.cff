@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: 'If you use this lab or its results, please cite it as below.'
+title: 'Quaternion Conversion Lab: choosing the first component when converting a rotation matrix to a quaternion'
+type: software
+authors:
+  - family-names: Sabchev
+    given-names: Kaloyan
+repository-code: 'https://github.com/kSabchev/Quaternion-Conversion-Lab'
+url: 'https://ksabchev.github.io/Quaternion-Conversion-Lab/'
+license: MIT
+version: 0.1.0
+date-released: '2026-12-09'
+keywords:
+  - quaternion
+  - direction cosine matrix
+  - attitude determination
+  - Shepperd
+  - numerical stability
+references:
+  - type: article
+    authors:
+      - family-names: Shepperd
+        given-names: Stanley W.
+    title: 'Quaternion from Rotation Matrix'
+    journal: 'Journal of Guidance and Control'
+    volume: 1
+    year: 1978
+    start: 223
+    end: 224
+  - type: article
+    authors:
+      - family-names: Shuster
+        given-names: Malcolm D.
+      - family-names: Natanson
+        given-names: Gregory A.
+    title: 'Quaternion Computation from a Geometric Point of View'
+    journal: 'Journal of the Astronautical Sciences'
+    volume: 41
+    year: 1993
+    start: 545
+    end: 556

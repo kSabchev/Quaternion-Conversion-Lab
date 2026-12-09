@@ -22,6 +22,7 @@ import { mountGlossary } from './ui/glossary';
 import { mountQuiz, showQuizResults } from './ui/quiz';
 import { mountLevelFilter, refreshLevelFilter, upgradeStaticExtras } from './ui/extra';
 import { mountSlew } from './ui/slew';
+import { BUILD, buildLink } from './build-info';
 import { fmtInt } from './util/format';
 
 const client = new BenchmarkClient();
@@ -318,6 +319,11 @@ withCharts((c) => c.initCharts());
 mountExplorer(currentK);
 updateStability(currentK(), true);
 mountPrecisionToggle(currentK);
+{
+  const link = buildLink();
+  $('#build-stamp').innerHTML = `Build ${link ? `<a href="${link}">${BUILD.sha}</a>` : BUILD.sha} · ${BUILD.date} ·
+    cite with <a href="https://github.com/kSabchev/Quaternion-Conversion-Lab/blob/develop/CITATION.cff">CITATION.cff</a>`;
+}
 mountSlew();
 mountLevelFilter();
 

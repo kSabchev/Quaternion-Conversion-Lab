@@ -1,7 +1,8 @@
 import type { RunResult } from '../worker/protocol';
 import type { Counts } from '../core/batch';
 import { METHODS, METHOD_LABELS, type MethodId } from '../core/types';
-import { expectedTests, normConstraintSet1, normConstraintShares } from '../core/theory';
+import { expectedTests, normConstraintSet1, normConstraintShares, UNIFORM_SHARE } from '../core/theory';
+import { chi2Test } from '../core/stats';
 import { $, dtex, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { term } from './glossary';
@@ -116,13 +117,17 @@ function badge(ok: boolean, label: string, value: string): string {
   </div>`;
 }
 
+const fmtP = (p: number) => (p < 0.001 ? '< 0.001' : p.toFixed(3));
+const shortL = (m: MethodId) => L(SHORT[m], { max: 'макс. стойност', shepperd: 'Шепърд', norm: 'норма' }[m]);
+
 function renderVerification(r: RunResult): string {
   const worstSign = Math.max(...METHODS.map((m) => r.methods[m].verification.maxSignlessError));
   const worstNorm = Math.max(...METHODS.map((m) => r.methods[m].verification.maxNormError));
   const checked = r.methods.max.verification.checked;
-  const p1 = normConstraintSet1(Math.min(r.k, 1));
-  const sim1 = r.methods.norm.counts[1] / r.n;
-  const sigma1 = Math.sqrt((p1 * (1 - p1)) / r.n);
+  const tests = METHODS.map((m) => ({
+    m,
+    ...chi2Test(r.methods[m].counts.slice(1), m === 'norm' ? normConstraintShares(Math.min(r.k, 1)) : UNIFORM_SHARE),
+  }));
   return [
     badge(
       worstSign < 1e-9,
@@ -143,12 +148,12 @@ function renderVerification(r: RunResult): string {
       fmtPct(r.agreementShepperdMax, 4) + L(' of samples', ' от извадката'),
     ),
     badge(
-      Math.abs(sim1 - p1) < 3 * sigma1,
+      tests.every((t) => t.p > 0.001),
       L(
-        `Norm constraint set 1: theory ${fmtPct(p1)}, pass within 3σ`,
-        `Ограничение по норма, набор 1: теория ${fmtPct(p1)}, в рамките на 3σ`,
+        'All four shares match theory (χ² test, 3 degrees of freedom, pass if p > 0.001)',
+        'Четирите дяла съвпадат с теорията (χ² тест, 3 степени на свобода, успех при p > 0,001)',
       ),
-      `${fmtPct(sim1)} (${((sim1 - p1) / sigma1).toFixed(1)}σ, σ = ${fmtPct(sigma1, 3)})`,
+      tests.map((t) => `${shortL(t.m)}: p = ${fmtP(t.p)}`).join(' · '),
     ),
   ].join('');
 }

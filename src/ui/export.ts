@@ -1,3 +1,4 @@
+import { BUILD } from '../build-info';
 import type { RunResult } from '../worker/protocol';
 import { METHODS, METHOD_LABELS } from '../core/types';
 import { loadCharts } from './chartsLazy';
@@ -67,6 +68,7 @@ export function toCsv(r: RunResult, extras: ExportExtras = { sweep: null, stabil
     ['# Quaternion Conversion Lab, Problem 12-2'],
     [`# N=${r.n}`, `seed=${r.seed}`, `k=${r.k}`, `reps=${r.reps}`, `finished=${r.finishedAt}`],
     [`# environment: ${environment()}`],
+    [`# build: ${BUILD.sha} (${BUILD.date})`],
     [
       `# times exclude generating the matrices (generation took ${(r.generateMs / 1000).toFixed(4)} s); ci95 = 95 % confidence half-width of each share`,
     ],
