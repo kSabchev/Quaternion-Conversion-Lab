@@ -109,6 +109,11 @@ main {
   font-size: clamp(2.4rem, 6vw, 4.2rem);
   margin-bottom: 1.4rem;
 }
+.hero__why {
+  font-size: 1.05rem;
+  max-width: 62ch;
+  margin-bottom: 0.9rem;
+}
 .lede {
   font-size: 1.2rem;
   color: var(--text-secondary);
@@ -228,6 +233,16 @@ body.present .slide .card {
 @media (max-height: 800px) {
   body.present .slide {
     font-size: 0.93rem;
+  }
+  body.present .hero h1 {
+    font-size: clamp(2rem, 4.2vw, 3rem);
+    margin-bottom: 1rem;
+  }
+  body.present .hero .lede {
+    font-size: 1.05rem;
+  }
+  body.present .hero__actions {
+    margin: 1.25rem 0 1.25rem;
   }
 }
 body.present .hero h1 {

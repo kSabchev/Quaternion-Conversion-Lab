@@ -23,6 +23,9 @@ Beyond the original plan, the site also has:
 - **Tooling**: oxlint + Prettier, 27 Vitest tests, 7 Playwright browser tests, CI workflow.
 - **License**: MIT for the code (`LICENSE`, `package.json`), a common default for course projects; the lecture is
   excluded. Change both files if the course requires other terms.
+- **Teaching additions** (after the first deployment): why-it-matters intro, results summary, glossary tooltips,
+  3D attitude view and guided tour, pivot guarantees, derivations, worked 60° example, predict-then-run questions,
+  pitfalls box, selector source next to the pseudocode, Bulgarian for hero, Problem, questions and Results.
 - **Line endings**: `.gitattributes` keeps LF everywhere, so Prettier's check passes on fresh Windows clones.
 
 Sections below are the original plan; where the implementation differs, the text says so.

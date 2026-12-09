@@ -909,3 +909,250 @@ table.data--compact td {
 [hidden] {
   display: none !important;
 }
+
+/* ---------- glossary terms ---------- */
+.term {
+  border-bottom: 1px dotted var(--text-secondary);
+  cursor: help;
+  border-radius: 2px;
+}
+.term:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.term-tip {
+  position: fixed;
+  z-index: 100;
+  background: var(--text-primary);
+  color: var(--surface-1);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+/* ---------- language switch ---------- */
+.lang-btn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-btn:hover {
+  color: var(--text-primary);
+  background: var(--surface-2);
+}
+.lang-note {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  border-left: 3px solid var(--border-strong);
+  padding-left: 0.75rem;
+  margin: -0.5rem 0 1.25rem;
+}
+
+/* ---------- results summary ---------- */
+.summary {
+  margin-bottom: 1.25rem;
+  border-left: 4px solid var(--accent);
+}
+.summary__title {
+  margin-bottom: 0.6rem;
+}
+.summary__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.summary__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.summary__sw {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+  min-width: 27px;
+}
+.swatch--naive {
+  background: var(--naive);
+}
+
+/* ---------- predict, then run ---------- */
+.quiz {
+  margin-bottom: 1.25rem;
+}
+.quiz h3 {
+  margin-bottom: 0.25rem;
+}
+.quiz__list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 1rem;
+}
+.quiz__ask {
+  margin: 0 0 0.45rem;
+  font-weight: 600;
+}
+.quiz__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.quiz__opt {
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.quiz__opt:hover {
+  background: var(--surface-2);
+}
+.quiz__opt.is-correct {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 18%, var(--surface-1));
+}
+.quiz__opt.is-correct::before {
+  content: '✓ ';
+}
+.quiz__opt.is-wrong {
+  border-color: var(--critical);
+  background: color-mix(in srgb, var(--critical) 14%, var(--surface-1));
+}
+.quiz__opt.is-wrong::before {
+  content: '✗ ';
+}
+.quiz__why,
+.quiz__measured {
+  font-size: 0.9rem;
+  margin: 0.45rem 0 0;
+}
+.quiz__measured {
+  color: var(--text-secondary);
+}
+
+/* ---------- theory additions ---------- */
+.code-details {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+.code-details > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+pre.code {
+  background: var(--surface-sunk);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  margin: 0.5rem 0 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+.derivation .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15rem 0;
+}
+.guarantee {
+  border-top: 4px solid var(--m-max);
+}
+.guarantee[data-method='norm'] {
+  border-top-color: var(--m-norm);
+}
+.guarantee h4 {
+  margin-bottom: 0.5rem;
+}
+.worked {
+  margin-top: 0.5rem;
+}
+.worked__steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.worked__steps > li {
+  margin-bottom: 1rem;
+}
+.worked__steps > li:last-child {
+  margin-bottom: 0;
+}
+.worked .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.pitfalls {
+  margin-top: 2rem;
+  border-left: 4px solid var(--warning);
+}
+.pitfalls h4 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.pitfalls ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.pitfalls li {
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- explorer: tour and 3D view ---------- */
+.explorer-top--tour {
+  margin-bottom: 1.25rem;
+}
+.tour__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.tour__count {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.tour h4 {
+  margin: 0.75rem 0 0.4rem;
+}
+.tour p {
+  min-height: 6.5em;
+}
+.tour__nav {
+  display: flex;
+  gap: 0.5rem;
+}
+.attitude {
+  margin: 0;
+}
+.attitude__canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+}
+.attitude__caption {
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0.25rem;
+}
+.attitude__legend {
+  font-size: 0.8rem;
+  margin: 0;
+}

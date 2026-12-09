@@ -16,6 +16,9 @@ import { getStability, updateStability } from './ui/stability';
 import type { Counts } from './core/batch';
 import { copyMarkdown, downloadChart, downloadCsv } from './ui/export';
 import { $, $$ } from './util/dom';
+import { L, applyStatic, getLang, onLangChange, setLang } from './i18n';
+import { mountGlossary } from './ui/glossary';
+import { mountQuiz, showQuizResults } from './ui/quiz';
 import { fmtInt } from './util/format';
 
 const client = new BenchmarkClient();
@@ -62,14 +65,17 @@ function checkStale(): void {
   const diffs: string[] = [];
   if (currentK() !== lastResult.k) diffs.push(`k = ${lastResult.k} → ${currentK()}`);
   if (Number(nSel.value) !== lastResult.n) diffs.push(`N = ${fmtInt(lastResult.n)} → ${fmtInt(Number(nSel.value))}`);
-  if (readSeed() !== lastResult.seed) diffs.push(`seed ${lastResult.seed} → ${readSeed()}`);
-  if (Number(repsSel.value) !== lastResult.reps) diffs.push(`repetitions ${lastResult.reps} → ${repsSel.value}`);
+  if (readSeed() !== lastResult.seed) diffs.push(`${L('seed', 'начално число')} ${lastResult.seed} → ${readSeed()}`);
+  if (Number(repsSel.value) !== lastResult.reps)
+    diffs.push(`${L('repetitions', 'повторения')} ${lastResult.reps} → ${repsSel.value}`);
   const stale = diffs.length > 0;
   $('#stale-banner').hidden = !stale;
   $('#results-body').classList.toggle('is-stale', stale);
   if (stale)
-    $('#stale-text').textContent =
-      `Settings changed since this run (${diffs.join(', ')}). The table, charts and insights below still show the previous run.`;
+    $('#stale-text').textContent = L(
+      `Settings changed since this run (${diffs.join(', ')}). The table, charts and insights below still show the previous run.`,
+      `Настройките са променени след това пускане (${diffs.join(', ')}). Таблицата, графиките и изводите по-долу все още показват предишното пускане.`,
+    );
 }
 
 $('#stale-run').addEventListener('click', () => void run());
@@ -111,6 +117,7 @@ async function run(): Promise<void> {
     lastResult = result;
     setProgress(1, `Done: ${fmtInt(n)} rotations, seed ${seed}.`);
     showResultsTable(result);
+    showQuizResults(result);
     withCharts((c) => c.showResults(result));
     checkStale();
     connectBatch((i) => client.sample(i), result.n, result.seed);
@@ -276,8 +283,28 @@ const observer = new IntersectionObserver(
 );
 sections().forEach((s) => observer.observe(s));
 
+/* ---------------- language ---------------- */
+
+function renderLangButton(): void {
+  const bg = getLang() === 'bg';
+  $('#lang-label').textContent = bg ? 'EN' : 'БГ';
+  $('#lang-sr').textContent = bg ? 'Switch to English' : 'Превключи на български';
+  $('#lang-toggle').setAttribute('lang', bg ? 'en' : 'bg');
+}
+
+$('#lang-toggle').addEventListener('click', () => setLang(getLang() === 'bg' ? 'en' : 'bg'));
+onLangChange(() => {
+  renderLangButton();
+  checkStale();
+  withCharts((c) => c.redrawAll());
+});
+
 /* ---------------- mount ---------------- */
 
+applyStatic();
+renderLangButton();
+mountGlossary();
+mountQuiz();
 mountTheory();
 renderInsights(null);
 renderSweepTable(null, SWEEP_KS);

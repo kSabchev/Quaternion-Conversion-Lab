@@ -17,7 +17,9 @@ import {
 } from 'chart.js';
 import type { RunResult } from '../worker/protocol';
 import type { Counts } from '../core/batch';
-import { METHODS, METHOD_LABELS, type MethodId } from '../core/types';
+import { METHODS, type MethodId } from '../core/types';
+import { L } from '../i18n';
+import { methodLabel } from './results';
 import { normConstraintShares, UNIFORM_SHARE } from '../core/theory';
 import { cssVar } from '../util/dom';
 import type { StabilityPoint } from '../core/stability';
@@ -80,6 +82,11 @@ function readTheme(): Theme {
 
 const SET_LABELS = ['Set 1 (q4)', 'Set 2 (q1)', 'Set 3 (q2)', 'Set 4 (q3)'];
 const SHORT_METHOD: Record<MethodId, string> = { max: 'Max value', shepperd: 'Shepperd', norm: 'Norm constraint' };
+// The two Results charts follow the language switch; the Insights charts stay in English.
+const setLabelsL = () =>
+  L('Set 1 (q4)|Set 2 (q1)|Set 3 (q2)|Set 4 (q3)', 'Набор 1 (q4)|Набор 2 (q1)|Набор 3 (q2)|Набор 4 (q3)').split('|');
+const shortMethodL = (m: MethodId) =>
+  L(SHORT_METHOD[m], { max: 'Макс. стойност', shepperd: 'Шепърд', norm: 'Ограничение по норма' }[m]);
 
 /* ------------------------------------------------------------------ */
 /* Plugins                                                              */
@@ -263,9 +270,9 @@ function drawShares(r: RunResult, t: Theme): void {
   replace('shares', 'chart-shares', {
     type: 'bar',
     data: {
-      labels: SET_LABELS,
+      labels: setLabelsL(),
       datasets: METHODS.map((m) => ({
-        label: SHORT_METHOD[m] + (m === 'norm' ? ` (k = ${r.k})` : ''),
+        label: shortMethodL(m) + (m === 'norm' ? ` (k = ${r.k})` : ''),
         data: [1, 2, 3, 4].map((s) => (100 * r.methods[m].counts[s]) / r.n),
         ...barMark(t.method[m]),
       })),
@@ -291,7 +298,8 @@ function drawShares(r: RunResult, t: Theme): void {
               const it = items[0];
               const m = METHODS[it.datasetIndex];
               const exp = expectedShare(m, r.k)[it.dataIndex];
-              return `Theory: ${fmtPct(exp)} · ${r.methods[m].counts[it.dataIndex + 1].toLocaleString('en-US')} samples`;
+              const count = r.methods[m].counts[it.dataIndex + 1].toLocaleString('en-US');
+              return L(`Theory: ${fmtPct(exp)} · ${count} samples`, `Теория: ${fmtPct(exp)} · ${count} извадки`);
             },
           },
         },
@@ -306,10 +314,11 @@ function drawTiming(r: RunResult, t: Theme): void {
   replace('timing', 'chart-timing', {
     type: 'bar',
     data: {
-      labels: METHODS.map((m) => SHORT_METHOD[m]),
+      labels: METHODS.map((m) => shortMethodL(m)),
       datasets: [
         {
-          label: timeMode === 'convert' ? 'Full conversion' : 'Selection only',
+          label:
+            timeMode === 'convert' ? L('Full conversion', 'Пълно преобразуване') : L('Selection only', 'Само избор'),
           data: METHODS.map((m) => r.methods[m][key].median),
           backgroundColor: METHODS.map((m) => t.method[m]),
           hoverBackgroundColor: METHODS.map((m) => t.method[m]),
@@ -337,12 +346,19 @@ function drawTiming(r: RunResult, t: Theme): void {
         tooltip: {
           ...base.plugins.tooltip,
           callbacks: {
-            title: (items) => METHOD_LABELS[METHODS[items[0].dataIndex]],
+            title: (items) => methodLabel(METHODS[items[0].dataIndex]),
             label: (ctx) => {
               const s = r.methods[METHODS[ctx.dataIndex]][key];
-              return ` Median ${fmtMs(s.median)} ms (min ${fmtMs(s.min)}, max ${fmtMs(s.max)})`;
+              return L(
+                ` Median ${fmtMs(s.median)} ms (min ${fmtMs(s.min)}, max ${fmtMs(s.max)})`,
+                ` Медиана ${fmtMs(s.median)} ms (мин. ${fmtMs(s.min)}, макс. ${fmtMs(s.max)})`,
+              );
             },
-            footer: () => `${r.reps} timed repetitions · ${r.n.toLocaleString('en-US')} rotations`,
+            footer: () =>
+              L(
+                `${r.reps} timed repetitions · ${r.n.toLocaleString('en-US')} rotations`,
+                `${r.reps} измерени повторения · ${r.n.toLocaleString('en-US')} завъртания`,
+              ),
           },
         },
       },

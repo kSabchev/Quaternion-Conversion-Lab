@@ -3,21 +3,37 @@ import type { Counts } from '../core/batch';
 import { METHODS, METHOD_LABELS, type MethodId } from '../core/types';
 import { normConstraintSet1, normConstraintShares } from '../core/theory';
 import { $, dtex, tex } from '../util/dom';
+import { L, onLangChange } from '../i18n';
+import { term } from './glossary';
 import { fmtInt, fmtMs, fmtPct, fmtSci, fmtSeconds } from '../util/format';
 
 const SET_ROWS = [
-  { set: 1, label: 'Eq. set 1', pivot: 'q_4' },
-  { set: 2, label: 'Eq. set 2', pivot: 'q_1' },
-  { set: 3, label: 'Eq. set 3', pivot: 'q_2' },
-  { set: 4, label: 'Eq. set 4', pivot: 'q_3' },
+  { set: 1, pivot: 'q_4' },
+  { set: 2, pivot: 'q_1' },
+  { set: 3, pivot: 'q_2' },
+  { set: 4, pivot: 'q_3' },
 ] as const;
+
+const setLabel = (set: number) => L(`Eq. set ${set}`, `Набор ${set}`);
+
+/** Method names in the current language (the English ones match the lecture). */
+export function methodLabel(m: MethodId): string {
+  return L(
+    METHOD_LABELS[m],
+    {
+      max: 'Макс. стойност (18)–(21)',
+      shepperd: 'Алгоритъм 1: избор на Шепърд',
+      norm: 'Алгоритъм 2: ограничение по норма',
+    }[m],
+  );
+}
 
 let timeMode: 'convert' | 'select' = 'convert';
 let last: RunResult | null = null;
 
 function methodHeader(m: MethodId, k: number): string {
   // keep equation ranges like "(18)–(21)" on one line in the header
-  const base = METHOD_LABELS[m].replace(/\((\d+)\)–\((\d+)\)/, '<span style="white-space:nowrap">($1)–($2)</span>');
+  const base = methodLabel(m).replace(/\((\d+)\)–\((\d+)\)/, '<span style="white-space:nowrap">($1)–($2)</span>');
   const label = m === 'norm' ? `${base}, k = ${k}` : base;
   return `<th scope="col"><span class="th-inner"><span class="swatch" data-method="${m}"></span>${label}</span></th>`;
 }
@@ -34,13 +50,13 @@ export function renderTable(r: RunResult): string {
   const errors = r.methods.norm.counts[0];
 
   const rows = SET_ROWS.map(
-    ({ set, label, pivot }) => `
+    ({ set, pivot }) => `
     <tr>
-      <th scope="row"><span class="th-inner" style="justify-content:flex-start"><span class="swatch" data-set="${set}"></span><span>${label} (${tex(pivot)})</span></span></th>
+      <th scope="row"><span class="th-inner" style="justify-content:flex-start"><span class="swatch" data-set="${set}"></span><span>${setLabel(set)} (${tex(pivot)})</span></span></th>
       ${METHODS.map((m) => {
         const p = pct(m, set);
         const ci = 1.96 * Math.sqrt((p * (1 - p)) / r.n);
-        return `<td title="${fmtPct(p)} ± ${fmtPct(ci, 3)} (95 % confidence, ${fmtInt(r.methods[m].counts[set])} of ${fmtInt(r.n)})" class="${top(m) === set && m === 'norm' ? 'is-top' : ''}">
+        return `<td title="${fmtPct(p)} ± ${fmtPct(ci, 3)} (${L(`95 % confidence, ${fmtInt(r.methods[m].counts[set])} of ${fmtInt(r.n)}`, `95 % доверителен интервал, ${fmtInt(r.methods[m].counts[set])} от ${fmtInt(r.n)}`)})" class="${top(m) === set && m === 'norm' ? 'is-top' : ''}">
           <span class="cell-bar"><span>${fmtPct(p)}</span>
             <span class="cell-bar__track" aria-hidden="true"><span class="cell-bar__fill" style="--sw:var(--m-${m});width:${(p * 100).toFixed(1)}%;display:block"></span></span>
           </span></td>`;
@@ -51,18 +67,22 @@ export function renderTable(r: RunResult): string {
   const errorRow =
     errors > 0
       ? `
-    <tr><th scope="row">Error branch</th><td>–</td><td>–</td><td>${fmtPct(errors / r.n)}</td></tr>`
+    <tr><th scope="row">${L('Error branch', 'Клон „грешка“')}</th><td>–</td><td>–</td><td>${fmtPct(errors / r.n)}</td></tr>`
       : '';
 
   return `
   <table class="data">
-    <caption class="visually-hidden">Share of rotations for which each method picks each equation set, and calculation time</caption>
-    <thead><tr><th scope="col">Chosen equation set</th>${METHODS.map((m) => methodHeader(m, r.k)).join('')}</tr></thead>
+    <caption class="visually-hidden">${L('Share of rotations for which each method picks each equation set, and calculation time', 'Дял на завъртанията, за които всеки метод избира всеки набор уравнения, и време за изчисление')}</caption>
+    <thead><tr><th scope="col">${L('Chosen equation set', 'Избран набор уравнения')}</th>${METHODS.map((m) => methodHeader(m, r.k)).join('')}</tr></thead>
     <tbody>
       ${rows}
       ${errorRow}
       <tr class="row-time">
-        <th scope="row">Calculation time [s]<span class="sub">${timeMode === 'convert' ? 'choose the set and solve q' : 'choose the set and count it'}, all N matrices, median of ${r.reps}; excludes generating the matrices</span></th>
+        <th scope="row">${L('Calculation time [s]', 'Време за изчисление [s]')}<span class="sub">${
+          timeMode === 'convert'
+            ? L('choose the set and solve q', 'избор на набор и решаване за q')
+            : L('choose the set and count it', 'избор на набор и преброяване')
+        }, ${L(`all N matrices, median of ${r.reps}; excludes generating the matrices`, `всички N матрици, медиана от ${r.reps}; без генерирането на матриците`)}</span></th>
         ${METHODS.map((m) => {
           const s = r.methods[m][key];
           return `<td>${fmtSeconds(s.median)}<span class="sub">${fmtMs(s.min)}–${fmtMs(s.max)} ms</span></td>`;
@@ -75,9 +95,14 @@ export function renderTable(r: RunResult): string {
 function renderFootnote(r: RunResult): string {
   const ua = navigator.userAgent.match(/(Firefox|Edg|Chrome|Safari)\/[\d.]+/)?.[0]?.replace('Edg', 'Edge') ?? 'browser';
   const ci25 = 1.96 * Math.sqrt((0.25 * 0.75) / r.n);
-  return `N = ${fmtInt(r.n)} uniformly random rotations · seed ${r.seed} · statistical uncertainty of a 25 % share: ±${fmtPct(ci25, 3)} (95 % confidence), so differences between the 25 % columns are noise ·
+  return L(
+    `N = ${fmtInt(r.n)} uniformly random rotations · seed ${r.seed} · statistical uncertainty of a 25 % share: ±${fmtPct(ci25, 3)} (95 % confidence), so differences between the 25 % columns are noise ·
     generation ${fmtSeconds(r.generateMs)} s ·
-    ${r.reps} timed repetitions after a warm-up, median shown, range below · ${ua} · ${new Date(r.finishedAt).toLocaleString()}`;
+    ${r.reps} timed repetitions after a warm-up, median shown, range below · ${ua} · ${new Date(r.finishedAt).toLocaleString()}`,
+    `N = ${fmtInt(r.n)} равномерно случайни завъртания · начално число ${r.seed} · статистическа неопределеност на дял от 25 %: ±${fmtPct(ci25, 3)} (95 % доверителен интервал), така че разликите между колоните с 25 % са шум ·
+    генериране ${fmtSeconds(r.generateMs)} s ·
+    ${r.reps} измерени повторения след загряване, показана е медианата, под нея обхватът · ${ua} · ${new Date(r.finishedAt).toLocaleString('bg-BG')}`,
+  );
 }
 
 function badge(ok: boolean, label: string, value: string): string {
@@ -97,32 +122,95 @@ function renderVerification(r: RunResult): string {
   return [
     badge(
       worstSign < 1e-9,
-      `Recovered q = ±q<sub>true</sub> (${fmtInt(checked)} checked)`,
-      `max error ${fmtSci(worstSign)}`,
+      L(
+        `Recovered q = ±q<sub>true</sub> (${fmtInt(checked)} checked)`,
+        `Възстановено q = ±q<sub>true</sub> (проверени ${fmtInt(checked)})`,
+      ),
+      L(`max error ${fmtSci(worstSign)}`, `макс. грешка ${fmtSci(worstSign)}`),
     ),
-    badge(worstNorm < 1e-9, 'Unit length |q| = 1', `max error ${fmtSci(worstNorm)}`),
+    badge(
+      worstNorm < 1e-9,
+      L('Unit length |q| = 1', 'Единична дължина |q| = 1'),
+      L(`max error ${fmtSci(worstNorm)}`, `макс. грешка ${fmtSci(worstNorm)}`),
+    ),
     badge(
       r.agreementShepperdMax === 1,
-      'Shepperd picks the same set as max value',
-      fmtPct(r.agreementShepperdMax, 4) + ' of samples',
+      L('Shepperd picks the same set as max value', 'Шепърд избира същия набор като максималната стойност'),
+      fmtPct(r.agreementShepperdMax, 4) + L(' of samples', ' от извадката'),
     ),
     badge(
       Math.abs(sim1 - p1) < 3 * sigma1,
-      `Norm constraint set 1: theory ${fmtPct(p1)}, pass within 3σ`,
+      L(
+        `Norm constraint set 1: theory ${fmtPct(p1)}, pass within 3σ`,
+        `Ограничение по норма, набор 1: теория ${fmtPct(p1)}, в рамките на 3σ`,
+      ),
       `${fmtPct(sim1)} (${((sim1 - p1) / sigma1).toFixed(1)}σ, σ = ${fmtPct(sigma1, 3)})`,
     ),
   ].join('');
+}
+
+/** The answer first: three lines above the table, from the measured data. */
+function renderSummary(r: RunResult): string {
+  const shares = (m: MethodId) => [1, 2, 3, 4].map((s) => r.methods[m].counts[s] / r.n);
+  const mx = shares('max');
+  const lo = Math.min(...mx),
+    hi = Math.max(...mx);
+  const norm1 = r.methods.norm.counts[1] / r.n;
+  const conv = METHODS.map((m) => ({ m, s: r.methods[m].convertMs })).sort((a, b) => a.s.median - b.s.median);
+  const fastest = conv[0];
+  const clearly = conv.slice(1).every((x) => x.s.min > fastest.s.max);
+  const fastName = {
+    max: L('max value', 'максималната стойност'),
+    shepperd: L('Shepperd', 'Шепърд'),
+    norm: L('norm constraint', 'ограничението по норма'),
+  }[fastest.m];
+  const speed =
+    fastest.m === 'norm'
+      ? clearly
+        ? L('and was the fastest in this run.', 'и беше най-бързо при това пускане.')
+        : L(
+            'and was among the fastest in this run (the time ranges overlap).',
+            'и беше сред най-бързите при това пускане (обхватите на времената се припокриват).',
+          )
+      : L(`; the fastest in this run was ${fastName}.`, `; най-бързо при това пускане беше ${fastName}.`);
+  const agree =
+    r.agreementShepperdMax === 1
+      ? L('always', 'винаги')
+      : L(`on ${fmtPct(r.agreementShepperdMax, 4)} of matrices`, `в ${fmtPct(r.agreementShepperdMax, 4)} от матриците`);
+  return `<h3 class="summary__title">${L('The answer in three lines', 'Отговорът в три реда')}</h3>
+  <ol class="summary__list">
+    <li><span class="summary__sw"><span class="swatch" data-method="max"></span><span class="swatch" data-method="shepperd"></span></span>
+      <span>${L(
+        `<strong>Max value and Shepperd</strong> ${agree} pick the same ${term('eqset', 'equation set')}, each set about a quarter of the time (${fmtPct(lo)}–${fmtPct(hi)}).`,
+        `<strong>Максималната стойност и Шепърд</strong> ${agree} избират един и същ ${term('eqset', 'набор уравнения')}, всеки набор в около една четвърт от случаите (${fmtPct(lo)}–${fmtPct(hi)}).`,
+      )}</span></li>
+    <li><span class="summary__sw"><span class="swatch" data-method="norm"></span></span>
+      <span>${L(
+        `<strong>Norm constraint</strong> (k = ${r.k}) picks ${tex('q_4')} first for ${fmtPct(norm1)} of matrices${fastest.m === 'norm' ? ' ' : ''}${speed}`,
+        `<strong>Ограничението по норма</strong> (k = ${r.k}) избира първо ${tex('q_4')} за ${fmtPct(norm1)} от матриците${fastest.m === 'norm' ? ' ' : ''}${speed}`,
+      )}</span></li>
+    <li><span class="summary__sw"><span class="swatch swatch--naive"></span></span>
+      <span>${L(
+        `<strong>All three</strong> keep the error at machine precision. Always starting from ${tex('q_4')} instead loses accuracy as ${tex('q_4 \\to 0')}: see the accuracy chart under Insights.`,
+        `<strong>И трите</strong> запазват грешката на нивото на машинната точност. Ако винаги се започва от ${tex('q_4')}, точността се губи при ${tex('q_4 \\to 0')}: вижте графиката за точността в „Изводи“.`,
+      )}</span></li>
+  </ol>`;
 }
 
 export function showResultsTable(r: RunResult): void {
   last = r;
   $('#results-empty').hidden = true;
   $('#results-body').hidden = false;
+  $('#results-summary').innerHTML = renderSummary(r);
   $('#results-table').innerHTML = renderTable(r);
   $('#results-footnote').textContent = renderFootnote(r).replace(/\s+/g, ' ');
   $('#verification').innerHTML = renderVerification(r);
   renderInsights(r);
 }
+
+onLangChange(() => {
+  if (last) showResultsTable(last);
+});
 
 export function setTableTimeMode(mode: 'convert' | 'select'): void {
   timeMode = mode;

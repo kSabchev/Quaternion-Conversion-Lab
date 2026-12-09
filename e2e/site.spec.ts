@@ -157,3 +157,69 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
   await page.keyboard.press('Escape');
   await expect(page.locator('body')).not.toHaveClass(/present/);
 });
+
+test('Bulgarian: the problem, the results and the language choice', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.locator('#lang-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
+  await expect(page.locator('#problem-title')).toHaveText('Задачата');
+  await expect(page.locator('#problem-body')).toContainText('Генерирайте');
+  await expect(page.locator('.lang-note')).toBeVisible();
+  await quickRun(page);
+  await expect(page.locator('#results-summary')).toContainText('Отговорът в три реда');
+  await expect(page.locator('#results-table')).toContainText('Набор 1');
+  // the choice survives a reload, and switching back restores the English text
+  await page.reload();
+  await expect(page.locator('#problem-title')).toHaveText('Задачата');
+  await page.locator('#lang-toggle').click();
+  await expect(page.locator('#problem-title')).toHaveText('The problem');
+  await expect(page.locator('.lang-note')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('glossary terms explain themselves on focus', async ({ page }) => {
+  await page.goto('/');
+  const dcm = page.locator('#problem .term[data-term="dcm"]');
+  await dcm.focus();
+  await expect(page.locator('#term-tip')).toBeVisible();
+  await expect(page.locator('#term-tip')).toContainText('rotation matrix');
+  await expect(dcm).toHaveAttribute('aria-describedby', 'term-tip');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#term-tip')).toBeHidden();
+});
+
+test('predict-then-run: answers are marked, and the run fills in measured values', async ({ page }) => {
+  await page.goto('/');
+  const q1 = page.locator('#quiz [data-q="shepperd4"]');
+  await q1.locator('[data-opt="0"]').click();
+  await expect(q1.locator('.is-wrong')).toHaveText(/0 %/);
+  await expect(q1.locator('.is-correct')).toHaveText(/25 %/);
+  await expect(page.locator('#quiz .quiz__measured')).toHaveCount(0);
+  await quickRun(page);
+  await expect(page.locator('#quiz .quiz__measured')).toHaveCount(4);
+});
+
+test('guided tour loads the 180° preset and the 3D view explains it', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.locator('[data-tour="next"]').click();
+  await expect(page.locator('#tour-step-title')).toContainText('q₄ = 0');
+  await expect(page.locator('[data-preset="z180"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#attitude-caption')).toContainText('θ = 180.0°');
+  await expect(page.locator('#attitude-caption')).toContainText('would divide by (almost) zero');
+  // the canvas was drawn
+  const drawn = await page
+    .locator('#attitude')
+    .evaluate((c: HTMLCanvasElement) => c.width > 0 && c.toDataURL().length > 5000);
+  expect(drawn).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('theory shows the selector source code next to the pseudocode', async ({ page }) => {
+  await page.goto('/');
+  const code = page.locator('.algo[data-method="shepperd"] .code-details');
+  await code.locator('summary').click();
+  await expect(code.locator('code')).toContainText('export function selectShepperd');
+  await expect(page.locator('.worked')).toContainText('Solve set 1');
+});

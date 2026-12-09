@@ -10,7 +10,9 @@ import {
   quatToDcm,
   randomQuaternion,
 } from '../core/rotation';
-import { trace, type Trace } from '../core/selectors';
+import { selectMax, trace, type Trace } from '../core/selectors';
+import { AttitudeView } from './attitude3d';
+import { term } from './glossary';
 import { METHODS, METHOD_LABELS, type Dcm, type EquationSet, type Quat } from '../core/types';
 import { $, $$, escapeHtml, tex } from '../util/dom';
 import { fmtNum, fmtSci } from '../util/format';
@@ -76,6 +78,42 @@ const PRESETS: Preset[] = [
   },
 ];
 
+/** Guided tour: each stop loads a preset and says what to look at. */
+const TOUR: { preset: string; title: string; text: string }[] = [
+  {
+    preset: 'identity',
+    title: 'Start: no rotation',
+    text: 'The satellite is in the reference orientation. q = (0, 0, 0, 1): only q₄ is non-zero, so 4q₄² = 4 and every method picks equation set 1.',
+  },
+  {
+    preset: 'z180',
+    title: 'Half a turn: q₄ = 0',
+    text: 'Try the 180° preset: q₄ = cos 90° = 0, so set 1 would divide by zero. Watch the satellite turn half way round the z axis, then see which set each method picks instead: all three choose set 4 (q₃ = 1).',
+  },
+  {
+    preset: 'weak',
+    title: 'A weak pivot',
+    text: 'q₄ = 0.3 gives 4q₄² = 0.36, just above k = 0.25. The norm constraint accepts the small pivot q₄; max value and Shepperd take q₁ ≈ 0.95. Both answers are correct, but the norm constraint divides by 4 × 0.3 instead of 4 × 0.95. Move the k slider (Experiment section) above 0.36 and the norm constraint switches too.',
+  },
+  {
+    preset: 'x90',
+    title: 'An exact tie',
+    text: "90° about x: q₄ = q₁ = 0.707. Max value keeps the first of two equal terms (set 1); Shepperd's strict test sends it to set 2. Both pivots are 0.707, so both are fine. Ties like this have probability zero for random rotations.",
+  },
+  {
+    preset: 'diag120',
+    title: 'A four-way tie',
+    text: '120° about (1, 1, 1): all four components are ½, so every term equals 1. Each method breaks the tie its own way, and every pivot is 0.5, exactly the guaranteed minimum for max value.',
+  },
+  {
+    preset: 'random',
+    title: 'Your turn: random rotations',
+    text: 'Press "Random" a few times (after a run it draws from the generated batch). Max value and Shepperd always agree; the norm constraint usually picks set 1. Check the "vs. true q" error: it stays near 10⁻¹⁶.',
+  },
+];
+let tourStep = 0;
+let view: AttitudeView | null = null;
+
 let current: { dcm: Dcm; q: Quat | null } = PRESETS[1].make();
 let activePreset = 'identity';
 let getK: () => number = () => 0.25;
@@ -87,6 +125,29 @@ function renderShell(): string {
   return `
   <p class="section-lede">Pick a matrix, or type your own, and follow each method's decision step by step.
   Each method's quaternion is converted back to a matrix to check the result.</p>
+  <div class="explorer-top explorer-top--tour">
+    <section class="card tour" aria-labelledby="tour-title" aria-live="polite">
+      <div class="tour__head">
+        <h3 id="tour-title">Guided tour</h3>
+        <span class="tour__count" id="tour-count"></span>
+      </div>
+      <h4 id="tour-step-title"></h4>
+      <p id="tour-text"></p>
+      <div class="tour__nav">
+        <button type="button" class="btn btn--small btn--ghost" data-tour="prev">← Back</button>
+        <button type="button" class="btn btn--small btn--primary" data-tour="next">Next →</button>
+      </div>
+    </section>
+    <figure class="card attitude">
+      <div class="card__head">
+        <figcaption><h3>The rotation in 3D</h3></figcaption>
+        <button type="button" class="btn btn--small btn--ghost" id="attitude-replay">Replay</button>
+      </div>
+      <canvas id="attitude" class="attitude__canvas" role="img" aria-label="Satellite turned to the attitude of the current matrix"></canvas>
+      <p class="attitude__caption" id="attitude-caption"></p>
+      <p class="muted attitude__legend">Dashed grey: reference axes X, Y, Z. Coloured: the satellite's own axes x, y, z. Dotted: the rotation axis.</p>
+    </figure>
+  </div>
   <div class="explorer-top">
     <div class="card">
       <div class="presets" role="group" aria-label="Example matrices">
@@ -104,7 +165,7 @@ function renderShell(): string {
     </div>
     <div class="card">
       <h3 style="margin-bottom:.25rem">Diagonal terms (18)–(21)</h3>
-      <p class="muted" style="font-size:.85rem">Each term equals 4 × the square of one component. The four always sum to 4.</p>
+      <p class="muted" style="font-size:.85rem">Each term equals 4 × the square of one component; the largest gives the safest ${term('pivot', 'pivot')}. The four always sum to 4.</p>
       <div class="tbars" id="tbars"></div>
       <p class="tbars__legend" id="tbars-legend"></p>
     </div>
@@ -202,7 +263,33 @@ function renderMeta(m: Dcm): void {
     : `<span class="bad">Not a proper rotation</span> (det C = ${fmtNum(det, 4)}, max |CᵀC − I| = ${fmtNum(orth, 4)}). The methods still run, but the quaternion will not reproduce C.`;
 }
 
-function update(): void {
+function renderAttitudeCaption(m: Dcm): void {
+  const el = $('#attitude-caption');
+  if (orthogonalityError(m) > 1e-6 || Math.abs(determinant(m) - 1) > 1e-6) {
+    el.innerHTML = '<span class="bad">Not a proper rotation:</span> the drawing applies the matrix as it is.';
+    return;
+  }
+  let q = solveSet(selectMax(m[0], m[4], m[8]), m);
+  if (q[3] < 0) q = q.map((v) => -v) as unknown as Quat;
+  const theta = 2 * Math.acos(Math.min(1, q[3]));
+  const s = Math.sin(theta / 2);
+  const axis =
+    s > 1e-9 ? `axis (${[q[0], q[1], q[2]].map((v) => fmtNum(v / s, 3)).join(', ')})` : 'no axis (no rotation)';
+  const warn =
+    Math.abs(q[3]) < 0.05 ? ` <strong class="bad">q₄ ≈ 0: equation set 1 would divide by (almost) zero.</strong>` : '';
+  el.innerHTML = `θ = ${fmtNum((theta * 180) / Math.PI, 1)}°, ${axis}. ${tex('q_4 = \\cos(\\theta/2)')} = ${fmtNum(q[3], 3)}.${warn}`;
+}
+
+function renderTour(): void {
+  const t = TOUR[tourStep];
+  $('#tour-count').textContent = `${tourStep + 1} / ${TOUR.length}`;
+  $('#tour-step-title').textContent = t.title;
+  $('#tour-text').textContent = t.text;
+  ($('[data-tour="prev"]') as HTMLButtonElement).disabled = tourStep === 0;
+  ($('[data-tour="next"]') as HTMLButtonElement).disabled = tourStep === TOUR.length - 1;
+}
+
+function update(animate = false): void {
   const m = readMatrix();
   if (!m) {
     $('#matrix-meta').innerHTML = '<span class="bad">Enter a number in every cell.</span>';
@@ -211,6 +298,8 @@ function update(): void {
   const k = getK();
   renderMeta(m);
   renderBars(m, k);
+  renderAttitudeCaption(m);
+  view?.show(m, animate);
   renderTraces(m, current.dcm === m ? current.q : matchesCurrent(m) ? current.q : null, k);
 }
 
@@ -229,16 +318,26 @@ async function applyPreset(id: string): Promise<void> {
   $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === id)));
   $('#preset-note').textContent = p.note;
   writeMatrix(current.dcm);
-  update();
+  update(true);
 }
 
 export function mountExplorer(kGetter: () => number): void {
   getK = kGetter;
   $('#explorer-body').innerHTML = renderShell();
+  view = new AttitudeView($('#attitude') as HTMLCanvasElement);
+  renderTour();
   $('#explorer-body').addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-preset]');
+    const target = e.target as HTMLElement;
+    const btn = target.closest<HTMLElement>('[data-preset]');
     if (btn) void applyPreset(btn.dataset.preset!);
+    const nav = target.closest<HTMLElement>('[data-tour]');
+    if (nav) {
+      tourStep = Math.max(0, Math.min(TOUR.length - 1, tourStep + (nav.dataset.tour === 'next' ? 1 : -1)));
+      renderTour();
+      void applyPreset(TOUR[tourStep].preset);
+    }
   });
+  $('#attitude-replay').addEventListener('click', () => view?.replay());
   $('#matrix').addEventListener('input', () => {
     $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     $('#preset-note').textContent = 'Custom matrix. Values that are not a proper rotation are flagged above.';
