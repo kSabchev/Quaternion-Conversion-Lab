@@ -293,3 +293,26 @@ test('sign-jump panel: the raw slew jumps at 270°, the fixed one does not', asy
     .toBeGreaterThan(100);
   expect(errors).toEqual([]);
 });
+
+test('Explorer axis-and-angle slider: about x the selection switches at 90°', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const angle = page.locator('#axang-angle');
+  const setTo = (v: string) =>
+    angle.evaluate((el: HTMLInputElement, x) => {
+      el.value = x;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, v);
+  await setTo('80');
+  await expect(page.locator('#axang-out')).toHaveText('80°');
+  await expect(page.locator('#preset-note')).toContainText('80° about x');
+  const maxChip = page.locator('.trace-card[data-method="max"] .chip');
+  await expect(maxChip).toContainText('Equation set 1');
+  await setTo('100');
+  await expect(page.locator('#axang-out')).toHaveText('100°');
+  await expect(maxChip).toContainText('Equation set 2');
+  await expect(page.locator('#matrix-meta')).not.toContainText('Not');
+  await page.locator('#axang-axis').selectOption('diag');
+  await expect(page.locator('#preset-note')).toContainText('(1, 1, 1)');
+  expect(errors).toEqual([]);
+});

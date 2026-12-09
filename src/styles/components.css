@@ -617,6 +617,45 @@ table.data .sub {
   color: var(--accent-ink);
   border-color: var(--accent);
 }
+/* axis-and-angle control in the Explorer */
+.axang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.axang label {
+  display: grid;
+  gap: 0.25rem;
+}
+.axang select {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+}
+.axang__angle {
+  flex: 1;
+  min-width: 12rem;
+}
+.axang__angle output {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.axang input[type='range'] {
+  width: 100%;
+  margin: 0.45rem 0 0;
+  accent-color: var(--accent);
+}
 .matrix {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

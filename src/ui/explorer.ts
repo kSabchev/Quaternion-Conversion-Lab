@@ -118,6 +118,44 @@ let current: { dcm: Dcm; q: Quat | null } = PRESETS[1].make();
 let activePreset = 'identity';
 let getK: () => number = () => 0.25;
 
+type V3 = [number, number, number];
+const AXES: { id: string; label: string; v: () => V3 }[] = [
+  { id: 'x', label: 'x', v: () => [1, 0, 0] },
+  { id: 'y', label: 'y', v: () => [0, 1, 0] },
+  { id: 'z', label: 'z', v: () => [0, 0, 1] },
+  { id: 'diag', label: '(1, 1, 1)', v: () => [1, 1, 1] },
+  { id: 'random', label: 'random', v: () => [localRng.gaussian(), localRng.gaussian(), localRng.gaussian()] },
+];
+let randomAxis: V3 | null = null;
+let axangFrame = 0;
+
+function axisVector(id: string): V3 {
+  if (id === 'random') return (randomAxis ??= AXES[4].v());
+  return AXES.find((a) => a.id === id)!.v();
+}
+
+/** Axis-and-angle control: one rAF-throttled update per frame while dragging. */
+function onAxisAngle(): void {
+  if (axangFrame) return;
+  axangFrame = requestAnimationFrame(() => {
+    axangFrame = 0;
+    const id = ($('#axang-axis') as HTMLSelectElement).value;
+    const theta = Number(($('#axang-angle') as HTMLInputElement).value);
+    const axis = axisVector(id);
+    const q = axisAngleToQuat(axis, theta * deg);
+    current = { dcm: snap(quatToDcm(q)), q };
+    $('#axang-out').textContent = `${theta}°`;
+    $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    const n = Math.hypot(...axis);
+    const name =
+      id === 'random' ? `(${axis.map((v) => (v / n).toFixed(2)).join(', ')})` : AXES.find((a) => a.id === id)!.label;
+    $('#preset-note').innerHTML = `${theta}° about ${name}: ${tex(`q_4 = \\cos(\\theta/2) = ${q[3].toFixed(3)}`)}.
+      Drag slowly and watch the selected set change where two diagonal terms cross; about x the switches are at 90° and 270°.`;
+    writeMatrix(current.dcm);
+    update(false);
+  });
+}
+
 const SET_NAMES = ['4q_4^2', '4q_1^2', '4q_2^2', '4q_3^2'];
 const PIVOT: Record<EquationSet, string> = { 1: 'q_4', 2: 'q_1', 3: 'q_2', 4: 'q_3' };
 
@@ -152,6 +190,16 @@ function renderShell(): string {
     <div class="card">
       <div class="presets" role="group" aria-label="Example matrices">
         ${PRESETS.map((p) => `<button type="button" class="btn btn--small btn--ghost" data-preset="${p.id}" aria-pressed="false">${p.label}</button>`).join('')}
+      </div>
+      <div class="axang" role="group" aria-label="Build a rotation from an axis and an angle">
+        <label class="axang__axis">Axis
+          <select id="axang-axis">
+            ${AXES.map((a) => `<option value="${a.id}">${a.label}</option>`).join('')}
+          </select>
+        </label>
+        <label class="axang__angle"><span>Angle θ = <output id="axang-out">0°</output></span>
+          <input id="axang-angle" type="range" min="0" max="360" step="1" value="0" />
+        </label>
       </div>
       <div class="matrix" id="matrix" role="group" aria-label="Rotation matrix C, editable">
         ${Array.from({ length: 9 }, (_, i) => {
@@ -338,6 +386,11 @@ export function mountExplorer(kGetter: () => number): void {
     }
   });
   $('#attitude-replay').addEventListener('click', () => view?.replay());
+  $('#axang-angle').addEventListener('input', onAxisAngle);
+  $('#axang-axis').addEventListener('change', () => {
+    if (($('#axang-axis') as HTMLSelectElement).value === 'random') randomAxis = null;
+    onAxisAngle();
+  });
   $('#matrix').addEventListener('input', () => {
     $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     $('#preset-note').textContent = 'Custom matrix. Values that are not a proper rotation are flagged above.';
