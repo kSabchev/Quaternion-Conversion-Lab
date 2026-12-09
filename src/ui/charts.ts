@@ -1,0 +1,437 @@
+import {
+  BarController, BarElement, CategoryScale, Chart, Filler, Legend, LinearScale,
+  LineController, LineElement, PointElement, ScatterController, Tooltip,
+  type ChartConfiguration, type Plugin,
+} from 'chart.js';
+import type { RunResult } from '../worker/protocol';
+import type { Counts } from '../core/batch';
+import { METHODS, METHOD_LABELS, type MethodId } from '../core/types';
+import { normConstraintShares, UNIFORM_SHARE } from '../core/theory';
+import { cssVar } from '../util/dom';
+import { fmtMs, fmtPct } from '../util/format';
+
+declare module 'chart.js' {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface PluginOptionsByType<TType extends import('chart.js').ChartType> {
+    surface?: { color?: string };
+    barValues?: { enabled?: boolean; color?: string; format?: (v: number) => string };
+    endLabels?: { enabled?: boolean; color?: string };
+    kMarker?: { k?: number; color?: string };
+  }
+}
+
+Chart.register(
+  BarController, BarElement, CategoryScale, LinearScale, LineController, LineElement,
+  PointElement, ScatterController, Tooltip, Legend, Filler,
+);
+
+/* ------------------------------------------------------------------ */
+/* Theme                                                                */
+/* ------------------------------------------------------------------ */
+
+interface Theme {
+  surface: string; text: string; text2: string; grid: string; axis: string;
+  method: Record<MethodId, string>;
+  set: [string, string, string, string];
+  font: string;
+}
+
+function readTheme(): Theme {
+  return {
+    surface: cssVar('--surface-1'),
+    text: cssVar('--text-primary'),
+    text2: cssVar('--text-secondary'),
+    grid: cssVar('--grid'),
+    axis: cssVar('--axis'),
+    method: { max: cssVar('--m-max'), shepperd: cssVar('--m-shepperd'), norm: cssVar('--m-norm') },
+    set: [cssVar('--s1'), cssVar('--s2'), cssVar('--s3'), cssVar('--s4')],
+    font: cssVar('--font-sans'),
+  };
+}
+
+const SET_LABELS = ['Set 1 (q4)', 'Set 2 (q1)', 'Set 3 (q2)', 'Set 4 (q3)'];
+const SHORT_METHOD: Record<MethodId, string> = { max: 'Max value', shepperd: 'Shepperd', norm: 'Norm constraint' };
+
+/* ------------------------------------------------------------------ */
+/* Plugins                                                              */
+/* ------------------------------------------------------------------ */
+
+/** Paint the chart surface so exported PNGs are not transparent. */
+const surfacePlugin: Plugin = {
+  id: 'surface',
+  beforeDraw(chart, _args, opts: { color?: string }) {
+    const { ctx, width, height } = chart;
+    ctx.save();
+    ctx.fillStyle = opts.color ?? '#fff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  },
+};
+
+/** Value label at the tip of each bar, in text ink (never the series color). */
+const barValuePlugin: Plugin = {
+  id: 'barValues',
+  afterDatasetsDraw(chart, _args, opts: { enabled?: boolean; color?: string; format?: (v: number) => string }) {
+    if (!opts.enabled) return;
+    const { ctx } = chart;
+    ctx.save();
+    ctx.fillStyle = opts.color ?? '#333';
+    ctx.font = `600 11px ${readTheme().font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    chart.data.datasets.forEach((ds, di) => {
+      const meta = chart.getDatasetMeta(di);
+      if (meta.hidden) return;
+      meta.data.forEach((el, i) => {
+        const v = ds.data[i] as number;
+        if (v == null) return;
+        const { x, y } = el.getProps(['x', 'y'], true) as { x: number; y: number };
+        ctx.fillText(opts.format ? opts.format(v) : String(v), x, y - 4);
+      });
+    });
+    ctx.restore();
+  },
+};
+
+/** Name each line at its right end, with a short colored key beside the text. */
+const endLabelPlugin: Plugin = {
+  id: 'endLabels',
+  afterDatasetsDraw(chart, _args, opts: { enabled?: boolean; color?: string }) {
+    if (!opts.enabled) return;
+    const { ctx, chartArea } = chart;
+    ctx.save();
+    ctx.font = `600 11px ${readTheme().font}`;
+    ctx.textBaseline = 'middle';
+    chart.data.datasets.forEach((ds, di) => {
+      const meta = chart.getDatasetMeta(di);
+      if (meta.hidden || meta.type !== 'line' || !meta.data.length) return;
+      const last = meta.data[meta.data.length - 1];
+      const { y } = last.getProps(['y'], true) as { y: number };
+      const x = chartArea.right + 8;
+      ctx.fillStyle = ds.borderColor as string;
+      ctx.fillRect(x, y - 1, 10, 2);
+      ctx.fillStyle = opts.color ?? '#333';
+      ctx.fillText(String(ds.label).replace(' (theory)', ''), x + 14, y);
+    });
+    ctx.restore();
+  },
+};
+
+/** Vertical marker at the k used for the results table. */
+const kMarkerPlugin: Plugin = {
+  id: 'kMarker',
+  afterDatasetsDraw(chart, _args, opts: { k?: number; color?: string }) {
+    if (opts.k == null) return;
+    const x = chart.scales.x.getPixelForValue(opts.k);
+    const { ctx, chartArea } = chart;
+    ctx.save();
+    ctx.strokeStyle = opts.color ?? '#333';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, chartArea.top);
+    ctx.lineTo(x, chartArea.bottom);
+    ctx.stroke();
+    ctx.fillStyle = opts.color ?? '#333';
+    ctx.font = `600 11px ${readTheme().font}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`k = ${opts.k}`, x + 5, chartArea.top + 2);
+    ctx.restore();
+  },
+};
+
+Chart.register(surfacePlugin, barValuePlugin, endLabelPlugin, kMarkerPlugin);
+
+/* ------------------------------------------------------------------ */
+/* Shared options                                                       */
+/* ------------------------------------------------------------------ */
+
+function baseOptions(t: Theme) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500 },
+    font: { family: t.font },
+    interaction: { mode: 'nearest' as const, intersect: true },
+    plugins: {
+      surface: { color: t.surface },
+      legend: {
+        position: 'top' as const,
+        align: 'start' as const,
+        labels: {
+          color: t.text2, boxWidth: 10, boxHeight: 10, useBorderRadius: true, borderRadius: 3,
+          font: { family: t.font, size: 12 }, padding: 14,
+        },
+      },
+      tooltip: {
+        backgroundColor: t.surface,
+        titleColor: t.text,
+        bodyColor: t.text,
+        footerColor: t.text2,
+        borderColor: t.axis,
+        borderWidth: 1,
+        padding: 10,
+        boxPadding: 4,
+        usePointStyle: true,
+        titleFont: { family: t.font, weight: 'bold' as const },
+        bodyFont: { family: t.font },
+        footerFont: { family: t.font, weight: 'normal' as const },
+      },
+    },
+  };
+}
+
+function axisStyle(t: Theme) {
+  return {
+    grid: { color: t.grid, lineWidth: 1, drawTicks: false },
+    border: { color: t.axis },
+    ticks: { color: t.text2, font: { family: t.font, size: 11 }, padding: 6 },
+  };
+}
+
+const barMark = (color: string) => ({
+  backgroundColor: color,
+  hoverBackgroundColor: color,
+  borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
+  borderSkipped: false as const,
+  maxBarThickness: 24,
+  categoryPercentage: 0.7,
+  barPercentage: 0.88,
+});
+
+/* ------------------------------------------------------------------ */
+/* Charts                                                               */
+/* ------------------------------------------------------------------ */
+
+const charts = new Map<string, Chart>();
+let lastResult: RunResult | null = null;
+let lastSweep: { n: number; points: { k: number; counts: Counts }[] } | null = null;
+let timeMode: 'convert' | 'select' = 'convert';
+
+function replace(id: string, canvasId: string, config: ChartConfiguration): void {
+  charts.get(id)?.destroy();
+  const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
+  charts.set(id, new Chart(canvas, config));
+}
+
+function expectedShare(m: MethodId, k: number): readonly number[] {
+  return m === 'norm' ? normConstraintShares(Math.min(1, k)) : UNIFORM_SHARE;
+}
+
+function drawShares(r: RunResult, t: Theme): void {
+  const base = baseOptions(t);
+  replace('shares', 'chart-shares', {
+    type: 'bar',
+    data: {
+      labels: SET_LABELS,
+      datasets: METHODS.map((m) => ({
+        label: SHORT_METHOD[m] + (m === 'norm' ? ` (k = ${r.k})` : ''),
+        data: [1, 2, 3, 4].map((s) => (100 * r.methods[m].counts[s]) / r.n),
+        ...barMark(t.method[m]),
+      })),
+    },
+    options: {
+      ...base,
+      scales: {
+        x: { ...axisStyle(t), grid: { display: false } },
+        y: {
+          ...axisStyle(t), beginAtZero: true, suggestedMax: 70,
+          ticks: { ...axisStyle(t).ticks, callback: (v: string | number) => `${v} %` },
+        },
+      },
+      plugins: {
+        ...base.plugins,
+        tooltip: {
+          ...base.plugins.tooltip,
+          callbacks: {
+            label: (ctx) => ` ${ctx.dataset.label}: ${(ctx.parsed.y ?? 0).toFixed(2)} %`,
+            footer: (items) => {
+              const it = items[0];
+              const m = METHODS[it.datasetIndex];
+              const exp = expectedShare(m, r.k)[it.dataIndex];
+              return `Theory: ${fmtPct(exp)} · ${r.methods[m].counts[it.dataIndex + 1].toLocaleString('en-US')} samples`;
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+function drawTiming(r: RunResult, t: Theme): void {
+  const base = baseOptions(t);
+  const key = timeMode === 'convert' ? 'convertMs' : 'selectMs';
+  replace('timing', 'chart-timing', {
+    type: 'bar',
+    data: {
+      labels: METHODS.map((m) => SHORT_METHOD[m]),
+      datasets: [{
+        label: timeMode === 'convert' ? 'Full conversion' : 'Selection only',
+        data: METHODS.map((m) => r.methods[m][key].median),
+        backgroundColor: METHODS.map((m) => t.method[m]),
+        hoverBackgroundColor: METHODS.map((m) => t.method[m]),
+        borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
+        borderSkipped: false,
+        maxBarThickness: 24,
+      }],
+    },
+    options: {
+      ...base,
+      layout: { padding: { top: 18 } },
+      scales: {
+        x: { ...axisStyle(t), grid: { display: false } },
+        y: {
+          ...axisStyle(t), beginAtZero: true,
+          ticks: { ...axisStyle(t).ticks, callback: (v: string | number) => `${v} ms` },
+        },
+      },
+      plugins: {
+        ...base.plugins,
+        legend: { display: false }, // one series; the card title says what is plotted
+        barValues: { enabled: true, color: t.text, format: (v: number) => `${fmtMs(v)} ms` },
+        tooltip: {
+          ...base.plugins.tooltip,
+          callbacks: {
+            title: (items) => METHOD_LABELS[METHODS[items[0].dataIndex]],
+            label: (ctx) => {
+              const s = r.methods[METHODS[ctx.dataIndex]][key];
+              return ` Median ${fmtMs(s.median)} ms (min ${fmtMs(s.min)}, max ${fmtMs(s.max)})`;
+            },
+            footer: () => `${r.reps} timed repetitions · ${r.n.toLocaleString('en-US')} rotations`,
+          },
+        },
+      },
+    },
+  });
+}
+
+export const SWEEP_KS = Array.from({ length: 20 }, (_, i) => +(0.05 * (i + 1)).toFixed(2));
+
+function drawSweep(t: Theme): void {
+  const base = baseOptions(t);
+  const theoryKs = Array.from({ length: 96 }, (_, i) => 0.05 + (0.95 * i) / 95);
+  const theory = theoryKs.map((k) => normConstraintShares(k));
+  const datasets: ChartConfiguration<'line' | 'scatter'>['data']['datasets'] = [];
+  for (let s = 0; s < 4; s++) {
+    datasets.push({
+      type: 'line',
+      label: `${SET_LABELS[s]} (theory)`,
+      data: theoryKs.map((k, i) => ({ x: k, y: 100 * theory[i][s] })),
+      borderColor: t.set[s],
+      backgroundColor: t.set[s],
+      borderWidth: 2,
+      pointRadius: 0,
+      pointHitRadius: 0,
+      tension: 0,
+      borderCapStyle: 'round',
+      borderJoinStyle: 'round',
+    });
+  }
+  if (lastSweep) {
+    const n = lastSweep.n;
+    for (let s = 0; s < 4; s++) {
+      datasets.push({
+        type: 'scatter',
+        label: `${SET_LABELS[s]} (simulated)`,
+        data: lastSweep.points.map((p) => ({ x: p.k, y: (100 * p.counts[s + 1]) / n })),
+        backgroundColor: t.set[s],
+        borderColor: t.surface,
+        borderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointHitRadius: 10,
+      });
+    }
+  }
+  replace('sweep', 'chart-sweep', {
+    type: 'line',
+    data: { datasets },
+    options: {
+      ...base,
+      layout: { padding: { right: 96 } },
+      interaction: { mode: 'nearest', intersect: false, axis: 'xy' },
+      scales: {
+        x: {
+          ...axisStyle(t), type: 'linear', min: 0.05, max: 1,
+          title: { display: true, text: 'threshold k', color: t.text2, font: { family: t.font, size: 11 } },
+          ticks: { ...axisStyle(t).ticks, stepSize: 0.05, callback: (v: string | number) => (+v * 100) % 25 === 0 || +v === 0.05 ? (+v).toFixed(2) : '' },
+        },
+        y: {
+          ...axisStyle(t), min: 0, max: 100,
+          ticks: { ...axisStyle(t).ticks, callback: (v: string | number) => `${v} %` },
+        },
+      },
+      plugins: {
+        ...base.plugins,
+        legend: {
+          ...base.plugins.legend,
+          labels: {
+            ...base.plugins.legend.labels,
+            // one legend entry per equation set (the theory lines); dots share the color
+            filter: (item) => String(item.text).endsWith('(theory)'),
+            generateLabels: (chart) =>
+              Chart.defaults.plugins.legend.labels.generateLabels(chart)
+                .filter((l) => String(l.text).endsWith('(theory)'))
+                .map((l) => ({ ...l, text: String(l.text).replace(' (theory)', ''), fillStyle: l.strokeStyle, lineWidth: 0 })),
+          },
+        },
+        endLabels: { enabled: true, color: t.text2 },
+        kMarker: { k: lastResult?.k ?? 0.25, color: t.text2 },
+        tooltip: {
+          ...base.plugins.tooltip,
+          filter: (item) => item.dataset.type === 'scatter' || !lastSweep,
+          callbacks: {
+            title: (items) => `k = ${(items[0].parsed.x ?? 0).toFixed(2)}`,
+            label: (ctx) => {
+              const s = ctx.datasetIndex % 4;
+              const k = ctx.parsed.x ?? 0;
+              const th = normConstraintShares(k)[s] * 100;
+              return ` ${SET_LABELS[s]}: ${(ctx.parsed.y ?? 0).toFixed(2)} % (theory ${th.toFixed(2)} %)`;
+            },
+          },
+        },
+      },
+    },
+  } as ChartConfiguration);
+}
+
+/* ------------------------------------------------------------------ */
+/* Public API                                                           */
+/* ------------------------------------------------------------------ */
+
+export function showResults(r: RunResult): void {
+  lastResult = r;
+  const t = readTheme();
+  drawShares(r, t);
+  drawTiming(r, t);
+  drawSweep(t);
+}
+
+export function showSweep(sweep: { n: number; points: { k: number; counts: Counts }[] }): void {
+  lastSweep = sweep;
+  drawSweep(readTheme());
+}
+
+export function setTimeMode(mode: 'convert' | 'select'): void {
+  timeMode = mode;
+  if (lastResult) drawTiming(lastResult, readTheme());
+}
+
+/** Draw the sweep chart with theory only (before any run). */
+export function initCharts(): void {
+  drawSweep(readTheme());
+}
+
+/** Re-read CSS colors and redraw everything (theme or presentation-mode change). */
+export function redrawAll(): void {
+  const t = readTheme();
+  if (lastResult) {
+    drawShares(lastResult, t);
+    drawTiming(lastResult, t);
+  }
+  drawSweep(t);
+}
+
+export function chartPng(id: string): string | null {
+  return charts.get(id)?.toBase64Image('image/png', 1) ?? null;
+}

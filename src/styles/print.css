@@ -1,0 +1,80 @@
+/* Printed protocol: assignment, results table, charts, insights. */
+@media print {
+  :root {
+    --base: 11pt;
+    --page: #fff;
+    --surface-1: #fff;
+    --surface-2: #f2f2f2;
+    --shadow: none;
+  }
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+  .topbar,
+  .skip-link,
+  .hero__actions,
+  .hero__methods,
+  #experiment,
+  #explorer,
+  .export-row,
+  .seg,
+  [data-png],
+  .table-toggle summary,
+  #results-empty {
+    display: none !important;
+  }
+  .table-toggle[open] > *:not(summary),
+  .table-toggle > .table-wrap {
+    display: block !important;
+  }
+  body {
+    background: #fff;
+  }
+  main {
+    max-width: none;
+    padding: 0;
+  }
+  .hero {
+    padding: 0 0 1rem;
+  }
+  .hero h1 {
+    font-size: 22pt;
+  }
+  .lede {
+    font-size: 11pt;
+  }
+  .slide {
+    padding: 1rem 0;
+    border: 0;
+    min-height: 0 !important;
+  }
+  #theory {
+    break-before: page;
+  }
+  #results {
+    break-before: page;
+  }
+  .card,
+  figure,
+  table,
+  .eq-block,
+  .set-card,
+  .algo {
+    break-inside: avoid;
+  }
+  .grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .chart-box {
+    height: 230px;
+  }
+  .footer {
+    background: none;
+    border-top: 1px solid #ccc;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

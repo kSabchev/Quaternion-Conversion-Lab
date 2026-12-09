@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Problem 12-2: which quaternion component gets picked first when converting a rotation matrix to a quaternion. Max value vs Shepperd vs norm constraint." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Quaternion Conversion Lab</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('qcl-theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar" role="banner">
+      <div class="topbar__inner">
+        <a class="brand" href="#top" aria-label="Quaternion Conversion Lab, back to top">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo" /></svg>
+          <span>Quaternion Conversion Lab</span>
+        </a>
+        <nav class="topnav" aria-label="Sections">
+          <a href="#problem">Problem</a>
+          <a href="#theory">Theory</a>
+          <a href="#experiment">Experiment</a>
+          <a href="#results">Results</a>
+          <a href="#insights">Insights</a>
+          <a href="#explorer">Explorer</a>
+        </nav>
+        <div class="topbar__actions">
+          <button class="icon-btn" id="present-toggle" type="button" aria-pressed="false" title="Presentation mode (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3z M8 20h8 M12 16v4" /></svg>
+            <span class="visually-hidden">Presentation mode</span>
+          </button>
+          <button class="icon-btn" id="theme-toggle" type="button" title="Switch light / dark theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
+            <span class="visually-hidden">Switch theme</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero slide" id="top" aria-labelledby="hero-title">
+        <p class="eyebrow">Lecture 12 · Attitude control 3 – Quaternions · Problem 12-2</p>
+        <h1 id="hero-title">Which quaternion component<br />gets picked first?</h1>
+        <p class="lede">
+          Converting a rotation matrix to a quaternion starts by solving one component and deriving the other three from it.
+          Choosing badly means dividing by a number close to zero. This lab compares three ways of making that choice on
+          one million random rotations.
+        </p>
+        <div class="hero__actions">
+          <button class="btn btn--primary" type="button" data-action="quick-run">Run 1,000,000 rotations</button>
+          <a class="btn btn--ghost" href="#problem">How it works ↓</a>
+        </div>
+        <ul class="hero__methods" aria-label="Methods compared">
+          <li><span class="swatch" data-method="max"></span>Max value of (18)–(21)</li>
+          <li><span class="swatch" data-method="shepperd"></span>Algorithm 1: Shepperd's selection</li>
+          <li><span class="swatch" data-method="norm"></span>Algorithm 2: Norm constraint</li>
+        </ul>
+      </section>
+
+      <!-- 1 PROBLEM -->
+      <section class="slide" id="problem" aria-labelledby="problem-title">
+        <header class="section-head">
+          <span class="section-num">01</span>
+          <h2 id="problem-title">The problem</h2>
+        </header>
+        <div id="problem-body"></div>
+      </section>
+
+      <!-- 2 THEORY -->
+      <section class="slide" id="theory" aria-labelledby="theory-title">
+        <header class="section-head">
+          <span class="section-num">02</span>
+          <h2 id="theory-title">Theory</h2>
+        </header>
+        <div id="theory-body"></div>
+      </section>
+
+      <!-- 3 EXPERIMENT -->
+      <section class="slide" id="experiment" aria-labelledby="experiment-title">
+        <header class="section-head">
+          <span class="section-num">03</span>
+          <h2 id="experiment-title">Experiment</h2>
+        </header>
+        <p class="section-lede">
+          Generate random rotation matrices, then let each method choose an equation set for every matrix. All three
+          methods read the same matrices. Each is timed over several repetitions, after a warm-up pass.
+        </p>
+        <form class="controls card" id="controls" novalidate>
+          <div class="field">
+            <label for="ctl-n">Number of rotations <span class="field__hint">N</span></label>
+            <select id="ctl-n" name="n">
+              <option value="10000">10,000</option>
+              <option value="100000">100,000</option>
+              <option value="1000000" selected>1,000,000</option>
+              <option value="2000000">2,000,000</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ctl-seed">Random seed</label>
+            <div class="field__row">
+              <input id="ctl-seed" name="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="12345" />
+              <button class="btn btn--small btn--ghost" type="button" id="ctl-reseed" title="New random seed">↻</button>
+            </div>
+          </div>
+          <div class="field field--wide">
+            <label for="ctl-k">Norm-constraint threshold <span class="field__hint">k = <output id="ctl-k-out" for="ctl-k">0.25</output></span></label>
+            <input id="ctl-k" name="k" type="range" min="0.05" max="1" step="0.05" value="0.25" />
+            <div class="field__scale" aria-hidden="true"><span>0.05</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1.0</span></div>
+          </div>
+          <div class="field">
+            <label for="ctl-reps">Timed repetitions</label>
+            <select id="ctl-reps" name="reps">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="9">9</option>
+            </select>
+          </div>
+          <div class="controls__run">
+            <button class="btn btn--primary" type="submit" id="ctl-run">Run experiment</button>
+          </div>
+          <div class="progress" id="progress" hidden>
+            <div class="progress__bar"><div class="progress__fill" id="progress-fill"></div></div>
+            <p class="progress__label" id="progress-label" aria-live="polite"></p>
+          </div>
+          <p class="form-error" id="run-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <!-- 4 RESULTS -->
+      <section class="slide" id="results" aria-labelledby="results-title">
+        <header class="section-head">
+          <span class="section-num">04</span>
+          <h2 id="results-title">Results</h2>
+        </header>
+        <div id="results-empty" class="empty card">
+          <p>No results yet. Run the experiment to fill in the Problem 12-2 table.</p>
+          <button class="btn btn--primary" type="button" data-action="quick-run">Run 1,000,000 rotations</button>
+        </div>
+        <div id="results-body" hidden>
+          <div class="card">
+            <div class="card__head">
+              <h3>Problem 12-2 results table</h3>
+              <div class="seg" role="radiogroup" aria-label="Calculation time shown">
+                <button type="button" role="radio" aria-checked="true" data-time="convert">Full conversion</button>
+                <button type="button" role="radio" aria-checked="false" data-time="select">Selection only</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="results-table"></div>
+            <p class="footnote" id="results-footnote"></p>
+            <div class="export-row">
+              <button class="btn btn--small btn--ghost" type="button" data-export="csv">Download CSV</button>
+              <button class="btn btn--small btn--ghost" type="button" data-export="markdown">Copy as Markdown</button>
+              <button class="btn btn--small btn--ghost" type="button" data-export="print">Print protocol</button>
+              <span class="export-status" id="export-status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="badges" id="verification"></div>
+
+          <div class="grid-2">
+            <figure class="card chart-card">
+              <div class="card__head">
+                <figcaption><h3>Which equation set is picked first</h3><p>Share of samples, by method</p></figcaption>
+                <button class="btn btn--small btn--ghost" type="button" data-png="shares">PNG</button>
+              </div>
+              <div class="chart-box"><canvas id="chart-shares" role="img" aria-label="Grouped bar chart of selection shares per equation set and method"></canvas></div>
+            </figure>
+            <figure class="card chart-card">
+              <div class="card__head">
+                <figcaption><h3>Calculation time</h3><p>Median of the timed repetitions, in milliseconds</p></figcaption>
+                <button class="btn btn--small btn--ghost" type="button" data-png="timing">PNG</button>
+              </div>
+              <div class="chart-box"><canvas id="chart-timing" role="img" aria-label="Bar chart of calculation time per method"></canvas></div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 INSIGHTS -->
+      <section class="slide" id="insights" aria-labelledby="insights-title">
+        <header class="section-head">
+          <span class="section-num">05</span>
+          <h2 id="insights-title">Insights</h2>
+        </header>
+        <div id="insights-body"></div>
+        <figure class="card chart-card">
+          <div class="card__head">
+            <figcaption>
+              <h3>Norm constraint: share of each equation set as k changes</h3>
+              <p>Lines: analytic prediction · Dots: simulation on the current batch</p>
+            </figcaption>
+            <button class="btn btn--small btn--ghost" type="button" data-png="sweep">PNG</button>
+          </div>
+          <div class="chart-box chart-box--tall"><canvas id="chart-sweep" role="img" aria-label="Line chart of norm-constraint selection shares against k"></canvas></div>
+          <details class="table-toggle">
+            <summary>Show as table</summary>
+            <div class="table-wrap" id="sweep-table"></div>
+          </details>
+        </figure>
+      </section>
+
+      <!-- 6 EXPLORER -->
+      <section class="slide" id="explorer" aria-labelledby="explorer-title">
+        <header class="section-head">
+          <span class="section-num">06</span>
+          <h2 id="explorer-title">Explorer: one matrix, step by step</h2>
+        </header>
+        <div id="explorer-body"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <div>
+          <p><strong>Quaternion Conversion Lab</strong> · Problem 12-2, Lecture 12 "Attitude control 3 – Quaternions", Orbital Dynamics and Orbital Design.</p>
+          <p class="muted">Theory and assignment summarised from the lecture. Algorithms from the lecture's references:</p>
+          <ul class="refs">
+            <li>S. W. Shepperd, <em>Quaternion from Rotation Matrix</em>, Journal of Guidance and Control 1 (1978), 223–224.</li>
+            <li>M. D. Shuster, G. A. Natanson, <em>Quaternion Computation from a Geometric Point of View</em>, J. Astronautical Sciences 41 (1993), 545–556.</li>
+            <li>K. A. Motekew, <em>Quaternion to DCM and Back Again</em>, 2014.</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="logo" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2" />
+        <ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(-30 16 16)" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </symbol>
+    </svg>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
