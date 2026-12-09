@@ -223,6 +223,13 @@ body.present .slide .prose,
 body.present .slide .card {
   line-height: 1.55;
 }
+/* Projector heights (720–800 px): slightly smaller text, so a slide fits one screen even with a wide
+   fallback font such as DejaVu Sans, the Linux default. */
+@media (max-height: 800px) {
+  body.present .slide {
+    font-size: 0.93rem;
+  }
+}
 body.present .hero h1 {
   font-size: clamp(2.2rem, 5vw, 3.6rem);
 }

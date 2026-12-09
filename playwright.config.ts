@@ -16,6 +16,7 @@ export default defineConfig({
     ...(channel ? { channel } : {}),
     colorScheme: 'light',
     acceptDownloads: true,
+    screenshot: 'only-on-failure',
   },
   webServer: {
     command: 'npm run build && npm run preview -- --port 4173 --strictPort',

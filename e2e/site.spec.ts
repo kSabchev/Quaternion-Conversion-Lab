@@ -135,8 +135,17 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
     expect(await top(id)).toBeLessThanOrEqual(80);
     return presses;
   };
-  expect(await advanceTo('problem')).toBe(1); // the title slide fits one screen
-  expect(await advanceTo('theory')).toBe(1); // so does the problem slide
+  // If a slide is too tall (e.g. a wider system font on another OS), report how tall.
+  const fit = await page.evaluate(() =>
+    ['.hero', '#problem']
+      .map((sel) => `${sel} ${Math.round(document.querySelector(sel)!.scrollHeight)}px`)
+      .concat(
+        `available ${innerHeight - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || '0')}px`,
+      )
+      .join(', '),
+  );
+  expect(await advanceTo('problem'), `the title slide fits one screen (${fit})`).toBe(1);
+  expect(await advanceTo('theory'), `the problem slide fits one screen (${fit})`).toBe(1);
   expect(await advanceTo('experiment')).toBeGreaterThan(2); // Theory is paged through first
   // ← from the top of Experiment goes back to Theory (its start)
   await page.keyboard.press('ArrowLeft');
