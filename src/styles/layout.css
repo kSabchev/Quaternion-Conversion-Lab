@@ -213,7 +213,15 @@ body.present .brand span {
 }
 body.present .slide,
 body.present .hero {
-  padding: 2rem 0;
+  padding: 1.25rem 0;
+}
+/* Tighter spacing so a slide fits 1280×720 also with wider fonts (e.g. Noto Sans on Linux). */
+body.present .section-head {
+  margin-bottom: 1rem;
+}
+body.present .slide .prose,
+body.present .slide .card {
+  line-height: 1.55;
 }
 body.present .hero h1 {
   font-size: clamp(2.2rem, 5vw, 3.6rem);

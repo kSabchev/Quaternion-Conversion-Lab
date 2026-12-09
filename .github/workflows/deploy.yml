@@ -30,6 +30,13 @@ jobs:
         env:
           PW_CHANNEL: '' # bundled Chromium instead of a local Chrome
           CI: 'true'
+      - name: Keep browser-test screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results
+          retention-days: 7
       - name: Build for GitHub Pages
         run: npm run build
         env:
