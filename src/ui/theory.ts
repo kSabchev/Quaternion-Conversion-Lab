@@ -11,7 +11,7 @@ import type { Quat } from '../core/types';
 import selectorsSource from '../core/selectors.ts?raw';
 
 /**
- * Static content: the assignment (Problem 12-2) and the theory from
+ * Static content: the problem statement and the theory from
  * Lecture 12, written for this site. Equation numbers follow the lecture.
  */
 
@@ -485,26 +485,6 @@ function eqRow(latex: string, num: string): string {
 function renderProblem(): string {
   return `
   <div class="grid-2" style="margin-top:0">
-    <article class="card assignment">
-      <h3>${L('Assignment: Problem 12-2', 'Задание: задача 12-2')}</h3>
-      <p>${L(
-        'Generate <strong>1,000,000 random 3×3 rotation matrices</strong> and test which first quaternion component gets picked by each of these methods:',
-        'Генерирайте <strong>1 000 000 случайни матрици на завъртане 3×3</strong> и проверете кой компонент на кватерниона се избира първи от всеки от следните методи:',
-      )}</p>
-      <ul>
-        <li>${L('the maximum value of equations (18) to (21);', 'максималната стойност на уравнения (18) до (21);')}</li>
-        <li>${L("Shepperd's selection algorithm (Algorithm 1);", 'алгоритъма за избор на Шепърд (алгоритъм 1);')}</li>
-        <li>${L('the norm constraint algorithm (Algorithm 2) with', 'алгоритъма с ограничение по норма (алгоритъм 2) с')} ${tex('k = 0.25')}.</li>
-      </ul>
-      <p>${L(
-        'Compare the results in a table showing, for each method, the share of each equation set and the calculation time.',
-        'Сравнете резултатите в таблица, която показва за всеки метод дела на всеки набор уравнения и времето за изчисление.',
-      )}</p>
-      <p class="muted" style="font-size:.85rem;margin:0">${L(
-        'The lecture suggests SciPy for the random matrices. This site generates them in the browser with the same method; see the Theory section.',
-        'Лекцията предлага SciPy за случайните матрици. Този сайт ги генерира в браузъра по същия метод; вижте раздел „Теория“.',
-      )}</p>
-    </article>
     <div class="prose">
       <p>${L(
         `A rotation can be stored as a 3×3 ${term('dcm', 'direction cosine matrix (DCM)')} ${tex('C')} or as a unit ${term('quaternion', 'quaternion')} ${tex('q')}. Going from ${tex('q')} to ${tex('C')} is direct: eq. (15). Going back is not.`,
@@ -536,6 +516,35 @@ function renderProblem(): string {
         )}</p>
       </div>
     </div>
+    <article class="card objective">
+      <h3>${L('What the lab measures', 'Какво измерва лабораторията')}</h3>
+      <p>${L(
+        'Three rules for choosing the pivot run on the same <strong>1,000,000 uniformly random rotation matrices</strong>:',
+        'Три правила за избор на опорния компонент се прилагат върху едни и същи <strong>1 000 000 равномерно случайни матрици на завъртане</strong>:',
+      )}</p>
+      <ul>
+        <li>${L(
+          '<strong>max value</strong>: take the largest of the four squared terms;',
+          '<strong>максимална стойност</strong>: взема се най-големият от четирите квадратни члена;',
+        )}</li>
+        <li>${L(
+          "<strong>Shepperd's selection</strong> (Algorithm 1): decide from comparisons of the diagonal alone;",
+          '<strong>изборът на Шепърд</strong> (алгоритъм 1): решава само чрез сравнения на диагонала;',
+        )}</li>
+        <li>${L(
+          `<strong>norm constraint</strong> (Algorithm 2): take the first term above a threshold, here ${tex('k = 0.25')}.`,
+          `<strong>ограничение по норма</strong> (алгоритъм 2): взема се първият член над прага, тук ${tex('k = 0.25')}.`,
+        )}</li>
+      </ul>
+      <p>${L(
+        'For each rule you get <strong>how often each component is picked first</strong> and <strong>how long the choice and the full conversion take</strong>. Insights then shows what each rule costs in accuracy.',
+        'За всяко правило получавате <strong>колко често всеки компонент се избира първи</strong> и <strong>колко време отнемат изборът и цялото преобразуване</strong>. В „Изводи“ се вижда и каква точност дава всяко правило.',
+      )}</p>
+      <p class="muted" style="font-size:.85rem;margin:0">${L(
+        "The rotations are drawn in your browser the same way as SciPy's <code>Rotation.random()</code>; see Theory.",
+        'Завъртанията се генерират в браузъра по същия начин като <code>Rotation.random()</code> в SciPy; вижте „Теория“.',
+      )}</p>
+    </article>
   </div>`;
 }
 
@@ -633,9 +642,9 @@ function renderTheory(): string {
   <h3 class="subhead">${L('Three ways to choose the pivot', 'Три начина за избор на опорния компонент')}</h3>
   <div class="prose"><p>${L(
     `Every equation set fails when its pivot approaches zero. These are the three selection
-    rules compared in Problem 12-2. The colors are used for the methods throughout the site.`,
+    rules this lab compares. The colors are used for the methods throughout the site.`,
     `Всеки набор уравнения се проваля, когато опорният му компонент клони към нула. Това са трите правила за избор,
-    сравнени в задача 12-2. Цветовете обозначават методите в целия сайт.`,
+    които сравнява лабораторията. Цветовете обозначават методите в целия сайт.`,
   )}</p></div>
   <div class="grid-3">
     <article class="card algo" data-method="max">

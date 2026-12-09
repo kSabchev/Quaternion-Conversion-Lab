@@ -22,7 +22,7 @@ async function setK(page: Page, k: string): Promise<void> {
   }, k);
 }
 
-test('the 1M run fills the Problem 12-2 table with the expected shares', async ({ page }) => {
+test('the 1M run fills the results table with the expected shares', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await quickRun(page);
@@ -164,7 +164,7 @@ test('Bulgarian: the problem, the theory, the results and the language choice', 
   await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
   await expect(page.locator('#problem-title')).toHaveText('Задачата');
-  await expect(page.locator('#problem-body')).toContainText('Генерирайте');
+  await expect(page.locator('#problem-body')).toContainText('Какво измерва лабораторията');
   await expect(page.locator('#theory-body')).toContainText('Четирите набора уравнения');
   await quickRun(page);
   await expect(page.locator('#results-summary')).toContainText('Отговорът в три реда');

@@ -6,7 +6,7 @@ import { $$ } from '../util/dom';
  * labelled with the reader it is written for:
  *   enthusiast — no background needed; intuition, pictures, questions
  *   student    — derivations, worked examples, code; the level of the course
- *   expert     — engineering and numerical detail beyond the assignment
+ *   expert     — engineering and numerical detail beyond the main question
  * A filter at the top of the page shows or hides each level; the choice is remembered.
  */
 
@@ -110,8 +110,8 @@ function apply(): void {
 function renderFilter(): string {
   return `
     <p class="guide__text">${L(
-      'The main path answers Problem 12-2. Optional deep-dives are folded away and marked by reader:',
-      'Основният път отговаря на задача 12-2. Допълнителните теми са сгънати и отбелязани според читателя:',
+      'The main path answers the question above. Optional deep-dives are folded away and marked by reader:',
+      'Основният път отговаря на въпроса по-горе. Допълнителните теми са сгънати и отбелязани според читателя:',
     )}</p>
     <div class="guide__controls" role="group" aria-label="${L('Show deep-dives for', 'Покажи допълнителните теми за')}">
       ${LEVELS.map(

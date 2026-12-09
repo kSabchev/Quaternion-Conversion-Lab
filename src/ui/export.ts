@@ -65,7 +65,7 @@ const csvCell = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` 
 
 export function toCsv(r: RunResult, extras: ExportExtras = { sweep: null, stability: null }): string {
   const lines: string[][] = [
-    ['# Quaternion Conversion Lab, Problem 12-2'],
+    ['# Quaternion Conversion Lab: which quaternion component is picked first'],
     [`# N=${r.n}`, `seed=${r.seed}`, `k=${r.k}`, `reps=${r.reps}`, `finished=${r.finishedAt}`],
     [`# environment: ${environment()}`],
     [`# build: ${BUILD.sha} (${BUILD.date})`],
@@ -197,7 +197,7 @@ function download(name: string, href: string): void {
 
 export function downloadCsv(r: RunResult, extras: ExportExtras): void {
   const url = URL.createObjectURL(new Blob([toCsv(r, extras)], { type: 'text/csv;charset=utf-8' }));
-  download(`problem-12-2_N${r.n}_seed${r.seed}.csv`, url);
+  download(`quaternion-lab_N${r.n}_seed${r.seed}.csv`, url);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -213,6 +213,6 @@ export async function copyMarkdown(r: RunResult): Promise<boolean> {
 export async function downloadChart(id: string): Promise<boolean> {
   const png = (await loadCharts()).chartPng(id);
   if (!png) return false;
-  download(`problem-12-2_${id}.png`, png);
+  download(`quaternion-lab_${id}.png`, png);
   return true;
 }

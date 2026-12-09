@@ -1,5 +1,5 @@
 """
-Problem 12-2 reference implementation with SciPy (independent cross-check of the website).
+Reference implementation with SciPy (independent cross-check of the website).
 
 Generates N random rotations with scipy.spatial.transform.Rotation.random, then counts
 which equation set (first quaternion component) each method picks:

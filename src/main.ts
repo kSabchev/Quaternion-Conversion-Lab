@@ -167,7 +167,7 @@ form.addEventListener('submit', (e) => {
 document.addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
   if (t.closest('[data-action="quick-run"]')) {
-    // The hero button is "run the assignment": N = 1,000,000 and k = 0.25. Route the change through
+    // The hero button runs the standard case: N = 1,000,000 and k = 0.25. Route the change through
     // the same input event as the slider so the Explorer and accuracy chart follow.
     nSel.value = '1000000';
     if (kIn.value !== '0.25') {

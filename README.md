@@ -1,6 +1,7 @@
 # Quaternion Conversion Lab
 
-Problem 12-2 from Lecture 12, *Attitude control 3 – Quaternions*
+Which quaternion component should be computed first when converting a rotation matrix to a quaternion?
+Based on Lecture 12, *Attitude control 3 – Quaternions*
 (S. Ivanov, *Orbital Dynamics and Orbital Design*, Sofia, 2025).
 
 Converting a direction cosine matrix (DCM) to a quaternion starts by solving one component (the pivot) and
