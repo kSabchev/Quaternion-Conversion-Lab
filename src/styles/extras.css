@@ -3,17 +3,13 @@
  * and the phone section menu. The level is carried by the bar icon and its name; colour only supports it.
  */
 
-.extra[data-level='enthusiast'],
-.lvl[data-level='enthusiast'] {
-  --lvl: var(--lvl-enthusiast);
+.extra[data-level='basic'],
+.lvl[data-level='basic'] {
+  --lvl: var(--lvl-basic);
 }
-.extra[data-level='student'],
-.lvl[data-level='student'] {
-  --lvl: var(--lvl-student);
-}
-.extra[data-level='expert'],
-.lvl[data-level='expert'] {
-  --lvl: var(--lvl-expert);
+.extra[data-level='advanced'],
+.lvl[data-level='advanced'] {
+  --lvl: var(--lvl-advanced);
 }
 
 /* ---------- level chip ---------- */
@@ -168,9 +164,8 @@
 }
 
 /* hidden levels */
-body.hide-enthusiast .extra[data-level='enthusiast'],
-body.hide-student .extra[data-level='student'],
-body.hide-expert .extra[data-level='expert'] {
+body.hide-basic .extra[data-level='basic'],
+body.hide-advanced .extra[data-level='advanced'] {
   display: none;
 }
 
@@ -405,10 +400,6 @@ body.present .level-menu {
   .hero h1 {
     font-size: 2.05rem;
     margin-bottom: 0.9rem;
-  }
-  .hero__why {
-    font-size: 0.97rem;
-    margin-bottom: 0.6rem;
   }
   .hero .lede {
     font-size: 1rem;

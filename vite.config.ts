@@ -17,6 +17,8 @@ function buildSha(): string {
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   worker: { format: 'es' },
+  // Two pages: the lab and the further-mathematics page (Euler angles and gimbal lock).
+  build: { rollupOptions: { input: { main: 'index.html', math: 'math.html' } } },
   define: {
     __BUILD_SHA__: JSON.stringify(buildSha()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),

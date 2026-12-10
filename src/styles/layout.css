@@ -109,11 +109,6 @@ main {
   font-size: clamp(2.4rem, 6vw, 4.2rem);
   margin-bottom: 1.4rem;
 }
-.hero__why {
-  font-size: 1.05rem;
-  max-width: 62ch;
-  margin-bottom: 0.9rem;
-}
 .lede {
   font-size: 1.2rem;
   color: var(--text-secondary);
@@ -122,9 +117,6 @@ main {
 .hero .lede {
   color: var(--text-primary);
   margin-bottom: 0.9rem;
-}
-.hero .hero__why {
-  color: var(--text-secondary);
 }
 .hero__actions {
   display: flex;

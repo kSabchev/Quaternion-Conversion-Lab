@@ -23,7 +23,7 @@ import { fmtNum, fmtSci } from '../util/format';
 import { COPY_ICON, conventionChip } from './theory';
 
 /**
- * Section 02 (the converter) and section 03 (the algorithm explorer) share one matrix: the converter edits it,
+ * Section 03: the converter and the algorithm explorer below it share one matrix: the converter edits it,
  * the explorer follows every rule's steps on it.
  */
 
@@ -75,13 +75,23 @@ const PRESETS: Preset[] = [
     label: () => L('180° about z', '180° около z'),
     note: () =>
       L(
-        'q₄ = cos 90° = 0, so set 1 would divide by zero. All three methods avoid it and pick set 4 (q₃ = 1).',
-        'q₄ = cos 90° = 0, така че набор 1 би делил на нула. И трите метода го избягват и избират набор 4 (q₃ = 1).',
+        'q₄ = cos 90° = 0, so set 1 would divide by zero: choose “Always q₄ first” above to see it fail. All three rules avoid it and pick set 4 (q₃ = 1).',
+        'q₄ = cos 90° = 0, така че набор 1 би делил на нула: изберете „Винаги първо q₄“ по-горе, за да видите провала. И трите правила го избягват и избират набор 4 (q₃ = 1).',
       ),
     make: () => {
       const q = axisAngleToQuat([0, 0, 1], 180 * deg);
       return { dcm: snap(quatToDcm(q)), q };
     },
+  },
+  {
+    id: 'near180',
+    label: () => L('179.999999° about x', '179.999999° около x'),
+    note: () =>
+      L(
+        'Almost half a turn: q₄ = cos 89.9999995° ≈ 8.7 × 10⁻⁹. The three rules pick set 2 (q₁ ≈ 1) and are exact. Choose “Always q₄ first” above: without normalising, |q| ≈ 1.66 and C(q) is far from C; normalising hides most of it, but the error is still about 50 million times the rounding of double precision.',
+        'Почти половин оборот: q₄ = cos 89.9999995° ≈ 8.7 × 10⁻⁹. Трите правила избират набор 2 (q₁ ≈ 1) и са точни. Изберете „Винаги първо q₄“ по-горе: без нормализиране |q| ≈ 1.66 и C(q) е далеч от C; нормализирането скрива по-голямата част, но грешката пак е около 50 милиона пъти закръглянето при двойна точност.',
+      ),
+    make: () => fromQ(axisAngleToQuat([1, 0, 0], 179.999999 * deg)),
   },
   {
     id: 'diag120',
@@ -198,11 +208,15 @@ const TOUR: { preset: string; title: () => string; text: () => string }[] = [
 ];
 let tourStep = 0;
 let view: AttitudeView | null = null;
+let viewQ: AttitudeView | null = null;
 
 let current: { dcm: Dcm; q: Quat | null } = PRESETS[0].make();
 let activePreset = 'identity';
 let getK: () => number = () => 0.25;
-let convMethod: MethodId = 'max';
+/** The converter also offers the naive approach, always equation set 1, to show what the rules prevent. */
+type ConvMethod = MethodId | 'naive';
+let convMethod: ConvMethod = 'max';
+const convLabel = (m: ConvMethod) => (m === 'naive' ? L('Always q₄ first', 'Винаги първо q₄') : methodLabel(m));
 const shown = new Set<MethodId>(METHODS);
 
 type V3 = [number, number, number];
@@ -321,7 +335,7 @@ function converterShell(): string {
       </div>
       <div class="conv-options">
         <div class="seg" role="radiogroup" data-ex-label="method">
-          ${METHODS.map((m) => `<button type="button" role="radio" data-conv-method="${m}" aria-checked="${m === convMethod}"></button>`).join('')}
+          ${[...METHODS, 'naive' as const].map((m) => `<button type="button" role="radio" data-conv-method="${m}" aria-checked="${m === convMethod}"></button>`).join('')}
         </div>
         <label class="check"><input type="checkbox" id="conv-normalize" checked /> <span data-ex="normalize"></span></label>
       </div>
@@ -332,8 +346,19 @@ function converterShell(): string {
         <figcaption><h3 data-ex="view3d"></h3></figcaption>
         <button type="button" class="btn btn--small btn--ghost" id="attitude-replay" data-ex="replay"></button>
       </div>
-      <canvas id="attitude" class="attitude__canvas" role="img" data-ex-label="canvas"></canvas>
-      <p class="attitude__caption" id="attitude-caption"></p>
+      <div class="attitude__pair">
+        <div class="attitude__pane">
+          <p class="attitude__title" data-ex="viewC"></p>
+          <canvas id="attitude" class="attitude__canvas" role="img" data-ex-label="canvas"></canvas>
+          <p class="attitude__caption" id="attitude-caption"></p>
+        </div>
+        <div class="attitude__pane">
+          <p class="attitude__title" data-ex="viewQ"></p>
+          <canvas id="attitude-q" class="attitude__canvas" role="img" data-ex-label="canvasQ"></canvas>
+          <div class="attitude__empty" id="attitude-q-empty" hidden></div>
+          <p class="attitude__caption" id="attitude-q-caption"></p>
+        </div>
+      </div>
       <p class="muted attitude__legend" data-ex="legend"></p>
     </figure>
   </div>`;
@@ -390,9 +415,11 @@ const SHELL: Record<string, () => string> = {
   tour: () => L('Guided tour', 'Обиколка с пояснения'),
   back: () => L('← Back', '← Назад'),
   next: () => L('Next →', 'Напред →'),
-  edit: () => L('Edit in 02 ↑', 'Промени в 02 ↑'),
+  edit: () => L('Edit above ↑', 'Промени по-горе ↑'),
   show: () => L('Show:', 'Покажи:'),
-  view3d: () => L('The rotation in 3D', 'Завъртането в 3D'),
+  view3d: () => L('Original and converted attitude', 'Изходна и преобразувана ориентация'),
+  viewC: () => L('The matrix C', 'Матрицата C'),
+  viewQ: () => L('C(q) from the converted quaternion', 'C(q) от преобразувания кватернион'),
   replay: () => L('Replay', 'Повтори'),
   legend: () =>
     L(
@@ -419,6 +446,11 @@ const SHELL_LABELS: Record<string, () => string> = {
   filter: () => L('Rules to show', 'Показани правила'),
   canvas: () =>
     L('Satellite turned to the attitude of the current matrix', 'Спътникът, завъртян според текущата матрица'),
+  canvasQ: () =>
+    L(
+      'Satellite turned by the matrix rebuilt from the converted quaternion',
+      'Спътникът, завъртян от матрицата, възстановена от преобразувания кватернион',
+    ),
 };
 
 function applyShellText(): void {
@@ -426,7 +458,7 @@ function applyShellText(): void {
     $$('[data-ex]', root).forEach((el) => (el.innerHTML = SHELL[el.dataset.ex!]()));
     $$('[data-ex-label]', root).forEach((el) => el.setAttribute('aria-label', SHELL_LABELS[el.dataset.exLabel!]()));
   }
-  $$('[data-conv-method]').forEach((b) => (b.textContent = methodLabel(b.dataset.convMethod as MethodId)));
+  $$('[data-conv-method]').forEach((b) => (b.textContent = convLabel(b.dataset.convMethod as ConvMethod)));
   $$('[data-method-name]').forEach((el) => (el.textContent = methodLabel(el.dataset.methodName as MethodId)));
   $('#conv-chip').innerHTML = conventionChip();
 }
@@ -582,26 +614,43 @@ function renderValidity(m: Dcm): void {
     <span class="validity__nums">det C = ${fmtNum(det, 6)} · ${tex('\\varepsilon_\\text{orth}')} = ${fmtSci(orth)} · ${tex('\\varepsilon_\\text{det}')} = ${fmtSci(eDet)}</span>`;
 }
 
-function renderConversion(m: Dcm): void {
+function renderConversion(m: Dcm): Quat | null {
   const k = getK();
-  const sel = select(convMethod, m, k);
+  const naive = convMethod === 'naive';
+  const sel = convMethod === 'naive' ? 1 : select(convMethod, m, k);
   const normalise = ($('#conv-normalize') as HTMLInputElement).checked;
   if (sel === 0) {
     $('#conv-result').innerHTML = `<p class="bad">${L(
       `No term exceeds k = ${k}, so the norm constraint stops with an error.`,
       `Нито един член не надхвърля k = ${k}, затова ограничението по норма спира с грешка.`,
     )}</p>`;
-    return;
+    return null;
+  }
+  const t1 = 1 + m[0] + m[4] + m[8];
+  if (naive && !(t1 > 0)) {
+    $('#conv-result').innerHTML = `<p class="bad">${L(
+      `${tex('4q_4^2 = 1 + c_{11} + c_{22} + c_{33}')} = ${fmtNum(t1, 6)}, so ${tex('q_4 = 0')} and eqs. (10)–(12) divide by zero.
+      There is no result. This is the case the three selection rules exist for: each of them picks another component here.`,
+      `${tex('4q_4^2 = 1 + c_{11} + c_{22} + c_{33}')} = ${fmtNum(t1, 6)}, така че ${tex('q_4 = 0')} и ур. (10)–(12) делят на нула.
+      Резултат няма. Точно за този случай съществуват трите правила за избор: всяко от тях избира друг компонент тук.`,
+    )}</p>`;
+    return null;
   }
   const raw = solveSet(sel, m);
   const n = quatNorm(raw);
   const q = (normalise ? raw.map((v) => v / n) : raw) as unknown as Quat;
   const back = quatToDcm(q);
   const names = ['q₁ (x)', 'q₂ (y)', 'q₃ (z)', 'q₄ (w)'];
+  const pivot = 0.5 * Math.sqrt(Math.max(t1, 0));
   const kNote =
     convMethod === 'norm'
       ? `<p class="muted conv-k">${L(`k = ${k}, set under Settings in section 04.`, `k = ${k}, задава се в „Настройки“ в раздел 04.`)}</p>`
-      : '';
+      : naive
+        ? `<p class="muted conv-k">${L(
+            `No selection: set 1 every time, dividing by ${tex('4q_4')} = ${fmtSci(4 * pivot)}.${pivot < 0.05 ? ' The divisor is close to zero, so rounding errors in C are magnified; compare |q| and the check below with max value.' : ''}`,
+            `Без избор: всеки път набор 1, с делене на ${tex('4q_4')} = ${fmtSci(4 * pivot)}.${pivot < 0.05 ? ' Делителят е близо до нула, така че грешките от закръгляне в C се усилват; сравнете |q| и проверката по-долу с максималната стойност.' : ''}`,
+          )}</p>`
+        : '';
   $('#conv-result').innerHTML = `
     ${kNote}
     <p style="margin:0 0 .5rem"><span class="chip"><span class="swatch" data-set="${sel}"></span>${L('Equation set', 'Набор уравнения')} ${sel} · ${L(`${tex(PIVOT[sel])} first`, `първо ${tex(PIVOT[sel])}`)}</span></p>
@@ -621,6 +670,38 @@ function renderConversion(m: Dcm): void {
       <div class="recon__body" id="conv-c" data-copy-text="${[0, 1, 2].map((r) => [0, 1, 2].map((c) => back[r * 3 + c].toPrecision(17)).join(', ')).join('\n')}">${tex(matrixTex(back, 6), true)}</div>
       ${copyBtn('conv-c', copyC)}
     </div>`;
+  return q;
+}
+
+/** Right-hand 3D view: the attitude of C(q) from the converted quaternion, next to the original. */
+function showConverted(m: Dcm, q: Quat | null, animate: boolean): void {
+  const canvas = $('#attitude-q') as HTMLCanvasElement;
+  const empty = $('#attitude-q-empty');
+  const cap = $('#attitude-q-caption');
+  if (!q) {
+    canvas.hidden = true;
+    empty.hidden = false;
+    empty.textContent = L('No quaternion: nothing to draw.', 'Няма кватернион: няма какво да се начертае.');
+    cap.innerHTML = `<span class="bad">${L('The conversion failed.', 'Преобразуването се провали.')}</span>`;
+    return;
+  }
+  canvas.hidden = false;
+  empty.hidden = true;
+  const back = quatToDcm(q);
+  viewQ?.show(back, animate);
+  const d = dcmDistance(back, m);
+  const proper = orthogonalityErrorF(back) < 1e-6;
+  cap.innerHTML = `${L('Drawn from', 'Начертано по')} ${escapeHtml(convLabel(convMethod))}: max |C(q) − C| = ${fmtSci(d)}.
+    ${
+      d < 1e-9
+        ? L('The two attitudes agree.', 'Двете ориентации съвпадат.')
+        : proper
+          ? `<strong class="bad">${L('The attitudes differ.', 'Ориентациите се различават.')}</strong>`
+          : `<strong class="bad">${L(
+              '|q| ≠ 1, so C(q) is not a rotation: the body is stretched or shrunk.',
+              '|q| ≠ 1, така че C(q) не е завъртане: тялото е разтегнато или свито.',
+            )}</strong>`
+    }`;
 }
 
 function renderAttitudeCaption(m: Dcm): void {
@@ -668,10 +749,11 @@ function update(animate = false): void {
   }
   const k = getK();
   renderValidity(m);
-  renderConversion(m);
+  const q = renderConversion(m);
   renderBars(m, k);
   renderAttitudeCaption(m);
   view?.show(m, animate);
+  showConverted(m, q, animate);
   renderTraces(m, m === current.dcm ? current.q : null, k);
 }
 
@@ -699,6 +781,7 @@ export function mountExplorer(kGetter: () => number): void {
   $('#explorer-body').innerHTML = explorerShell();
   applyShellText();
   view = new AttitudeView($('#attitude') as HTMLCanvasElement);
+  viewQ = new AttitudeView($('#attitude-q') as HTMLCanvasElement);
   onLangChange(() => {
     applyShellText();
     renderTour();
@@ -712,15 +795,15 @@ export function mountExplorer(kGetter: () => number): void {
     if (btn) void applyPreset(btn.dataset.preset!);
     const mb = target.closest<HTMLElement>('[data-conv-method]');
     if (mb) {
-      convMethod = mb.dataset.convMethod as MethodId;
+      convMethod = mb.dataset.convMethod as ConvMethod;
       $$('[data-conv-method]').forEach((b) => b.setAttribute('aria-checked', String(b === mb)));
       const m = readMatrix();
-      if (m) renderConversion(m);
+      if (m) showConverted(m, renderConversion(m), true);
     }
   });
   $('#conv-normalize').addEventListener('change', () => {
     const m = readMatrix();
-    if (m) renderConversion(m);
+    if (m) showConverted(m, renderConversion(m), true);
   });
   $('#explorer-body').addEventListener('click', (e) => {
     const nav = (e.target as HTMLElement).closest<HTMLElement>('[data-tour]');
@@ -738,7 +821,10 @@ export function mountExplorer(kGetter: () => number): void {
     else shown.delete(m);
     $$('.trace-card').forEach((c) => (c.hidden = !shown.has(c.dataset.method as MethodId)));
   });
-  $('#attitude-replay').addEventListener('click', () => view?.replay());
+  $('#attitude-replay').addEventListener('click', () => {
+    view?.replay();
+    viewQ?.replay();
+  });
   $('#axang-angle').addEventListener('input', onAxisAngle);
   $('#axang-axis').addEventListener('change', () => {
     if (($('#axang-axis') as HTMLSelectElement).value === 'random') randomAxis = null;

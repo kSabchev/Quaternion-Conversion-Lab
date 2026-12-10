@@ -14,33 +14,36 @@ It reports the share of each equation set and the calculation time, and explains
 
 Live site: https://ksabchev.github.io/Quaternion-Conversion-Lab/
 
-For readers new to the topic, the site also has:
+The site has:
 
-- why the conversion matters, a three-line summary above the results table, and hover definitions for the jargon;
-- an interactive converter: presets (including a yaw-pitch-roll spacecraft attitude and a noisy matrix), an
-  axis-and-angle slider, a validity check (det C, ε_orth = ‖CᵀC − I‖_F, ε_det), any of the three rules, the
-  reconstructed matrix C(q) and a 3D view;
-- an algorithm explorer that shows every step of each rule on the same matrix, with a guided tour (identity, 180°,
-  weak pivot, ties);
+- the conversion in six steps, followed on one running example (a half turn about x, where q4 = 0), and a proof that
+  max value and Shepperd always choose the same pivot (they differ only on exact ties);
+- an interactive converter: presets (including a spacecraft attitude, a noisy matrix and a rotation of 179.999999°),
+  an axis-and-angle slider, a validity check (det C, ε_orth = ‖CᵀC − I‖_F, ε_det), any of the three rules or the naive
+  "always q4 first" for comparison, the reconstructed matrix C(q), and the original and converted attitude side by side
+  in 3D;
+- an algorithm explorer that shows every step of each rule on the same matrix, with a guided tour;
 - the pivot guarantee of each method (≥ ½ for max value and Shepperd, > √k/2 for the norm constraint);
-- derivations of the conversion formulas, of the 25 % shares and of the analytic 68.50 %, with a calculator for any k;
+- derivations of the 25 % shares and of the analytic 68.50 %, with a calculator for any k;
 - a 60° example worked by hand, "predict, then run" questions and a pitfalls box;
-- the real selector code next to each algorithm's pseudocode;
+- linked hover between the results table and the shares chart, and crosshair tooltips on the line charts;
+- a separate page on Euler angles and gimbal lock (`math.html`), which contrasts their singularity with the quaternion
+  conversion's choice of pivot;
 - a full Bulgarian version of the site (БГ button).
 
-The page has six parts: 00 Introduction → 01 Mathematical foundations (with the conventions in one box) →
-02 Interactive converter → 03 Algorithm explorer → 04 Numerical experiment (a comparison table, the run and its
-results, then selection and cost, numerical stability, imperfect matrices and quaternion continuity) → 05 Findings
-and references (conclusions, limitations, references, source code, glossary). A floating Contents panel lists every
-subsection. Optional depth is a folded panel labelled by its reader:
-**Enthusiast** (intuition, no background), **Student** (derivations, worked example, code) and
-**Expert** (numerics and engineering beyond the main question). A filter under the title hides a level; the choice is
-remembered.
+The main page has six parts: 00 Introduction → 01 Mathematical background (quaternions, rotation matrices, sign
+ambiguity, conventions) → 02 Conversion algorithms (the six steps, the three rules, a comparison table) → 03 Convert a
+matrix, step by step → 04 Numerical experiment (run and results, selection and cost, numerical stability, imperfect
+matrices, quaternion continuity) → 05 Conclusions (findings, limitations, references, source code, glossary). The top
+bar has four links (Learn, Convert, Experiment, Findings); a floating Contents panel lists every subsection. Optional
+depth is a folded panel marked **Basic** (intuition, worked examples, interactive studies) or **Advanced**
+(derivations, proofs, code and benchmarking detail). A filter in the top bar hides a level; the choice is remembered.
 
-For engineers, the Expert panels add:
+The Advanced and Basic panels in section 04 add:
 
 - sign jumps along a slew (q → −q where the selected set changes) and the q·q_prev continuity fix;
-- the accuracy study in single precision (float32) and a fitted error model c·u/q4² on the chart;
+- noisy matrices, with Markley's normalisation and Bar-Itzhack's optimal quaternion as estimation references;
+- the accuracy study in single precision (float32) and an empirical error model c·u/q4² fitted to the measurements;
 - a cost model: operation counts, expected and worst-case tests of the norm constraint, and the choice of k;
 - the branch-prediction speed test.
 
@@ -135,7 +138,7 @@ Compare methods within one implementation, not across them.
 - The DCM (eq. (4) on the site) is the coordinate-transformation (passive) matrix: `C r = q⁻¹ r q`. Rotating a vector,
   `q r q⁻¹`, uses `Cᵀ`. SciPy's `as_matrix()` returns `Cᵀ`. The diagonal is the same, so the selection
   results do not depend on the convention.
-- Equations are numbered (1)–(15) in the order section 01 (Mathematical foundations) shows them.
+- Equations are numbered (1)–(15) in the order sections 01 and 02 show them.
 
 ## Sources
 
@@ -149,9 +152,10 @@ and Dynamics 23 (2000), 1085–1087.
 ## Project layout
 
 ```
-src/core/      math: RNG, rotations, conversion formulas, selectors, theory, batch benchmark, stability study
+src/core/      math: RNG, rotations, Euler angles, conversion formulas, selectors, theory, batch benchmark, stability study
 src/worker/    web worker that runs the 1M-sample benchmark off the main thread
 src/ui/        page sections: theory, converter and explorer, results, charts, findings, navigation, export
+src/math.ts    the Euler-angle and gimbal-lock page (math.html)
 tests/         Vitest unit tests, including simulation vs analytic predictions
 e2e/           Playwright browser tests
 python/        SciPy reference implementation

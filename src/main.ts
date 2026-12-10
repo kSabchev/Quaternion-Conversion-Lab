@@ -16,6 +16,7 @@ import { renderInsights, renderSweepTable, setTableTimeMode, showResultsTable } 
 import { connectBatch, mountExplorer, refreshExplorer } from './ui/explorer';
 import { getStability, mountPrecisionToggle, updateStability } from './ui/stability';
 import type { Counts } from './core/batch';
+import type { MethodId } from './core/types';
 import { copyMarkdown, downloadChart, downloadCsv } from './ui/export';
 import { $, $$ } from './util/dom';
 import { L, applyStatic, getLang, onLangChange, setLang } from './i18n';
@@ -198,6 +199,28 @@ document.addEventListener('click', (e) => {
     void run();
   }
 });
+
+/* ---------------- results: linked hover between the table and the shares chart ---------------- */
+
+{
+  const table = $('#results-table');
+  let lastKey = '';
+  const hover = (set: number | null, method: MethodId | null) => {
+    const key = `${set}-${method}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    withCharts((c) => c.highlightShares(set, method));
+  };
+  table.addEventListener('pointerover', (e) => {
+    const t = e.target as HTMLElement;
+    const td = t.closest<HTMLElement>('td[data-set]');
+    const row = t.closest<HTMLElement>('tr[data-set-row]');
+    if (td) hover(Number(td.dataset.set), td.dataset.method as MethodId);
+    else if (row) hover(Number(row.dataset.setRow), null);
+    else hover(null, null);
+  });
+  table.addEventListener('pointerleave', () => hover(null, null));
+}
 
 /* ---------------- results: time toggle & export ---------------- */
 

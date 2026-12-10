@@ -55,12 +55,12 @@ export function renderTable(r: RunResult): string {
 
   const rows = SET_ROWS.map(
     ({ set, pivot }) => `
-    <tr>
+    <tr data-set-row="${set}">
       <th scope="row"><span class="th-inner" style="justify-content:flex-start"><span class="swatch" data-set="${set}"></span><span>${setLabel(set)} (${tex(pivot)})</span></span></th>
       ${METHODS.map((m) => {
         const p = pct(m, set);
         const ci = 1.96 * Math.sqrt((p * (1 - p)) / r.n);
-        return `<td title="${fmtPct(p)} ± ${fmtPct(ci, 3)} (${L(`95 % confidence, ${fmtInt(r.methods[m].counts[set])} of ${fmtInt(r.n)}`, `95 % доверителен интервал, ${fmtInt(r.methods[m].counts[set])} от ${fmtInt(r.n)}`)})" class="${top(m) === set && m === 'norm' ? 'is-top' : ''}">
+        return `<td data-set="${set}" data-method="${m}" title="${fmtPct(p)} ± ${fmtPct(ci, 3)} (${L(`95 % confidence, ${fmtInt(r.methods[m].counts[set])} of ${fmtInt(r.n)}`, `95 % доверителен интервал, ${fmtInt(r.methods[m].counts[set])} от ${fmtInt(r.n)}`)})" class="${top(m) === set && m === 'norm' ? 'is-top' : ''}">
           <span class="cell-bar"><span>${fmtPct(p)}</span>
             <span class="cell-bar__track" aria-hidden="true"><span class="cell-bar__fill" style="--sw:var(--m-${m});width:${(p * 100).toFixed(1)}%;display:block"></span></span>
           </span></td>`;
@@ -253,26 +253,11 @@ export function renderInsights(r: RunResult | null): void {
       <p class="big">${agree}</p>
       <p class="muted">${L('agreement on the current batch', 'съвпадение в текущата извадка')}</p>
       <p>${L(
-        `Shepperd's comparisons pick the largest ${tex('|q_i|')}, the same set as max value, without a square root.`,
-        `Сравненията на Шепърд избират най-големия ${tex('|q_i|')}, същия набор като максималната стойност, без корен квадратен.`,
+        `Shepperd's comparisons find the largest candidate without computing it, so the two pick the same set except on
+        exact ties. <a href="#a-same">The proof is in section 02.</a>`,
+        `Сравненията на Шепърд намират най-големия кандидат, без да го изчисляват, така че двете избират един и същ набор
+        освен при точно равенство. <a href="#a-same">Доказателството е в раздел 02.</a>`,
       )}</p>
-      ${extra(
-        'student',
-        L('Proof', 'Доказателство'),
-        `<p>${L(
-          "Substituting the DCM formula (eq. 4, section 01) into Shepperd's tests turns each comparison of diagonal elements into a comparison of squared components:",
-          'Ако в проверките на Шепърд се замести формулата за матрицата (ур. 4, раздел 01), всяко сравнение на диагонални елементи става сравнение на квадрати на компоненти:',
-        )}</p>
-        ${dtex('\\operatorname{Tr}(C) - c_{11} = c_{22} + c_{33} = 2\\,(q_4^2 - q_1^2)')}
-        ${dtex('c_{11} - c_{22} = 2\\,(q_1^2 - q_2^2)')}
-        <p>${L(
-          `So Shepperd picks the largest ${tex('|q_i|')}, like max value, using only comparisons. By symmetry each set gets
-          ${tex('\\tfrac14')} of uniformly random rotations. The two differ only on exact ties (see the 90° preset in the converter, section 02).`,
-          `Значи Шепърд избира най-големия ${tex('|q_i|')}, както максималната стойност, само със сравнения. От симетрията всеки
-          набор получава ${tex('\\tfrac14')} от равномерно случайните завъртания. Двата метода се различават само при точно
-          равенство (вижте примера „90° около x“ в преобразувателя, раздел 02).`,
-        )}</p>`,
-      )}
     </article>
     <article class="card insight">
       <h3>${L(`Norm constraint favours ${tex('q_4')}`, `Ограничението по норма предпочита ${tex('q_4')}`)}</h3>
@@ -285,7 +270,7 @@ export function renderInsights(r: RunResult | null): void {
         остатъкът: ${fmtPct(p[1])}, ${fmtPct(p[2])} и ${fmtPct(p[3])}.`,
       )}</p>
       ${extra(
-        'student',
+        'advanced',
         L('Derivation', 'Извеждане'),
         `<p>${L(
           `Set 1 wins whenever ${tex('|q_4| > a = \\sqrt{k}/2 = ' + a.toFixed(3))}. One component of a uniform point on the
@@ -295,8 +280,8 @@ export function renderInsights(r: RunResult | null): void {
         )}</p>
         ${dtex(L('P(\\text{set 1})', 'P(\\text{набор 1})') + ' = 1 - \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big)')}
         <p>${L(
-          'The full derivation of all four shares is in section 01 → Go deeper.',
-          'Пълното извеждане на четирите дяла е в раздел 01 → „Задълбочете се“.',
+          'The derivation of all four shares is in the panel under the guarantees above.',
+          'Извеждането на четирите дяла е в панела под гаранциите по-горе.',
         )}</p>`,
       )}
     </article>
@@ -311,7 +296,7 @@ export function renderInsights(r: RunResult | null): void {
         максималната стойност.`,
       )}</p>
       ${extra(
-        'student',
+        'advanced',
         L('Proof', 'Доказателство'),
         `<p>${L('Adding the four diagonal terms gives', 'Събирането на четирите диагонални члена дава')}</p>
         ${dtex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}
@@ -355,7 +340,7 @@ function costPanel(r: RunResult | null, k: number): string {
     )}</p>`;
   }
   return extra(
-    'expert',
+    'advanced',
     L(
       'Cost model: operation counts, expected tests and the choice of k',
       'Модел на разходите: брой операции, очакван брой проверки и изборът на k',
@@ -508,7 +493,7 @@ function renderSpeed(r: RunResult, pSet1: number): string {
       `<tr><td>${nameL(m)}</td><td>${fmtMs(bt[m].shuffledMs.median)}</td><td>${fmtMs(bt[m].sortedMs.median)}</td><td>${speedup(m).toFixed(2)}×</td></tr>`,
   ).join('');
   return extra(
-    'expert',
+    'advanced',
     L(
       'Speed: which method is fastest here, and why (a branch-prediction test)',
       'Скорост: кой метод е най-бърз тук и защо (тест за предсказване на разклонения)',

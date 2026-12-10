@@ -2,29 +2,27 @@ import { L, onLangChange } from '../i18n';
 import { $$ } from '../util/dom';
 
 /**
- * Optional deep-dives. The core path (Problem → Results) stays visible; everything else is a collapsed panel
- * labelled with the reader it is written for:
- *   enthusiast — no background needed; intuition, pictures, questions
- *   student    — derivations, worked examples, code; the level of the course
- *   expert     — engineering and numerical detail beyond the main question
- * A filter at the top of the page shows or hides each level; the choice is remembered.
+ * Optional deep-dives. The main path stays visible; everything else is a collapsed panel labelled with the
+ * reader it is written for:
+ *   basic    — no background needed: intuition, pictures, worked examples, interactive studies
+ *   advanced — derivations, proofs, code and benchmarking detail
+ * A filter in the top bar shows or hides each level; the choice is remembered.
  */
 
-export type Level = 'enthusiast' | 'student' | 'expert';
-export const LEVELS: readonly Level[] = ['enthusiast', 'student', 'expert'];
+export type Level = 'basic' | 'advanced';
+export const LEVELS: readonly Level[] = ['basic', 'advanced'];
 
 const NAMES: Record<Level, () => string> = {
-  enthusiast: () => L('Enthusiast', 'Любител'),
-  student: () => L('Student', 'Студент'),
-  expert: () => L('Expert', 'Експерт'),
+  basic: () => L('Basic', 'Основно'),
+  advanced: () => L('Advanced', 'Напреднало'),
 };
 
-const BARS: Record<Level, number> = { enthusiast: 1, student: 2, expert: 3 };
+const BARS: Record<Level, number> = { basic: 1, advanced: 2 };
 
-/** Three small bars, filled up to the level: readable without colour. */
+/** Two small bars, filled up to the level: readable without colour. */
 function bars(level: Level): string {
   const n = BARS[level];
-  return `<svg class="lvl__bars" viewBox="0 0 12 12" aria-hidden="true">${[0, 1, 2]
+  return `<svg class="lvl__bars" viewBox="0 0 8 12" aria-hidden="true">${[0, 1]
     .map(
       (i) =>
         `<rect x="${i * 4.2}" y="${8 - i * 3}" width="3" height="${4 + i * 3}" rx="1" ${i < n ? '' : 'class="off"'}/>`,
@@ -80,7 +78,7 @@ export function upgradeStaticExtras(root: ParentNode = document): void {
 
 /* ------------------------------ filter ------------------------------ */
 
-const KEY = 'qcl-levels';
+const KEY = 'qcl-levels2';
 
 function loadShown(): Set<Level> {
   try {

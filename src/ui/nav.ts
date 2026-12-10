@@ -2,8 +2,8 @@ import { $, $$, escapeHtml } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 
 /**
- * Navigation: the grouped top menu (Learn / Convert / Experiment), the floating table of contents with
- * scroll-spy, and closing menus after a jump.
+ * Navigation: four top links (Learn / Convert / Experiment / Findings), the floating table of contents with
+ * every subsection and scroll-spy, and closing menus after a jump.
  */
 
 const sections = () => $$('main > section.slide');
@@ -44,25 +44,22 @@ function renderToc(): void {
   markActive();
 }
 
+const GROUP: Record<string, string> = {
+  theory: 'learn',
+  algorithms: 'learn',
+  converter: 'convert',
+  experiment: 'experiment',
+  findings: 'findings',
+};
+
 let activeId = '';
 let activeSection = '';
 
 function markActive(): void {
   $$('#toc-panel a').forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${activeId}`));
-  // the top menu highlights the group that contains the current section
-  const group =
-    activeSection === 'theory' || activeSection === 'explorer'
-      ? 'learn'
-      : activeSection === 'converter'
-        ? 'convert'
-        : activeSection === 'experiment' || activeSection === 'findings'
-          ? 'experiment'
-          : '';
-  $$('.topnav [data-group]').forEach((g) => g.classList.toggle('is-active', g.dataset.group === group));
-  $$('.topnav .navgroup__menu a, .mobile-nav a').forEach((a) => {
-    const href = a.getAttribute('href')!.slice(1);
-    a.classList.toggle('is-active', href === activeSection || href === activeId);
-  });
+  // The top links highlight the part of the page that contains the current section.
+  const group = GROUP[activeSection] ?? '';
+  $$('.topnav a, .mobile-nav a').forEach((a) => a.classList.toggle('is-active', a.dataset.group === group));
 }
 
 /** Scroll-spy: the last heading above 30 % of the viewport is the current one. */
@@ -115,28 +112,13 @@ export function mountNav(): void {
     if ((e.target as HTMLElement).closest('a')) setTocOpen(false);
   });
 
-  const groups = $$('.navgroup') as HTMLDetailsElement[];
-  // Only one group menu is open at a time.
-  groups.forEach((g) =>
-    g.addEventListener('toggle', () => {
-      if (g.open) groups.forEach((o) => o !== g && (o.open = false));
-    }),
-  );
-  const closeAll = () => {
-    groups.forEach((g) => (g.open = false));
-    setTocOpen(false);
-  };
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    if (t.closest('.navgroup__menu a')) closeAll();
-    else {
-      if (!t.closest('.navgroup')) groups.forEach((g) => (g.open = false));
-      if (!t.closest('#toc')) setTocOpen(false);
-    }
+    if (!t.closest('#toc')) setTocOpen(false);
     // The phone section menu closes after a jump.
     if (t.closest('.mobile-nav a')) ($('.mobile-nav') as HTMLDetailsElement).open = false;
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAll();
+    if (e.key === 'Escape') setTocOpen(false);
   });
 }

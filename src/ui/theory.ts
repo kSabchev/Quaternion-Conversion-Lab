@@ -11,8 +11,8 @@ import type { Quat } from '../core/types';
 import selectorsSource from '../core/selectors.ts?raw';
 
 /**
- * Static content: section 01 (mathematical foundations) and the three selection rules shown in section 03.
- * Equations are numbered (1)-(15) in the order section 01 shows them.
+ * Static content: section 01 (mathematical background), section 02 (conversion algorithms) and the theory parts of
+ * section 04. Equations are numbered (1)-(15) in the order sections 01 and 02 show them.
  */
 
 const pivotOf = { 1: 'q_4', 2: 'q_1', 3: 'q_2', 4: 'q_3' } as const;
@@ -71,7 +71,7 @@ function codeOf(name: 'selectMax' | 'selectShepperd' | 'selectNorm'): string {
   const m = selectorsSource.match(new RegExp(`(?:/\\*\\*[^]*?\\*/\\n)?export function ${name}\\([^]*?\\n}\\n`));
   const src = m ? m[0].trim() : `// ${name} not found`;
   return extra(
-    'student',
+    'advanced',
     L('The code behind it', 'Кодът зад него'),
     `<pre class="code"><code>${escapeHtml(src)}</code></pre>
     <p class="extra__foot"><a href="${REPO}/src/core/selectors.ts" target="_blank" rel="noopener">${L(
@@ -86,7 +86,7 @@ const MIN = () => L('min', 'мин.');
 
 function plainWordsPanel(): string {
   return extra(
-    'enthusiast',
+    'basic',
     L('In plain words: what a quaternion is', 'С прости думи: какво е кватернион'),
     L(
       `<p>Every rotation in 3D can be described as <em>one turn by an angle ${tex('\\theta')} about one axis</em>. A quaternion
@@ -96,7 +96,7 @@ function plainWordsPanel(): string {
         <li>${tex('(q_1, q_2, q_3)')} points along the <strong>axis</strong>, scaled by ${tex('\\sin(\\theta/2)')}.</li>
       </ul>
       <p>The four numbers always have length 1. Going from the 3×3 matrix back to these four numbers means taking one square
-      root and three divisions, and dividing by a number near zero is where it can go wrong. The converter in section 02
+      root and three divisions, and dividing by a number near zero is where it can go wrong. The converter in section 03
       turns a small satellite to any matrix you enter and shows the four numbers.</p>`,
       `<p>Всяко завъртане в 3D може да се опише като <em>едно завъртане на ъгъл ${tex('\\theta')} около една ос</em>.
       Кватернионът съхранява точно това в четири числа:</p>
@@ -105,7 +105,7 @@ function plainWordsPanel(): string {
         <li>${tex('(q_1, q_2, q_3)')} сочи по <strong>оста</strong>, умножена по ${tex('\\sin(\\theta/2)')}.</li>
       </ul>
       <p>Четирите числа винаги имат дължина 1. Връщането от матрицата 3×3 към тях изисква един корен квадратен и три деления,
-      а деленето на число близо до нула е мястото, където нещата могат да се объркат. Преобразувателят в раздел 02
+      а деленето на число близо до нула е мястото, където нещата могат да се объркат. Преобразувателят в раздел 03
       завърта малък спътник според въведената матрица и показва четирите числа.</p>`,
     ),
     { meta: `1 ${MIN()}` },
@@ -114,7 +114,7 @@ function plainWordsPanel(): string {
 
 function conventionPanel(): string {
   return extra(
-    'expert',
+    'basic',
     L('Passive or active matrix: an example', 'Пасивна или активна матрица: пример'),
     L(
       `<p>${tex('C')} transforms <em>coordinates</em> (a ${term('passive', 'passive')} matrix): ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}
@@ -135,7 +135,7 @@ function conventionPanel(): string {
 
 function derivationPanel(): string {
   return extra(
-    'student',
+    'advanced',
     L('Derivation: from eq. (4) to (5)–(15)', 'Извеждане: от уравнение (4) до (5)–(15)'),
     `<p>${L(
       `Write ${tex('S = q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1')} (eq. 3) and read the diagonal of eq. (4):`,
@@ -175,7 +175,7 @@ function derivationPanel(): string {
 
 function guaranteesPanel(): string {
   return extra(
-    'student',
+    'advanced',
     L('Why every method is safe: the pivot guarantee', 'Защо всеки метод е безопасен: гаранцията за опорния компонент'),
     `<div class="grid-2">
       <article class="card guarantee" data-method="max">
@@ -206,13 +206,13 @@ function guaranteesPanel(): string {
     </div>
     <p>${L(
       `<strong>How this connects to the results.</strong> The rounding error of a conversion grows roughly like
-      ${tex('1/q_\\text{pivot}^2')} (see the accuracy chart in section 04). A pivot of at least 0.5 or 0.25 therefore costs at
+      ${tex('1/q_\\text{pivot}^2')} (see the accuracy chart under Numerical stability). A pivot of at least 0.5 or 0.25 therefore costs at
       most a factor of about 4 or 16 over the best case: still at machine precision. Always starting from ${tex('q_4')} has no
       such floor. The guarantee also explains the shares: max value and Shepperd must find the <em>largest</em> component,
       which by symmetry is each one 25 % of the time; the norm constraint accepts ${tex('q_4')} whenever ${tex('|q_4| > 0.25')},
       which happens 68.5 % of the time.`,
       `<strong>Връзка с резултатите.</strong> Грешката от закръгляне при преобразуването расте приблизително като
-      ${tex('1/q_\\text{pivot}^2')} (вижте графиката за точността в раздел 04). Опорен компонент поне 0.5 или 0.25 струва
+      ${tex('1/q_\\text{pivot}^2')} (вижте графиката за точността в „Числена устойчивост“). Опорен компонент поне 0.5 или 0.25 струва
       най-много около 4 или 16 пъти спрямо най-добрия случай: все още на машинната точност. Ако винаги се започва от
       ${tex('q_4')}, такава долна граница няма. Гаранцията обяснява и дяловете: максималната стойност и Шепърд трябва да
       намерят <em>най-големия</em> компонент, а от симетрията това е всеки от тях в 25 % от случаите; ограничението по
@@ -246,7 +246,7 @@ function sharesPanel(): string {
   const inner = (2 / Math.PI) * (a * Math.sqrt(1 - a * a) + Math.asin(a));
   const inPct = `${(100 * inner).toFixed(2)}\\,\\%`;
   return extra(
-    'student',
+    'advanced',
     L('Derivation: why 25 % each, and where 68.50 % comes from', 'Извеждане: защо по 25 % и откъде идват 68.50 %'),
     `<p>${L(
       `<strong>25 % for max value and Shepperd.</strong> A uniformly random rotation is made from four independent,
@@ -291,8 +291,8 @@ function sharesPanel(): string {
       <div id="share-calc-result">${calculatorHtml(0.25)}</div>
     </div>
     <p class="extra__foot">${L(
-      'The results in section 04 test the simulated shares against these formulas (χ² test), and the k-sweep chart there compares all four for every k.',
-      'Резултатите в раздел 04 проверяват симулираните дялове спрямо тези формули (χ² тест), а графиката по k там сравнява и четирите за всяко k.',
+      'The results test the simulated shares against these formulas (χ² test), and the k-sweep chart below compares all four for every k.',
+      'Резултатите проверяват симулираните дялове спрямо тези формули (χ² тест), а графиката по k по-долу сравнява и четирите за всяко k.',
     )}</p>`,
     { meta: L('interactive', 'интерактивно') },
   );
@@ -320,7 +320,7 @@ function workedPanel(): string {
       `\\begin{aligned} ${name} &= \\frac{${num}}{4q_4} \\\\ &= \\frac{${f5(a)} - (${f5(b)})}{${f5(4 * q4)}} = ${f5(v)} \\end{aligned}`,
     );
   return extra(
-    'student',
+    'basic',
     L('Worked example: a 60° rotation, by hand', 'Решен пример: завъртане на 60°, на ръка'),
     `<ol class="worked__steps">
       <li><p>${L(
@@ -358,10 +358,10 @@ function workedPanel(): string {
         ${solve('q_3', 'c_{12} - c_{21}', c12, c21, q3)}</li>
       <li><p>${L(
         `<strong>Check.</strong> The result equals the normalised starting quaternion, and
-        ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Try the same rotation in the converter (section 02)
+        ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Try the same rotation in the converter (section 03)
         with the axis-and-angle controls, or type the matrix into the grid.`,
         `<strong>Проверка.</strong> Резултатът съвпада с нормализирания начален кватернион и
-        ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Опитайте същото завъртане в преобразувателя (раздел 02)
+        ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Опитайте същото завъртане в преобразувателя (раздел 03)
         с контролите за ос и ъгъл или въведете матрицата в таблицата.`,
       )}</p></li>
     </ol>`,
@@ -387,7 +387,7 @@ norm_set = np.argmax(T > k, axis=1) + 1              # first term above k
 for s in range(1, 5):
     print(s, f"{np.mean(max_set == s):.2%}", f"{np.mean(norm_set == s):.2%}")`;
   return extra(
-    'student',
+    'advanced',
     L('Reproduce it in Python (SciPy)', 'Възпроизведете го на Python (SciPy)'),
     `<p>${L(
       `The same experiment in a few lines of NumPy. The full reference, with timings and a statistical comparison against a
@@ -402,7 +402,7 @@ for s in range(1, 5):
 
 function haarPanel(): string {
   return extra(
-    'expert',
+    'advanced',
     L('How “uniformly random” rotations are generated', 'Как се генерират „равномерно случайни“ завъртания'),
     `<p>${L(
       `"Uniformly random" means distributed according to the ${term('haar', 'Haar measure')} on the rotation group SO(3): the
@@ -424,7 +424,7 @@ function haarPanel(): string {
 
 function pitfallsPanel(): string {
   return extra(
-    'student',
+    'basic',
     L('Common pitfalls', 'Чести грешки'),
     L(
       `<ul class="pitfalls">
@@ -484,67 +484,9 @@ export function eqRow(latex: string, num: string): string {
 
 export const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v10H9z M5 15V5h10" /></svg>';
 
-/** The conventions box at the top of section 01; other sections link to it. */
 const row = (dt: string, dd: string) => `<dt>${dt}</dt><dd>${dd}</dd>`;
 
-function conventionsBox(): string {
-  return `
-  <aside class="card conventions" id="conventions" aria-labelledby="conventions-title">
-    <h3 id="conventions-title">${L('Conventions used on this site', 'Конвенции в този сайт')}</h3>
-    <dl>
-      ${row(
-        L('Quaternion order', 'Ред на компонентите'),
-        L(
-          `Scalar last: ${tex('q = (q_1, q_2, q_3, q_4) = (x, y, z, w)')}, with ${tex('q_4 = \\cos(\\theta/2)')}.`,
-          `Скаларът накрая: ${tex('q = (q_1, q_2, q_3, q_4) = (x, y, z, w)')}, като ${tex('q_4 = \\cos(\\theta/2)')}.`,
-        ),
-      )}
-      ${row(
-        L('Multiplication', 'Умножение'),
-        L(`Hamilton: ${tex('i^2 = j^2 = k^2 = ijk = -1')}.`, `На Хамилтън: ${tex('i^2 = j^2 = k^2 = ijk = -1')}.`),
-      )}
-      ${row(
-        L('Rotation matrix', 'Матрица на завъртане'),
-        L(
-          `Passive: ${tex('C')} maps the coordinates of a vector in the reference (inertial) frame to its coordinates in
-          the body frame, ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}. Rotating the vector itself uses ${tex('C^{\\mathsf T}')}.`,
-          `Пасивна: ${tex('C')} превръща координатите на вектор в отправната (инерциалната) система в координатите му в
-          системата на тялото, ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}. Завъртането на самия вектор използва
-          ${tex('C^{\\mathsf T}')}.`,
-        ),
-      )}
-      ${row(
-        L('Matrix elements', 'Елементи'),
-        L(
-          `${tex('c_{mn}')} is row ${tex('m')}, column ${tex('n')}; matrices are entered and stored row by row.`,
-          `${tex('c_{mn}')} е ред ${tex('m')}, стълб ${tex('n')}; матриците се въвеждат и пазят ред по ред.`,
-        ),
-      )}
-      ${row(
-        L('Sign', 'Знак'),
-        L(
-          `${tex('q')} and ${tex('-q')} are the same rotation; every equation set returns its first component positive.`,
-          `${tex('q')} и ${tex('-q')} са едно и също завъртане; всеки набор уравнения връща първия си компонент положителен.`,
-        ),
-      )}
-      ${row(
-        L('Precision', 'Точност'),
-        L(
-          'Double precision (float64) unless a chart says otherwise.',
-          'Двойна точност (float64), освен ако графиката не казва друго.',
-        ),
-      )}
-    </dl>
-    <p class="muted conventions__foot">${L(
-      `Another convention changes the order or the signs in the formulas, not the selection problem: the rules only read
-      the diagonal of ${tex('C')}, which is the same for ${tex('C')} and ${tex('C^{\\mathsf T}')}.`,
-      `Друга конвенция променя реда или знаците във формулите, но не и задачата за избора: правилата четат само
-      диагонала на ${tex('C')}, а той е един и същ за ${tex('C')} и ${tex('C^{\\mathsf T}')}.`,
-    )}</p>
-  </aside>`;
-}
-
-/** Small chip that names the conventions in force; placed next to every converter and explorer output. */
+/** Small chip that names the conventions in force; placed next to the converter output. */
 export function conventionChip(): string {
   return `<a class="chip conv-chip" href="#conventions" title="${L('Conventions used on this site', 'Конвенции в този сайт')}">${L(
     'scalar last · passive C · Hamilton',
@@ -555,13 +497,191 @@ export function conventionChip(): string {
 const sub = (id: string, num: string, en: string, bg: string) =>
   `<h3 class="subhead" id="${id}"><span class="subhead__num">${num}</span>${L(en, bg)}</h3>`;
 
-function renderTheory(): string {
-  const dcm = `C = \\begin{bmatrix}
+const prose = (en: string, bg: string) => `<div class="prose"><p>${L(en, bg)}</p></div>`;
+
+/* ------------------------------------------------------------------ */
+/* 01 Mathematical background                                           */
+/* ------------------------------------------------------------------ */
+
+function conventionsCard(): string {
+  return `
+  <div class="card conventions" id="conventions">
+    <dl>
+      ${row(
+        L('Quaternion order', 'Ред на компонентите'),
+        L(
+          `Scalar last: ${tex('q = (q_1, q_2, q_3, q_4) = (x, y, z, w)')}, with ${tex('q_4 = \\cos(\\theta/2)')}. Eigen,
+          MATLAB and many papers put the scalar first, ${tex('(w, x, y, z)')}.`,
+          `Скаларът накрая: ${tex('q = (q_1, q_2, q_3, q_4) = (x, y, z, w)')}, като ${tex('q_4 = \\cos(\\theta/2)')}.
+          Eigen, MATLAB и много статии слагат скалара първи, ${tex('(w, x, y, z)')}.`,
+        ),
+      )}
+      ${row(
+        L('Multiplication', 'Умножение'),
+        L(
+          `Hamilton: ${tex('i^2 = j^2 = k^2 = ijk = -1')}, so ${tex('ij = k')}. The JPL convention uses ${tex('ij = -k')};
+          its quaternion for the same matrix is the conjugate.`,
+          `На Хамилтън: ${tex('i^2 = j^2 = k^2 = ijk = -1')}, така че ${tex('ij = k')}. Конвенцията на JPL използва
+          ${tex('ij = -k')}; нейният кватернион за същата матрица е спрегнатият.`,
+        ),
+      )}
+      ${row(
+        L('Passive, not active', 'Пасивна, не активна'),
+        L(
+          `${tex('C')} changes <em>coordinates</em>: the same vector, seen from a rotated frame,
+          ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}. An active matrix moves the vector instead,
+          ${tex('q\\,\\mathbf{r}\\,q^{-1} = C^{\\mathsf T}\\mathbf{r}')}. SciPy's ${tex('\\texttt{as\\_matrix()}')} is active.`,
+          `${tex('C')} сменя <em>координатите</em>: същият вектор, гледан от завъртяна система,
+          ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}. Активната матрица вместо това премества вектора,
+          ${tex('q\\,\\mathbf{r}\\,q^{-1} = C^{\\mathsf T}\\mathbf{r}')}. ${tex('\\texttt{as\\_matrix()}')} в SciPy е активна.`,
+        ),
+      )}
+      ${row(
+        L('Direction', 'Посока'),
+        L(
+          `Inertial to body: ${tex('\\mathbf{r}_B = C\\,\\mathbf{r}_I')} gives the body-frame coordinates of a vector known in the
+          reference (inertial) frame. Body to inertial is the transpose, ${tex('\\mathbf{r}_I = C^{\\mathsf T}\\mathbf{r}_B')}.`,
+          `От инерциалната система към тялото: ${tex('\\mathbf{r}_B = C\\,\\mathbf{r}_I')} дава координатите в системата на
+          тялото на вектор, известен в отправната (инерциалната) система. Обратната посока е транспонираната,
+          ${tex('\\mathbf{r}_I = C^{\\mathsf T}\\mathbf{r}_B')}.`,
+        ),
+      )}
+      ${row(
+        L('Storage', 'Съхранение'),
+        L(
+          `${tex('c_{mn}')} is row ${tex('m')}, column ${tex('n')}. Matrices are entered and stored row by row:
+          ${tex('[c_{11}, c_{12}, c_{13}, c_{21}, \\dots, c_{33}]')}.`,
+          `${tex('c_{mn}')} е ред ${tex('m')}, стълб ${tex('n')}. Матриците се въвеждат и пазят ред по ред:
+          ${tex('[c_{11}, c_{12}, c_{13}, c_{21}, \\dots, c_{33}]')}.`,
+        ),
+      )}
+      ${row(
+        L('Precision', 'Точност'),
+        L(
+          'Double precision (float64), except where a chart says single (float32).',
+          'Двойна точност (float64), освен където графиката казва единична (float32).',
+        ),
+      )}
+    </dl>
+    <p class="muted conventions__foot">${L(
+      `None of these choices changes which component is picked first. The selection rules read only the diagonal of
+      ${tex('C')}, and the diagonal is the same for ${tex('C')} and ${tex('C^{\\mathsf T}')}, for a quaternion and its
+      conjugate, and for either storage order. They do change the formulas of the other three components, which is why
+      a mixed-up convention gives a valid-looking but wrong rotation.`,
+      `Нито един от тези избори не променя кой компонент се избира първи. Правилата за избор четат само диагонала на
+      ${tex('C')}, а той е един и същ за ${tex('C')} и ${tex('C^{\\mathsf T}')}, за кватерниона и спрегнатия му и за
+      двата реда на съхранение. Те обаче променят формулите за другите три компонента, затова смесените конвенции
+      дават завъртане, което изглежда валидно, но е грешно.`,
+    )}</p>
+  </div>`;
+}
+
+const DCM_TEX = `C = \\begin{bmatrix}
     q_4^2 + q_1^2 - q_2^2 - q_3^2 & 2(q_1q_2 + q_4q_3) & 2(q_1q_3 - q_4q_2) \\\\
     2(q_1q_2 - q_4q_3) & q_4^2 - q_1^2 + q_2^2 - q_3^2 & 2(q_2q_3 + q_4q_1) \\\\
     2(q_1q_3 + q_4q_2) & 2(q_2q_3 - q_4q_1) & q_4^2 - q_1^2 - q_2^2 + q_3^2
   \\end{bmatrix}`;
 
+function renderBackground(): string {
+  return `
+  <p class="section-lede">${L(
+    'Only what the conversion needs: the quaternion, its matrix, the properties of that matrix, the sign ambiguity and the conventions. Equations are numbered (1)–(15) across sections 01 and 02.',
+    'Само необходимото за преобразуването: кватернионът, матрицата му, свойствата на тази матрица, нееднозначността на знака и конвенциите. Уравненията са номерирани (1)–(15) в раздели 01 и 02.',
+  )}</p>
+
+  ${sub('f-quaternions', '1', 'Quaternions and the unit constraint', 'Кватерниони и условието за единична дължина')}
+  ${prose(
+    `A rotation by angle ${tex('\\theta')} about the unit axis ${tex('\\mathbf{r} = (x_0, y_0, z_0)')} is the unit
+    ${term('quaternion', 'quaternion')}`,
+    `Завъртане на ъгъл ${tex('\\theta')} около единичната ос ${tex('\\mathbf{r} = (x_0, y_0, z_0)')} е единичният
+    ${term('quaternion', 'кватернион')}`,
+  )}
+  <div class="eq-block">
+    ${eqRow('q = \\cos\\tfrac{\\theta}{2} + \\sin\\tfrac{\\theta}{2}\\,(x_0 i + y_0 j + z_0 k)', '1')}
+    ${eqRow('q = q_4 + q_1 i + q_2 j + q_3 k', '2')}
+    ${eqRow('q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1', '3')}
+  </div>
+  ${prose(
+    `${tex('q_4')} is the ${term('scalar', 'scalar part')} and sets the angle; ${tex('(q_1, q_2, q_3)')} is the vector part
+    and points along the axis. Eq. (3), the unit constraint, is what later guarantees that at least one component is
+    large.`,
+    `${tex('q_4')} е ${term('scalar', 'скаларната част')} и задава ъгъла; ${tex('(q_1, q_2, q_3)')} е векторната част и
+    сочи по оста. Ур. (3), условието за единична дължина, по-късно гарантира, че поне един компонент е голям.`,
+  )}
+  <div class="extras-stack">${plainWordsPanel()}</div>
+
+  ${sub('f-dcm', '2', 'From quaternion to rotation matrix', 'От кватерниона към матрицата на завъртане')}
+  ${prose(
+    `The quaternion gives the ${term('dcm', 'direction cosine matrix (DCM)')} directly:`,
+    `Кватернионът дава ${term('dcm', 'матрицата на направляващите косинуси (DCM)')} директно:`,
+  )}
+  <div class="eq-block">${eqRow(DCM_TEX, '4')}</div>
+  ${prose(
+    `Every element is a sum of products of two components. The diagonal contains only <em>squares</em>; the off-diagonal
+    elements contain <em>products of pairs</em>. Going from ${tex('q')} to ${tex('C')} is this one formula. Going back
+    means undoing it, which is the subject of section 02.`,
+    `Всеки елемент е сбор от произведения на два компонента. Диагоналът съдържа само <em>квадрати</em>, а
+    извъндиагоналните елементи — <em>произведения на двойки</em>. Преходът от ${tex('q')} към ${tex('C')} е тази една
+    формула. Обратният преход означава тя да се „развие“, което е темата на раздел 02.`,
+  )}
+
+  ${sub('f-matrices', '3', 'Properties of a rotation matrix', 'Свойства на матрицата на завъртане')}
+  ${prose(
+    `The columns of ${tex('C')} are unit vectors at right angles to each other, and ${tex('C')} does not mirror space:`,
+    `Стълбовете на ${tex('C')} са единични вектори, перпендикулярни един на друг, и ${tex('C')} не отразява
+    пространството огледално:`,
+  )}
+  <div class="eq-block">${dtex('C^{\\mathsf T} C = I, \\qquad \\det C = +1, \\qquad \\operatorname{Tr}(C) = 1 + 2\\cos\\theta')}</div>
+  ${prose(
+    `Nine numbers, three degrees of freedom. A matrix from sensors, from integrating angular rates or from rounded values
+    meets these conditions only approximately. Two numbers measure how far it is from a rotation (the
+    ${term('orthogonality', 'orthogonality error')} and the determinant error); both are about ${tex('10^{-16}')} for a
+    rotation computed in double precision:`,
+    `Девет числа, три степени на свобода. Матрица от сензори, от интегриране на ъглови скорости или със закръглени
+    стойности изпълнява тези условия само приблизително. Две числа измерват колко е далеч от завъртане
+    (${term('orthogonality', 'грешката на ортогоналност')} и грешката на детерминантата); и двете са около
+    ${tex('10^{-16}')} за завъртане, изчислено с двойна точност:`,
+  )}
+  <div class="eq-block">${dtex('\\varepsilon_\\text{orth} = \\lVert C^{\\mathsf T} C - I \\rVert_F, \\qquad \\varepsilon_\\text{det} = |\\det C - 1|')}</div>
+
+  ${sub('f-ambiguity', '4', 'Sign ambiguity: q and −q', 'Нееднозначност на знака: q и −q')}
+  ${prose(
+    `Every element of eq. (4) is a product of two components, so changing the sign of all four changes nothing:
+    ${tex('q')} and ${tex('-q')} describe the same rotation. Every rotation matrix has exactly two quaternions. This is why
+    the conversion may take the first component it computes as positive, and why two methods can return opposite signs
+    for the same matrix and both be right. For a sequence of attitudes the sign matters again: see Quaternion continuity
+    in section 04.`,
+    `Всеки елемент на ур. (4) е произведение на два компонента, така че смяната на знака и на четирите не променя
+    нищо: ${tex('q')} и ${tex('-q')} описват едно и също завъртане. Всяка матрица на завъртане има точно два
+    кватерниона. Затова преобразуването може да вземе първия изчислен компонент положителен и затова два метода могат
+    да върнат противоположни знаци за една и съща матрица и пак и двата да са верни. За поредица от ориентации знакът
+    отново има значение: вижте „Непрекъснатост на кватерниона“ в раздел 04.`,
+  )}
+
+  ${sub('f-conventions', '5', 'Conventions', 'Конвенции')}
+  ${prose(
+    'Formulas for rotations come in several conventions. This site uses one set throughout:',
+    'Формулите за завъртания съществуват в няколко конвенции. Сайтът използва навсякъде една и съща:',
+  )}
+  ${conventionsCard()}
+  <div class="extras-stack">${conventionPanel()}${pitfallsPanel()}</div>
+  <p class="more-math"><a href="math.html">${L(
+    'Further mathematics, outside the main question: Euler angles and gimbal lock →',
+    'Допълнителна математика, извън основния въпрос: ъгли на Ойлер и „заключване на кардана“ →',
+  )}</a></p>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* 02 Conversion algorithms                                             */
+/* ------------------------------------------------------------------ */
+
+const step = (n: number, en: string, bg: string) =>
+  `<h4 class="algo-step"><span class="algo-step__n">${L('Step', 'Стъпка')} ${n}</span>${L(en, bg)}</h4>`;
+
+const example = (en: string, bg: string) =>
+  `<div class="example"><span class="example__tag">${L('Example', 'Пример')}</span><div>${L(en, bg)}</div></div>`;
+
+function renderAlgorithms(): string {
   const setCards = SETS.map(
     (s) => `
     <article class="card set-card" data-set="${s.set}">
@@ -573,105 +693,94 @@ function renderTheory(): string {
 
   return `
   <p class="section-lede">${L(
-    'Everything the rest of the lab relies on, in six short steps. Equations are numbered (1)–(15); later sections refer to them.',
-    'Всичко, на което се опира останалата част от сайта, в шест кратки стъпки. Уравненията са номерирани (1)–(15); следващите раздели се позовават на тях.',
+    `The formulas for the conversion are standard. The hard part is deciding which of the four components to compute
+    first, because the other three are divided by it. This section follows one rotation through the six steps of the
+    conversion, then compares the three rules that make the decision.`,
+    `Формулите за преобразуването са стандартни. Трудната част е решението кой от четирите компонента да се изчисли
+    първи, защото другите три се делят на него. Разделът проследява едно завъртане през шестте стъпки на
+    преобразуването и след това сравнява трите правила, които вземат решението.`,
   )}</p>
-  ${conventionsBox()}
 
-  ${sub('f-matrices', '1', 'Rotation matrices', 'Матрици на завъртане')}
-  <div class="prose">
-    <p>${L(
-      `A rotation can be stored as a 3×3 ${term('dcm', 'direction cosine matrix (DCM)')} ${tex('C')} or as a unit
-      ${term('quaternion', 'quaternion')} ${tex('q')}. The matrix has nine numbers, but a rotation has only three degrees of
-      freedom. The columns of ${tex('C')} are unit vectors at right angles to each other, which ties the nine numbers
-      together, and the matrix must not mirror space:`,
-      `Завъртането може да се запише като ${term('dcm', 'матрица на направляващите косинуси (DCM)')} ${tex('C')} с размер
-      3×3 или като единичен ${term('quaternion', 'кватернион')} ${tex('q')}. Матрицата има девет числа, но завъртането има
-      само три степени на свобода. Стълбовете на ${tex('C')} са единични вектори, перпендикулярни един на друг, което
-      свързва деветте числа, а матрицата не трябва да отразява пространството огледално:`,
-    )}</p>
-  </div>
-  <div class="eq-block">${dtex('C^{\\mathsf T} C = I, \\qquad \\det C = +1')}</div>
-  <div class="prose">
-    <p>${L(
-      `A matrix read from sensors, integrated from angular rates or stored with rounded values meets these conditions
-      only approximately. Two numbers measure how far it is from a rotation (${term('orthogonality', 'orthogonality error')}
-      and determinant error):`,
-      `Матрица, получена от сензори, интегрирана от ъглови скорости или записана със закръглени стойности, изпълнява тези
-      условия само приблизително. Две числа измерват колко е далеч от завъртане (${term('orthogonality', 'грешка на ортогоналност')}
-      и грешка на детерминантата):`,
-    )}</p>
-  </div>
-  <div class="eq-block">${dtex('\\varepsilon_\\text{orth} = \\lVert C^{\\mathsf T} C - I \\rVert_F, \\qquad \\varepsilon_\\text{det} = |\\det C - 1|')}</div>
-  <div class="prose">
-    <p>${L(
-      `For a rotation computed in double precision both are about ${tex('10^{-16}')}. The conversion formulas below assume an
-      exact rotation. The converter in section 02 shows both numbers for any matrix you enter, and section 04 tests what
-      happens when they are not small.`,
-      `За завъртане, изчислено с двойна точност, и двете са около ${tex('10^{-16}')}. Формулите за преобразуване по-долу
-      предполагат точно завъртане. Преобразувателят в раздел 02 показва двете числа за всяка въведена матрица, а раздел 04
-      проверява какво става, когато те не са малки.`,
+  <div class="card running-example">
+    <p class="running-example__title">${L('Running example: half a turn about x', 'Пример през целия раздел: половин оборот около x')}</p>
+    ${dtex('\\theta = 180^\\circ,\\ \\mathbf{r} = (1, 0, 0): \\qquad q = (q_1, q_2, q_3, q_4) = (1, 0, 0, 0), \\qquad C = \\begin{bmatrix} 1 & 0 & 0 \\\\ 0 & -1 & 0 \\\\ 0 & 0 & -1 \\end{bmatrix}')}
+    <p class="muted">${L(
+      `Here ${tex('q_4 = \\cos 90^\\circ = 0')}: the rotation that breaks the obvious approach of always starting from
+      ${tex('q_4')}.`,
+      `Тук ${tex('q_4 = \\cos 90^\\circ = 0')}: завъртането, което проваля очевидния подход винаги да се започва от
+      ${tex('q_4')}.`,
     )}</p>
   </div>
 
-  ${sub('f-quaternions', '2', 'Quaternions', 'Кватерниони')}
-  ${plainWordsPanel()}
-  <div class="prose">
-    <p>${L(
-      `A rotation by angle ${tex('\\theta')} about the unit axis ${tex('\\mathbf{r} = (x_0, y_0, z_0)')} is the quaternion`,
-      `Завъртане на ъгъл ${tex('\\theta')} около единичната ос ${tex('\\mathbf{r} = (x_0, y_0, z_0)')} е кватернионът`,
-    )}</p>
-  </div>
-  <div class="eq-block">
-    ${eqRow('q = \\cos\\tfrac{\\theta}{2} + \\sin\\tfrac{\\theta}{2}\\,(x_0 i + y_0 j + z_0 k)', '1')}
-    ${eqRow('q = q_4 + q_1 i + q_2 j + q_3 k', '2')}
-    ${eqRow('q_1^2 + q_2^2 + q_3^2 + q_4^2 = 1, \\qquad i^2 = j^2 = k^2 = ijk = -1', '3')}
-  </div>
-  <div class="prose">
-    <p>${L(
-      `${tex('q_4')} is the ${term('scalar', 'scalar part')}: it sets the angle. ${tex('(q_1, q_2, q_3)')} is the vector part: it sets the
-      axis. The quaternion gives the rotation matrix directly:`,
-      `${tex('q_4')} е ${term('scalar', 'скаларната част')}: тя задава ъгъла. ${tex('(q_1, q_2, q_3)')} е векторната част: тя задава
-      оста. Кватернионът дава матрицата на завъртане директно:`,
-    )}</p>
-  </div>
-  <div class="eq-block">${eqRow(dcm, '4')}</div>
-  <div class="prose"><p>${L(
-    `Going from ${tex('q')} to ${tex('C')} is this one formula. Going back, from ${tex('C')} to ${tex('q')}, is the problem
-    the rest of the lab is about.`,
-    `Преходът от ${tex('q')} към ${tex('C')} е тази една формула. Обратният преход, от ${tex('C')} към ${tex('q')}, е
-    задачата, на която е посветена останалата част от сайта.`,
-  )}</p></div>
-  ${conventionPanel()}
+  ${sub('a-steps', '', 'The conversion in six steps', 'Преобразуването в шест стъпки')}
 
-  ${sub('f-conversion', '3', 'From matrix to quaternion', 'От матрицата към кватерниона')}
-  <div class="prose">
-    <p>${L(
-      `The diagonal of ${tex('C')} gives the <em>squares</em> of the components, so their signs are lost. The
-      ${term('trace', 'trace')} (the sum of the diagonal) depends only on ${tex('q_4')}:`,
-      `Диагоналът на ${tex('C')} дава <em>квадратите</em> на компонентите, така че знаците им се губят.
-      ${term('trace', 'Следата')} (сборът на диагонала) зависи само от ${tex('q_4')}:`,
-    )}</p>
-  </div>
-  <div class="eq-block">${eqRow('\\operatorname{Tr}(C) = c_{11} + c_{22} + c_{33} = 3q_4^2 - (q_1^2 + q_2^2 + q_3^2) = 4q_4^2 - 1', '5')}</div>
-  <div class="prose">
-    <p>${L(
-      "Adding and subtracting the diagonal elements in the other three useful ways isolates each component's square:",
-      'Събирането и изваждането на диагоналните елементи по другите три полезни начина отделя квадрата на всеки компонент:',
-    )}</p>
-  </div>
+  ${step(1, 'Calculate the four candidates', 'Изчислете четирите кандидата')}
+  ${prose(
+    `The ${term('trace', 'trace')} of eq. (4) depends only on ${tex('q_4')}; adding and subtracting the diagonal elements in
+    the other three ways isolates each of the other squares. Together, with eq. (3):`,
+    `${term('trace', 'Следата')} на ур. (4) зависи само от ${tex('q_4')}; събирането и изваждането на диагоналните
+    елементи по другите три начина отделя всеки от другите квадрати. Заедно, с ур. (3):`,
+  )}
+  <div class="eq-block">${eqRow('\\operatorname{Tr}(C) = c_{11} + c_{22} + c_{33} = 4q_4^2 - 1', '5')}</div>
   <div class="eq-block eq-grid">
     ${eqRow('4q_4^2 = 1 + c_{11} + c_{22} + c_{33}', '6')}
     ${eqRow('4q_1^2 = 1 + c_{11} - c_{22} - c_{33}', '7')}
     ${eqRow('4q_2^2 = 1 - c_{11} + c_{22} - c_{33}', '8')}
     ${eqRow('4q_3^2 = 1 - c_{11} - c_{22} + c_{33}', '9')}
   </div>
-  <div class="prose">
-    <p>${L(
-      `The off-diagonal elements give <em>products</em> of two components. Pairing ${tex('c_{mn}')} with ${tex('c_{nm}')}:`,
-      `Извъндиагоналните елементи дават <em>произведения</em> на два компонента. Съчетаване на ${tex('c_{mn}')} с ${tex('c_{nm}')}:`,
-    )}</p>
-  </div>
+  ${example(
+    `${tex('4q_4^2 = 1 + 1 - 1 - 1 = 0')}, ${tex('4q_1^2 = 1 + 1 + 1 + 1 = 4')}, ${tex('4q_2^2 = 1 - 1 - 1 + 1 = 0')},
+    ${tex('4q_3^2 = 1 - 1 + 1 - 1 = 0')}.`,
+    `${tex('4q_4^2 = 1 + 1 - 1 - 1 = 0')}, ${tex('4q_1^2 = 1 + 1 + 1 + 1 = 4')}, ${tex('4q_2^2 = 1 - 1 - 1 + 1 = 0')},
+    ${tex('4q_3^2 = 1 - 1 + 1 - 1 = 0')}.`,
+  )}
+
+  ${step(2, 'Read what each candidate says', 'Разчетете какво казва всеки кандидат')}
+  ${prose(
+    `Each candidate is four times the square of one component: it says how <em>large</em> that component is, not its sign.
+    By eq. (3) the four candidates always sum to 4, so the largest is at least 1 and its component is at least ½ in size.
+    A candidate near 0 marks a component near 0.`,
+    `Всеки кандидат е четири пъти квадрата на един компонент: той казва колко е <em>голям</em> компонентът, но не и
+    знака му. Според ур. (3) сборът на четирите кандидата винаги е 4, така че най-големият е поне 1, а неговият
+    компонент е поне ½ по големина. Кандидат близо до 0 означава компонент близо до 0.`,
+  )}
+  ${example(
+    `All of the rotation is in ${tex('q_1')}: the candidates are ${tex('(0, 4, 0, 0)')} for ${tex('(q_4, q_1, q_2, q_3)')}.`,
+    `Цялото завъртане е в ${tex('q_1')}: кандидатите са ${tex('(0, 4, 0, 0)')} за ${tex('(q_4, q_1, q_2, q_3)')}.`,
+  )}
+
+  ${step(3, 'Select the pivot', 'Изберете опорния компонент')}
+  ${prose(
+    `The component computed first is the ${term('pivot', 'pivot')}. The other three will be divided by ${tex('4\\times')}
+    the pivot, so a pivot near zero divides by almost nothing and magnifies every rounding error; a pivot of exactly zero
+    divides by zero. Choosing the pivot is the whole difference between the methods compared on this site.`,
+    `Компонентът, изчислен първи, е ${term('pivot', 'опорният')}. Другите три ще се делят на ${tex('4\\times')} опорния
+    компонент, така че опорен компонент близо до нула дели на почти нищо и усилва всяка грешка от закръгляне, а точно
+    нула означава делене на нула. Изборът на опорния компонент е цялата разлика между методите, сравнявани в сайта.`,
+  )}
+  ${example(
+    `Starting from ${tex('q_4')} would give ${tex('q_4 = \\tfrac12\\sqrt{0} = 0')} and then divide by ${tex('4q_4 = 0')}.
+    Taking the largest candidate, ${tex('4q_1^2 = 4')}, avoids the division by zero: the pivot is ${tex('q_1')}.`,
+    `Започването от ${tex('q_4')} би дало ${tex('q_4 = \\tfrac12\\sqrt{0} = 0')} и после делене на ${tex('4q_4 = 0')}.
+    Изборът на най-големия кандидат, ${tex('4q_1^2 = 4')}, избягва деленето на нула: опорният компонент е ${tex('q_1')}.`,
+  )}
+
+  ${step(4, 'Calculate the pivot', 'Изчислете опорния компонент')}
+  ${prose(
+    `The pivot is half the square root of its candidate. The sign of the root is free (section 01.4), so it is taken
+    positive.`,
+    `Опорният компонент е половината от корена на неговия кандидат. Знакът на корена е свободен (раздел 01.4), затова се
+    взема положителен.`,
+  )}
+  ${example(`${tex('q_1 = \\tfrac12\\sqrt{4} = 1')}.`, `${tex('q_1 = \\tfrac12\\sqrt{4} = 1')}.`)}
+
+  ${step(5, 'Calculate the other three components', 'Изчислете другите три компонента')}
+  ${prose(
+    `The off-diagonal elements come in pairs ${tex('c_{mn}, c_{nm}')}. Their difference isolates a product with
+    ${tex('q_4')}, their sum a product without it:`,
+    `Извъндиагоналните елементи идват по двойки ${tex('c_{mn}, c_{nm}')}. Разликата им отделя произведение с
+    ${tex('q_4')}, а сборът — произведение без него:`,
+  )}
   <div class="eq-block eq-grid">
     ${eqRow('4q_4q_1 = c_{23} - c_{32}', '10')}
     ${eqRow('4q_1q_2 = c_{12} + c_{21}', '13')}
@@ -680,141 +789,90 @@ function renderTheory(): string {
     ${eqRow('4q_4q_3 = c_{12} - c_{21}', '12')}
     ${eqRow('4q_2q_3 = c_{23} + c_{32}', '15')}
   </div>
-  <div class="prose">
-    <p>${L('So the standard conversion has two steps:', 'Затова стандартното преобразуване има две стъпки:')}</p>
-    <ol>
-      <li>${L(
-        `pick one component, the ${term('pivot', '<strong>pivot</strong>')}, and take it from its square root, one of (6)–(9);`,
-        `избира се един компонент, ${term('pivot', '<strong>опорният</strong>')}, и се изчислява чрез корен квадратен от едно от (6)–(9);`,
-      )}</li>
-      <li>${L(
-        `get the other three by dividing three of (10)–(15) by ${tex('4\\times')} the pivot.`,
-        `другите три се получават, като три от (10)–(15) се разделят на ${tex('4\\times')} опорния компонент.`,
-      )}</li>
-    </ol>
-  </div>
-  <div class="extras-stack">
-    ${derivationPanel()}
-    ${workedPanel()}
-  </div>
-
-  ${sub('f-selection', '4', 'Choosing the first component', 'Изборът на първия компонент')}
-  <div class="prose"><p>${L(
-    `Each choice of ${term('pivot', 'pivot')} gives one ${term('eqset', 'equation set')}. The colours below are used for the
-    equation sets throughout the site.`,
-    `Всеки избор на ${term('pivot', 'опорен компонент')} дава един ${term('eqset', 'набор уравнения')}. Цветовете по-долу
-    обозначават наборите уравнения в целия сайт.`,
-  )}</p></div>
+  ${prose(
+    `Each pivot uses the three products that contain it, divided by ${tex('4\\times')} the pivot. That gives four
+    ${term('eqset', 'equation sets')}, one per pivot; their colours are used throughout the site:`,
+    `Всеки опорен компонент използва трите произведения, които го съдържат, разделени на ${tex('4\\times')} него. Така се
+    получават четири ${term('eqset', 'набора уравнения')}, по един за всеки опорен компонент; цветовете им се използват в
+    целия сайт:`,
+  )}
   <div class="grid-4">${setCards}</div>
-  <div class="prose"><p>${L(
-    `For an exact rotation, every set whose pivot is not zero returns the same rotation. The sets differ in what rounding
-    does to them (next step), so a conversion needs a <strong>selection rule</strong>: a test on the four diagonal terms
-    that decides which set to use. This lab compares three rules, <em>max value</em>, <em>Shepperd's selection</em> and the
-    <em>norm constraint</em>, step by step in section 03 and on a million rotations in section 04.`,
-    `При точно завъртане всеки набор с ненулев опорен компонент връща едно и също завъртане. Наборите се различават по
-    това какво им причинява закръглянето (следващата стъпка), затова преобразуването има нужда от <strong>правило за
-    избор</strong>: проверка на четирите диагонални члена, която решава кой набор да се използва. Сайтът сравнява три
-    правила, <em>максимална стойност</em>, <em>изборът на Шепърд</em> и <em>ограничението по норма</em>, стъпка по стъпка в
-    раздел 03 и върху милион завъртания в раздел 04.`,
-  )}</p></div>
+  ${example(
+    `Set 2: ${tex('q_4 = \\frac{c_{23} - c_{32}}{4q_1} = \\frac{0 - 0}{4} = 0')},
+    ${tex('q_2 = \\frac{c_{12} + c_{21}}{4q_1} = 0')}, ${tex('q_3 = \\frac{c_{31} + c_{13}}{4q_1} = 0')}.`,
+    `Набор 2: ${tex('q_4 = \\frac{c_{23} - c_{32}}{4q_1} = \\frac{0 - 0}{4} = 0')},
+    ${tex('q_2 = \\frac{c_{12} + c_{21}}{4q_1} = 0')}, ${tex('q_3 = \\frac{c_{31} + c_{13}}{4q_1} = 0')}.`,
+  )}
 
-  ${sub('f-stability', '5', 'Numerical stability', 'Числена устойчивост')}
-  <div class="prose">
-    <p>${L(
-      `Every set divides by ${tex('4\\times')} its pivot. In floating point each matrix element carries a relative rounding
-      error of about the unit roundoff ${tex('u')}: ${tex('1.1 \\times 10^{-16}')} in double precision (float64),
-      ${tex('6.0 \\times 10^{-8}')} in single precision (float32). A small pivot, taken from a square root of a small sum,
-      has a large relative error, and the division passes it on to the other three components. The error of the result
-      grows roughly like`,
-      `Всеки набор дели на ${tex('4\\times')} своя опорен компонент. При изчисления с плаваща запетая всеки елемент на
-      матрицата носи относителна грешка от закръгляне от порядъка на единичната грешка ${tex('u')}: ${tex('1.1 \\times 10^{-16}')}
-      при двойна точност (float64) и ${tex('6.0 \\times 10^{-8}')} при единична (float32). Малкият опорен компонент, получен
-      като корен от малък сбор, има голяма относителна грешка, а делението я предава на другите три компонента. Грешката на
-      резултата расте приблизително като`,
-    )}</p>
-  </div>
-  <div class="eq-block">${dtex('\\text{error} \\approx \\frac{u}{q_\\text{pivot}^2}')}</div>
-  <div class="prose">
-    <p>${L(
-      `For a 180° rotation ${tex('q_4 = \\cos 90^\\circ = 0')}, so starting from ${tex('q_4')} fails completely; near 180° it
-      is merely inaccurate. Every equation set fails for some rotations. A rule that keeps the pivot away from zero keeps the
-      error at machine precision, but it has to inspect the matrix first, and that costs time on every conversion.
-      <strong>How much checking is enough</strong> is the question the three rules answer differently.`,
-      `При завъртане на 180° ${tex('q_4 = \\cos 90^\\circ = 0')}, така че започването от ${tex('q_4')} се проваля напълно;
-      близо до 180° то е просто неточно. Всеки набор уравнения се проваля за някои завъртания. Правило, което държи опорния
-      компонент далеч от нулата, запазва грешката на нивото на машинната точност, но трябва първо да провери матрицата, а
-      това струва време при всяко преобразуване. <strong>Колко проверка е достатъчна</strong> е въпросът, на който трите
-      правила отговарят различно.`,
-    )}</p>
-    <p>${L(
-      `<strong>Matrices that are not rotations.</strong> If ${tex('C^{\\mathsf T}C \\ne I')}, the equations no longer agree:
-      different sets return different quaternions, and none of them is the rotation closest to ${tex('C')}. If
-      ${tex('\\det C = -1')} the matrix is a reflection and no quaternion describes it. The converter flags such matrices.`,
-      `<strong>Матрици, които не са завъртания.</strong> Ако ${tex('C^{\\mathsf T}C \\ne I')}, уравненията вече не са
-      съгласувани: различните набори връщат различни кватерниони и нито един от тях не е завъртането, най-близко до
-      ${tex('C')}. Ако ${tex('\\det C = -1')}, матрицата е отражение и никой кватернион не я описва. Преобразувателят
-      отбелязва такива матрици.`,
-    )}</p>
-  </div>
-  <div class="extras-stack">${guaranteesPanel()}</div>
-
-  ${sub('f-ambiguity', '6', 'Quaternion ambiguity: q and −q', 'Нееднозначност: q и −q')}
-  <div class="prose">
-    <p>${L(
-      `Every element of eq. (4) is a product of two components, so changing the sign of all four changes nothing:
-      ${tex('q')} and ${tex('-q')} describe the same rotation. Every rotation matrix has exactly two valid quaternions, and
-      each equation set may take its pivot positive. Two rules that pick different sets can therefore return opposite signs
-      for the same matrix. Both answers are correct.`,
-      `Всеки елемент на ур. (4) е произведение на два компонента, така че смяната на знака и на четирите не променя нищо:
-      ${tex('q')} и ${tex('-q')} описват едно и също завъртане. Всяка матрица на завъртане има точно два валидни
-      кватерниона и всеки набор уравнения може да вземе опорния си компонент положителен. Затова две правила, които
-      избират различни набори, могат да върнат противоположни знаци за една и съща матрица. И двата отговора са верни.`,
-    )}</p>
-  </div>
-  <div class="callout">${L(
-    `<strong>Valid is not the same as continuous.</strong> In a sequence of attitudes, for example a slewing spacecraft, a
-    change of equation set between two samples can flip the output from ${tex('q')} to ${tex('-q')}. Each sample is still
-    correct, but interpolation, filtering and numerical derivatives of the sequence break. The usual fix keeps the sign
-    closer to the previous sample (${tex('q \\cdot q_\\text{prev} \\ge 0')}). It chooses between two equivalent
-    representations; it does not make any single estimate more accurate. Section 04 shows it on a slew.`,
-    `<strong>Валиден не означава непрекъснат.</strong> В поредица от ориентации, например при завъртащ се космически
-    апарат, смяна на набора уравнения между две извадки може да обърне резултата от ${tex('q')} на ${tex('-q')}. Всяка
-    извадка пак е вярна, но интерполацията, филтрирането и числените производни на поредицата се развалят. Обичайното
-    решение запазва знака, по-близък до предишната извадка (${tex('q \\cdot q_\\text{prev} \\ge 0')}). То избира между
-    две равностойни представяния; не прави нито една оценка по-точна. Раздел 04 го показва при завъртане.`,
-  )}</div>
-
-  <h3 class="subhead" id="f-deeper">${L('Go deeper', 'Задълбочете се')}</h3>
+  ${step(6, 'Normalise and verify', 'Нормализирайте и проверете')}
+  ${prose(
+    `For an exact rotation the result already has ${tex('|q| = 1')} up to rounding; dividing by ${tex('|q|')} removes the
+    rounding, and for a matrix that is not quite a rotation it is the minimum repair (section 04). The check is to put
+    ${tex('q')} back into eq. (4) and compare with ${tex('C')}.`,
+    `За точно завъртане резултатът вече има ${tex('|q| = 1')} до закръгляне; делението на ${tex('|q|')} премахва
+    закръглянето, а за матрица, която не е съвсем завъртане, е минималната поправка (раздел 04). Проверката е
+    ${tex('q')} да се постави обратно в ур. (4) и да се сравни с ${tex('C')}.`,
+  )}
+  ${example(
+    `${tex('q = (1, 0, 0, 0)')}, ${tex('|q| = 1')}. Eq. (4): ${tex('c_{11} = q_4^2 + q_1^2 - q_2^2 - q_3^2 = 1')},
+    ${tex('c_{22} = c_{33} = -1')}, all off-diagonal elements 0: the original ${tex('C')}.`,
+    `${tex('q = (1, 0, 0, 0)')}, ${tex('|q| = 1')}. Ур. (4): ${tex('c_{11} = q_4^2 + q_1^2 - q_2^2 - q_3^2 = 1')},
+    ${tex('c_{22} = c_{33} = -1')}, всички извъндиагонални елементи са 0: първоначалната ${tex('C')}.`,
+  )}
   <div class="extras-stack">
-    ${sharesPanel()}
-    ${pythonPanel()}
-    ${haarPanel()}
-    ${pitfallsPanel()}
-  </div>`;
+    ${workedPanel()}
+    ${derivationPanel()}
+  </div>
+
+  ${sub('a-rules', '', 'Three rules for choosing the pivot', 'Три правила за избор на опорния компонент')}
+  ${prose(
+    `Step 3 needs a rule. In the running example all three rules below pick ${tex('q_1')}; they differ on other
+    rotations, in how much they check and in how small a pivot they accept.`,
+    `Стъпка 3 има нужда от правило. В примера и трите правила по-долу избират ${tex('q_1')}; те се различават при други
+    завъртания — по това колко проверяват и колко малък опорен компонент приемат.`,
+  )}
+  ${rulesCards()}
+
+  ${sub('a-same', '', 'Max value and Shepperd choose the same pivot', 'Максималната стойност и Шепърд избират един и същ опорен компонент')}
+  ${prose(
+    `Shepperd's tests compare diagonal elements, but each comparison is a comparison of two candidates in disguise.
+    Subtracting eqs. (6)–(9):`,
+    `Проверките на Шепърд сравняват диагонални елементи, но всяко сравнение всъщност сравнява два кандидата.
+    Изваждане на ур. (6)–(9):`,
+  )}
+  <div class="eq-block">${dtex('\\begin{aligned} 4q_4^2 - 4q_1^2 &= 2(c_{22} + c_{33}) = 2\\,(\\operatorname{Tr} C - c_{11}) \\\\ 4q_1^2 - 4q_2^2 &= 2\\,(c_{11} - c_{22}) \\\\ 4q_2^2 - 4q_3^2 &= 2\\,(c_{22} - c_{33}) \\end{aligned}')}</div>
+  ${prose(
+    `So "${tex('\\operatorname{Tr} C > c_{11}')}" is exactly "${tex('4q_4^2 > 4q_1^2')}", and so on: Shepperd finds the
+    largest candidate with comparisons only, without computing the candidates. This holds for any matrix, since both
+    rules read only the diagonal. The two differ only on exact ties: max value keeps the first of equal candidates, while
+    Shepperd's strict tests move on to a later set. Both choices are equally good pivots. After the selection, all three
+    rules on this site use the same equations (step 5), so whenever they pick the same set they return the same
+    quaternion. The rules differ only in the work spent choosing.`,
+    `Така „${tex('\\operatorname{Tr} C > c_{11}')}“ е точно „${tex('4q_4^2 > 4q_1^2')}“ и т.н.: Шепърд намира
+    най-големия кандидат само със сравнения, без да изчислява кандидатите. Това важи за всяка матрица, защото и двете
+    правила четат само диагонала. Двете се различават само при точно равенство: максималната стойност запазва първия от
+    равните кандидати, а строгите проверки на Шепърд преминават към по-късен набор. И двата избора са еднакво добри.
+    След избора и трите правила в сайта използват едни и същи уравнения (стъпка 5), така че когато изберат един и същ
+    набор, връщат един и същ кватернион. Правилата се различават само по работата, вложена в избора.`,
+  )}
+
+  ${sub('a-compare', '', 'The three rules at a glance', 'Трите правила накратко')}
+  <div id="comparison"></div>`;
 }
 
-/** The three selection rules, shown at the top of section 03. */
-function renderRules(): string {
+/** The three selection rules with pseudocode and the real code. */
+function rulesCards(): string {
   return `
-  <h3 class="subhead" id="rules-title" style="margin-top:0">${L('The three selection rules', 'Трите правила за избор')}</h3>
-  <div class="prose"><p>${L(
-    `Each rule looks at the four diagonal terms ${tex('4q_4^2, 4q_1^2, 4q_2^2, 4q_3^2')} of eqs. (6)–(9) and picks an
-    equation set: set 1 starts from ${tex('q_4')}, set 2 from ${tex('q_1')}, set 3 from ${tex('q_2')}, set 4 from
-    ${tex('q_3')}. The colours of the three rules are used throughout the site.`,
-    `Всяко правило разглежда четирите диагонални члена ${tex('4q_4^2, 4q_1^2, 4q_2^2, 4q_3^2')} от ур. (6)–(9) и избира
-    набор уравнения: набор 1 започва от ${tex('q_4')}, набор 2 от ${tex('q_1')}, набор 3 от ${tex('q_2')}, набор 4 от
-    ${tex('q_3')}. Цветовете на трите правила се използват в целия сайт.`,
-  )}</p></div>
   <div class="grid-3">
     <article class="card algo" data-method="max">
       <h4>${L('Max value', 'Максимална стойност')}</h4>
       <p class="algo__src">${L('The direct approach', 'Прекият подход')}</p>
-<pre class="pseudo"><span class="cm"># evaluate all four terms</span>
+<pre class="pseudo"><span class="cm"># evaluate all four candidates</span>
 T = [4q₄², 4q₁², 4q₂², 4q₃²]
 <span class="kw">use</span> the set with the largest T</pre>
       ${algoNote(
-        `Always picks the largest pivot, so ${tex('4q^2 \\ge 1')}. Costs four sums and three comparisons.`,
-        `Винаги избира най-големия опорен компонент, така че ${tex('4q^2 \\ge 1')}. Струва четири събирания и три сравнения.`,
+        `Always picks the largest pivot, so ${tex('|q_\\text{pivot}| \\ge \\tfrac12')}. Costs four sums and three comparisons.`,
+        `Винаги избира най-големия опорен компонент, така че ${tex('|q_\\text{pivot}| \\ge \\tfrac12')}. Струва четири събирания и три сравнения.`,
       )}
       ${codeOf('selectMax')}
     </article>
@@ -831,8 +889,8 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
 <span class="kw">else</span>
   <span class="kw">use</span> set 4</pre>
       ${algoNote(
-        'Uses only comparisons of the diagonal elements. It always picks the same set as max value: <a href="#insight-shepperd">see the proof in section 04</a>.',
-        'Използва само сравнения на диагоналните елементи. Винаги избира същия набор като максималната стойност: <a href="#insight-shepperd">вижте доказателството в раздел 04</a>.',
+        'Only comparisons of diagonal elements, one to three tests. Picks the same set as max value (below).',
+        'Само сравнения на диагонални елементи, от една до три проверки. Избира същия набор като максималната стойност (по-долу).',
       )}
       ${codeOf('selectShepperd')}
     </article>
@@ -845,11 +903,10 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
 <span class="kw">else if</span> 4q₂² > k : <span class="kw">use</span> set 3
 <span class="kw">else if</span> 4q₃² > k : <span class="kw">use</span> set 4
 <span class="kw">else</span>
-  error
-<span class="cm"># pivot = √(4q²) / 2</span></pre>
+  error</pre>
       ${algoNote(
-        `Takes the <em>first</em> pivot that is large enough, not the largest. The pivot is ${tex('\\sqrt{4q^2}/2 = |q|')}.`,
-        `Взема <em>първия</em> достатъчно голям опорен компонент, а не най-големия. Опорният компонент е ${tex('\\sqrt{4q^2}/2 = |q|')}.`,
+        `Takes the <em>first</em> candidate above ${tex('k')}, not the largest, so ${tex('|q_\\text{pivot}| > \\sqrt{k}/2')}. Usually stops at the first test.`,
+        `Взема <em>първия</em> кандидат над ${tex('k')}, а не най-големия, така че ${tex('|q_\\text{pivot}| > \\sqrt{k}/2')}. Обикновено спира на първата проверка.`,
       )}
       ${codeOf('selectNorm')}
     </article>
@@ -858,6 +915,37 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
 
 const algoNote = (en: string, bg: string) =>
   `<p class="muted" style="font-size:.85rem;margin-top:.75rem">${L(en, bg)}</p>`;
+
+/* ------------------------------------------------------------------ */
+/* 04: the pivot guarantees (Selection and cost) and the method panels  */
+/* ------------------------------------------------------------------ */
+
+function renderGuarantees(): string {
+  return `
+  <div class="guarantees">
+    <div class="guarantee-box" data-method="max">
+      <p class="guarantee-box__who"><span class="swatch" data-method="max"></span><span class="swatch" data-method="shepperd"></span>${L('Max value and Shepperd', 'Максимална стойност и Шепърд')}</p>
+      ${dtex('|q_\\text{pivot}| \\ge \\tfrac12')}
+      <p class="muted">${L(
+        'The four candidates sum to 4, so the largest is at least 1.',
+        'Сборът на четирите кандидата е 4, така че най-големият е поне 1.',
+      )}</p>
+    </div>
+    <div class="guarantee-box" data-method="norm">
+      <p class="guarantee-box__who"><span class="swatch" data-method="norm"></span>${L('Norm constraint', 'Ограничение по норма')}</p>
+      ${dtex('|q_\\text{pivot}| > \\tfrac{\\sqrt{k}}{2}')}
+      <p class="muted">${L(
+        `It accepts the first candidate above ${tex('k')}: 0.25 for ${tex('k = 0.25')}. For ${tex('k < 1')} some candidate is always above ${tex('k')}, so the error branch never runs.`,
+        `То приема първия кандидат над ${tex('k')}: 0.25 при ${tex('k = 0.25')}. При ${tex('k < 1')} винаги има кандидат над ${tex('k')}, така че клонът „грешка“ никога не се изпълнява.`,
+      )}</p>
+    </div>
+  </div>
+  <div class="extras-stack">${guaranteesPanel()}${sharesPanel()}</div>`;
+}
+
+function renderMethodPanels(): string {
+  return `${haarPanel()}${pythonPanel()}`;
+}
 
 /** Re-render a container, keeping which panels were open. */
 function rerender(el: HTMLElement, html: string): void {
@@ -868,17 +956,22 @@ function rerender(el: HTMLElement, html: string): void {
   });
 }
 
-export function mountTheory(): void {
-  const body = $('#theory-body');
-  const rules = $('#rules-body');
-  rules.innerHTML = renderRules();
-  body.innerHTML = renderTheory();
+const VIEWS: [string, () => string][] = [
+  ['#theory-body', renderBackground],
+  ['#algorithms-body', renderAlgorithms],
+  ['#guarantees', renderGuarantees],
+  ['#method-panels', renderMethodPanels],
+];
+
+/** Fill sections 01 and 02 and the theory parts of section 04. `afterRender` runs after every render. */
+export function mountTheory(afterRender: () => void = () => {}): void {
+  for (const [sel, fn] of VIEWS) $(sel).innerHTML = fn();
   wireCalculator();
+  afterRender();
   onLangChange(() => {
-    rerender(rules, renderRules());
     // Keep the calculator's threshold across the re-render.
     const k = (document.getElementById('share-calc-k') as HTMLInputElement | null)?.value;
-    rerender(body, renderTheory());
+    for (const [sel, fn] of VIEWS) rerender($(sel), fn());
     const input = document.getElementById('share-calc-k') as HTMLInputElement | null;
     if (input && k) {
       input.value = k;
@@ -886,5 +979,6 @@ export function mountTheory(): void {
       $('#share-calc-result').innerHTML = calculatorHtml(Number(k));
     }
     wireCalculator();
+    afterRender();
   });
 }

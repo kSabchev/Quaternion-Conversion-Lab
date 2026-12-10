@@ -8,7 +8,7 @@ import { glossaryList } from './glossary';
 import { methodLabel } from './results';
 
 /**
- * The comparison table at the top of section 04 and the whole of section 05. Both start from theory and fill in
+ * The comparison table at the end of section 02 and the whole of section 05. Both start from theory and fill in
  * the simulated and measured values after a run.
  */
 

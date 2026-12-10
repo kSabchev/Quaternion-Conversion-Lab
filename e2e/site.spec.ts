@@ -166,9 +166,10 @@ test('Bulgarian: the foundations, the rules, the results and the language choice
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
   await expect(page.locator('#lang-toggle [data-lang-opt="bg"]')).toHaveClass(/is-current/);
   await expect(page.locator('#theory-title')).toHaveText('Математически основи');
-  await expect(page.locator('#rules-body')).toContainText('Трите правила за избор');
-  await expect(page.locator('#theory-body')).toContainText('Изборът на първия компонент');
-  await expect(page.locator('#conventions')).toContainText('Конвенции в този сайт');
+  await expect(page.locator('#algorithms-title')).toHaveText('Алгоритми за преобразуване');
+  await expect(page.locator('#algorithms-body')).toContainText('Три правила за избор на опорния компонент');
+  await expect(page.locator('#algorithms-body')).toContainText('Преобразуването в шест стъпки');
+  await expect(page.locator('#conventions')).toContainText('Ред на компонентите');
   await quickRun(page);
   await expect(page.locator('#results-summary')).toContainText('Отговорът в три реда');
   await expect(page.locator('#results-table')).toContainText('Набор 1');
@@ -177,8 +178,8 @@ test('Bulgarian: the foundations, the rules, the results and the language choice
   await page.reload();
   await expect(page.locator('#theory-title')).toHaveText('Математически основи');
   await page.locator('#lang-toggle').click();
-  await expect(page.locator('#theory-title')).toHaveText('Mathematical foundations');
-  await expect(page.locator('#theory-body')).toContainText('Choosing the first component');
+  await expect(page.locator('#theory-title')).toHaveText('Mathematical background');
+  await expect(page.locator('#algorithms-body')).toContainText('The conversion in six steps');
   expect(errors).toEqual([]);
 });
 
@@ -234,27 +235,27 @@ test('the three rules show their selector source code next to the pseudocode', a
 test('deep-dive panels are labelled by reader and the level filter hides them', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  const expert = page.locator('.extra[data-level="expert"]');
-  const n = await expert.count();
+  const advanced = page.locator('.extra[data-level="advanced"]');
+  const n = await advanced.count();
   expect(n).toBeGreaterThan(1);
   // every panel starts closed and carries its level chip
   await expect(page.locator('details.extra[open]')).toHaveCount(0);
-  await expect(page.locator('[data-level-count="expert"]')).toHaveText(String(n));
-  await expect(expert.first().locator('.lvl')).toHaveText(/Expert/i);
+  await expect(page.locator('[data-level-count="advanced"]')).toHaveText(String(n));
+  await expect(advanced.first().locator('.lvl')).toHaveText(/Advanced/i);
 
-  // hide the expert level from the reading-level menu: the panels go, and the choice survives a reload
+  // hide the advanced level from the reading-level menu: the panels go, and the choice survives a reload
   const openLevels = () => page.locator('#level-menu > summary').click();
   await openLevels();
-  const chip = page.locator('[data-level-toggle="expert"]');
+  const chip = page.locator('[data-level-toggle="advanced"]');
   await chip.click();
   await expect(chip).toHaveAttribute('aria-pressed', 'false');
-  await expect(expert.first()).toBeHidden();
+  await expect(advanced.first()).toBeHidden();
   await page.reload();
-  await expect(page.locator('[data-level-toggle="expert"]')).toHaveAttribute('aria-pressed', 'false');
-  await expect(expert.first()).toBeHidden();
+  await expect(page.locator('[data-level-toggle="advanced"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(advanced.first()).toBeHidden();
   await openLevels();
-  await page.locator('[data-level-toggle="expert"]').click();
-  await expect(expert.first()).toBeVisible();
+  await page.locator('[data-level-toggle="advanced"]').click();
+  await expect(advanced.first()).toBeVisible();
 
   // expand all opens every panel; the chart inside a panel that was closed gets a size
   await quickRun(page);
@@ -272,23 +273,24 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
 
   // Bulgarian names on the chips, also for panels written in index.html
   await page.locator('#lang-toggle').click();
-  await expect(page.locator('#insights-extras .lvl__name').first()).toHaveText('Студент');
+  await expect(page.locator('#insights-extras .lvl__name').first()).toHaveText('Основно');
   await expect(page.locator('#insights-extras .extra__title').first()).toContainText('дяловете');
   expect(errors).toEqual([]);
 });
 
-test('phone: run button on the first screen; the section menu jumps and closes', async ({ page }) => {
+test('phone: the first step is on the first screen; the section menu jumps and closes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  // the run button is on the first screen
-  const run = await page.locator('.hero [data-action="quick-run"]').boundingBox();
+  // the primary call to action is on the first screen
+  const run = await page.locator('.hero .btn--primary').boundingBox();
   expect(run!.y + run!.height).toBeLessThan(844);
   const menu = page.locator('.mobile-nav');
   await expect(menu).toBeVisible();
   await menu.locator('summary').click();
-  await menu.locator('a[href="#x-run"]').click();
+  await expect(menu.locator('a')).toHaveCount(4);
+  await menu.locator('a[href="#experiment"]').click();
   await expect(menu).not.toHaveAttribute('open', '');
-  await expect(page).toHaveURL(/#x-run$/);
+  await expect(page).toHaveURL(/#experiment$/);
 });
 
 test('sign-jump panel: the raw slew jumps at 270°, the fixed one does not', async ({ page }) => {
@@ -400,15 +402,17 @@ test('algorithm explorer: the pivot and the other three components, and the meth
   await expect(page.locator('.trace-card[data-method="shepperd"]')).toBeVisible();
 });
 
-test('navigation: grouped menu, contents panel and the comparison table after a run', async ({ page }) => {
+test('navigation: four top links, contents panel and the comparison table after a run', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  const learn = page.locator('.navgroup[data-group="learn"]');
-  await learn.locator('summary').click();
-  await learn.locator('a[href="#explorer"]').click();
-  await expect(page).toHaveURL(/#explorer$/);
-  await expect(learn).not.toHaveAttribute('open', '');
-  await expect(learn).toHaveClass(/is-active/);
+  const links = page.locator('.topnav a');
+  await expect(links).toHaveText(['Learn', 'Convert', 'Experiment', 'Findings']);
+  // the algorithms section belongs to Learn
+  await page.locator('.hero a[href="#algorithms"]').click();
+  await expect(page).toHaveURL(/#algorithms$/);
+  await expect(page.locator('.topnav a[data-group="learn"]')).toHaveClass(/is-active/);
+  await page.locator('.topnav a[data-group="convert"]').click();
+  await expect(page.locator('.topnav a[data-group="convert"]')).toHaveClass(/is-active/);
 
   await page.locator('#toc-toggle').click();
   const toc = page.locator('#toc-panel');
@@ -447,4 +451,67 @@ test('noisy-matrix table sorts by column and equations copy their LaTeX', async 
   const btn = page.locator('#theory .eq-row .copy-btn').first();
   await btn.click();
   await expect(btn).toHaveClass(/is-copied/);
+});
+
+test('converter: always starting from q4 fails at 180° and drifts near it; the 3D views compare', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  // exactly half a turn: set 1 divides by zero, and the right-hand view has nothing to draw
+  await page.locator('[data-preset="z180"]').click();
+  await page.locator('[data-conv-method="naive"]').click();
+  await expect(page.locator('#conv-result')).toContainText('divide by zero');
+  await expect(page.locator('#attitude-q')).toBeHidden();
+  await expect(page.locator('#attitude-q-empty')).toBeVisible();
+  // max value on the same matrix: both views agree
+  await page.locator('[data-conv-method="max"]').click();
+  await expect(page.locator('#attitude-q')).toBeVisible();
+  await expect(page.locator('#attitude-q-caption')).toContainText('The two attitudes agree');
+  // almost half a turn: without normalising, |q| ≈ 1.66 and C(q) is not a rotation
+  await page.locator('[data-preset="near180"]').click();
+  await page.locator('[data-conv-method="naive"]').click();
+  await page.locator('#conv-normalize').uncheck();
+  await expect(page.locator('#conv-q')).toContainText('1.656');
+  await expect(page.locator('#attitude-q-caption')).toContainText('not a rotation');
+  await page.locator('[data-conv-method="max"]').click();
+  await expect(page.locator('#conv-q')).toContainText('1.000000000');
+  expect(errors).toEqual([]);
+});
+
+test('further mathematics page: gimbal lock merges yaw and roll; the quaternion is unaffected', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.locator('.more-math a').click();
+  await expect(page).toHaveURL(/math\.html$/);
+  await expect(page.locator('#euler-title')).toHaveText('Euler angles and gimbal lock');
+  await expect(page.locator('#euler-status')).toContainText('cos θ');
+  await page.locator('[data-euler="lock"]').click();
+  await expect(page.locator('#euler-status')).toContainText('Gimbal lock');
+  const matrix = await page.locator('#euler-matrix').innerText();
+  await page.locator('[data-euler="both"]').click();
+  await expect(page.locator('#out-psi')).toHaveText('60°');
+  // turning yaw and roll together leaves the matrix unchanged
+  expect(await page.locator('#euler-matrix').innerText()).toBe(matrix);
+  await expect(page.locator('#euler-quat')).toContainText('never below ½');
+  // the language choice is shared with the main page
+  await page.locator('#lang-toggle').click();
+  await expect(page.locator('#euler-title')).toHaveText('Ойлерови ъгли и блокиране на кардана');
+  await page.goto('/');
+  await expect(page.locator('#theory-title')).toHaveText('Математически основи');
+  expect(errors).toEqual([]);
+});
+
+test('results table and shares chart share the hover', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await quickRun(page);
+  const cell = page.locator('#results-table td[data-set="2"][data-method="norm"]');
+  await cell.hover();
+  await expect(cell).toHaveClass(/is-linked/);
+  await expect(page.locator('#results-table td.is-linked')).toHaveCount(1);
+  // hovering the row heading marks the set for all three rules
+  await page.locator('#results-table tr[data-set-row="3"] th').hover();
+  await expect(page.locator('#results-table td.is-linked')).toHaveCount(3);
+  await page.locator('#theory-title').hover();
+  await expect(page.locator('#results-table td.is-linked')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

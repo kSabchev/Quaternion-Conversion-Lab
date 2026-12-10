@@ -1,86 +1,32 @@
 /*
- * The six-part structure: grouped navigation, contents panel, hero path, conventions, converter,
+ * The six-part structure: top links, contents panel, hero path, conventions, converter,
  * algorithm explorer, experiment groups, comparison table and findings.
  */
 
-/* ---------- grouped top menu ---------- */
+/* ---------- top links ---------- */
 .topnav {
   overflow: visible;
   align-items: center;
 }
-.navgroup {
-  position: relative;
-}
-.navgroup > summary,
 .topnav > a {
-  list-style: none;
-  cursor: pointer;
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 0.85rem;
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
   white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
 }
-.navgroup > summary::-webkit-details-marker {
-  display: none;
-}
-.navgroup > summary::after {
-  content: '';
-  width: 0.35rem;
-  height: 0.35rem;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translateY(-2px);
-}
-.navgroup > summary:hover,
 .topnav > a:hover {
   color: var(--text-primary);
   background: var(--surface-2);
 }
-.navgroup.is-active > summary,
 .topnav > a.is-active {
   color: var(--text-primary);
   background: var(--surface-1);
   box-shadow: inset 0 0 0 1px var(--border);
 }
-.navgroup__menu {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  left: 0;
-  min-width: 14rem;
-  display: grid;
-  padding: 0.35rem;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
-  z-index: 60;
-}
-.navgroup__menu a {
-  padding: 0.5rem 0.7rem;
-  border-radius: 6px;
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 0.88rem;
-}
-.navgroup__menu a:hover {
-  background: var(--surface-2);
-}
-.navgroup__menu a.is-active,
 .mobile-nav a.is-active {
   background: var(--accent-soft);
-}
-.mobile-nav__group {
-  padding: 0.6rem 0.75rem 0.15rem;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-muted);
-  font-weight: 650;
 }
 .mobile-nav nav {
   max-height: calc(100vh - 5rem);
@@ -196,22 +142,17 @@ body.present .toc {
 .hero__actions {
   margin: 1.5rem 0 1.25rem;
 }
-.hero__more {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  margin-top: 2.5rem;
+.hero > .flow {
+  max-width: 44rem;
 }
-.flow,
-.hero__path {
+.flow {
   margin: 0;
   padding: 1.1rem 1.25rem;
   background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.flow__cap,
-.hero__path-title {
+.flow__cap {
   font-family: var(--font-sans);
   font-size: 0.8rem;
   text-transform: uppercase;
@@ -257,31 +198,7 @@ body.present .toc {
   border-radius: 6px;
   background: var(--surface-2);
 }
-.hero__path ol {
-  margin: 0;
-  padding-left: 1.2rem;
-  display: grid;
-  gap: 0.55rem;
-}
-.hero__path li {
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-}
-.hero__path li a {
-  display: block;
-  text-decoration: none;
-  color: var(--accent);
-}
-.hero__path li a:hover strong {
-  text-decoration: underline;
-}
-@media (max-width: 760px) {
-  .hero__more {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-body.present .hero__more,
-body.present .hero__why {
+body.present .hero > .flow {
   display: none;
 }
 
@@ -728,4 +645,192 @@ table.data.choose {
 }
 .grid-4 + .prose {
   margin-top: 1.25rem;
+}
+
+/* ---------- hero introduction ---------- */
+.hero__intro .lede + .lede {
+  color: var(--text-secondary);
+}
+
+/* ---------- section 02: the running example and the six steps ---------- */
+.running-example {
+  border-left: 4px solid var(--accent);
+  margin: 1.25rem 0 1.5rem;
+}
+.running-example__title,
+.example__tag {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 650;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+.algo-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+.algo-step__n {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.example {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  margin: 0.6rem 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: 0.93rem;
+  max-width: 80ch;
+  overflow-x: auto;
+}
+.example__tag {
+  margin: 0;
+}
+
+/* ---------- section 04: the pivot guarantees ---------- */
+.guarantees {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.guarantee-box {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+}
+.guarantee-box__who {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+.guarantee-box .muted {
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+/* ---------- section 04: what a run takes in and gives back ---------- */
+.io-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  margin: 0 0 1.25rem;
+  max-width: 80ch;
+  font-size: 0.93rem;
+}
+.io-list dt {
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+.io-list dd {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .io-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .io-list dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* ---------- link to the separate mathematics page ---------- */
+.more-math {
+  margin-top: 1.75rem;
+  padding: 0.8rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  max-width: 80ch;
+}
+#guarantees > .extras-stack {
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- further mathematics page: Euler angles and gimbal lock ---------- */
+.math-title {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  margin-bottom: 1rem;
+}
+.euler {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.euler__controls {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.euler__slider {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.93rem;
+}
+.euler__slider output {
+  font-family: var(--font-mono);
+}
+.euler__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.euler__matrix {
+  overflow-x: auto;
+}
+.euler__view {
+  margin: 0;
+}
+.euler__out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+.euler__out h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+.euler__out .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.callout--bad {
+  border-left-color: var(--critical);
+}
+@media (max-width: 760px) {
+  .euler,
+  .euler__out {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* failure text anywhere: the converter, the 3D captions */
+:where(.bad) {
+  color: var(--critical);
+}
+.math-page .eq-block {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* linked hover: the cells of the bar under the pointer in the shares chart, and the rows that drive it */
+#results-table td.is-linked {
+  background: var(--accent-soft);
+}
+#results-table tr[data-set-row] {
+  cursor: default;
 }

@@ -33,6 +33,7 @@ declare module 'chart.js' {
     barValues?: { enabled?: boolean; color?: string; format?: (v: number) => string };
     endLabels?: { enabled?: boolean; color?: string };
     kMarker?: { k?: number; color?: string; label?: string };
+    crosshair?: { color?: string };
   }
 }
 
@@ -100,6 +101,28 @@ const surfacePlugin: Plugin = {
     ctx.save();
     ctx.fillStyle = opts.color ?? '#fff';
     ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  },
+};
+
+/** On line charts, a vertical rule at the hovered x, so the tooltip can be read against every series. */
+const crosshairPlugin: Plugin = {
+  id: 'crosshair',
+  afterDatasetsDraw(chart, _args, opts: { color?: string }) {
+    if ((chart.config as { type?: string }).type === 'bar') return;
+    const active = chart.tooltip?.getActiveElements() ?? [];
+    if (!active.length) return;
+    const x = active[0].element.x;
+    const { top, bottom } = chart.chartArea;
+    const { ctx } = chart;
+    ctx.save();
+    ctx.strokeStyle = opts.color ?? '#888';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x, top);
+    ctx.lineTo(x, bottom);
+    ctx.stroke();
     ctx.restore();
   },
 };
@@ -182,7 +205,7 @@ const kMarkerPlugin: Plugin = {
   },
 };
 
-Chart.register(surfacePlugin, barValuePlugin, endLabelPlugin, kMarkerPlugin);
+Chart.register(surfacePlugin, barValuePlugin, endLabelPlugin, kMarkerPlugin, crosshairPlugin);
 
 /* ------------------------------------------------------------------ */
 /* Shared options                                                       */
@@ -197,6 +220,7 @@ function baseOptions(t: Theme) {
     interaction: { mode: 'nearest' as const, intersect: true },
     plugins: {
       surface: { color: t.surface },
+      crosshair: { color: t.axis },
       legend: {
         position: 'top' as const,
         align: 'start' as const,
@@ -278,6 +302,8 @@ function drawShares(r: RunResult, t: Theme): void {
     },
     options: {
       ...base,
+      onHover: (_e, els) =>
+        markTableCells(els.length ? els[0].index + 1 : null, els.length ? METHODS[els[0].datasetIndex] : null),
       scales: {
         x: { ...axisStyle(t), grid: { display: false } },
         y: {
@@ -421,6 +447,37 @@ function drawSweep(t: Theme): void {
 /* Public API                                                           */
 /* ------------------------------------------------------------------ */
 
+/** Mark the results-table cells for one equation set (and one rule, or all three). */
+function markTableCells(set: number | null, method: MethodId | null): void {
+  document
+    .querySelectorAll<HTMLElement>('#results-table td[data-set]')
+    .forEach((td) =>
+      td.classList.toggle(
+        'is-linked',
+        set !== null && Number(td.dataset.set) === set && (method === null || td.dataset.method === method),
+      ),
+    );
+}
+
+/**
+ * Linked hover from the results table: highlight the bars of one equation set (all rules, or one) and open their
+ * tooltip. null clears it.
+ */
+export function highlightShares(set: number | null, method: MethodId | null): void {
+  const chart = charts.get('shares');
+  if (!chart) return;
+  const els =
+    set === null
+      ? []
+      : METHODS.map((m, i) => ({ datasetIndex: i, index: set - 1, m }))
+          .filter((e) => method === null || e.m === method)
+          .map(({ datasetIndex, index }) => ({ datasetIndex, index }));
+  chart.setActiveElements(els);
+  chart.tooltip?.setActiveElements(els, { x: 0, y: 0 });
+  chart.update('none');
+  markTableCells(set, method);
+}
+
 export function showResults(r: RunResult): void {
   lastResult = r;
   const t = readTheme();
@@ -521,7 +578,7 @@ function drawStability(t: Theme): void {
     },
     options: {
       ...base,
-      interaction: { mode: 'nearest', intersect: false, axis: 'x' },
+      interaction: { mode: 'index', intersect: false, axis: 'x' },
       scales: {
         x: {
           ...axisStyle(t),
@@ -747,7 +804,7 @@ function drawNoisy(t: Theme): void {
     },
     options: {
       ...base,
-      interaction: { mode: 'nearest', intersect: false, axis: 'x' },
+      interaction: { mode: 'index', intersect: false, axis: 'x' },
       scales: {
         x: {
           ...axisStyle(t),

@@ -138,7 +138,7 @@ function render(): void {
 function renderPanel(): void {
   const open = (document.querySelector('#quiz details') as HTMLDetailsElement | null)?.open ?? false;
   $('#quiz').innerHTML = extra(
-    'enthusiast',
+    'basic',
     L('Predict, then run: four quick questions', 'Предскажете, после пуснете: четири кратки въпроса'),
     '<div id="quiz-body" class="quiz"></div>',
     { meta: L('2 min', '2 мин.'), open },
