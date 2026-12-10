@@ -65,20 +65,27 @@ test('the stale banner follows the controls', async ({ page }) => {
   await expect(banner).toBeHidden();
 });
 
-test('the hero run resets k to 0.25 and updates the Explorer', async ({ page }) => {
+test('the hero run resets k to 0.25 and updates the converter', async ({ page }) => {
   await page.goto('/');
+  await page.locator('[data-conv-method="norm"]').click();
   await setK(page, '0.8');
-  await expect(page.locator('.trace-card[data-method="norm"] h4')).toContainText('k = 0.8');
+  await expect(page.locator('#steps-title')).toContainText('k = 0.8');
   await quickRun(page);
   await expect(page.locator('#ctl-k-out')).toHaveText('0.25');
-  await expect(page.locator('.trace-card[data-method="norm"] h4')).toContainText('k = 0.25');
+  await expect(page.locator('#steps-title')).toContainText('k = 0.25');
   await expect(page.locator('#stale-banner')).toBeHidden();
 });
 
-test('Explorer presets show the documented tie-breaking', async ({ page }) => {
+test('converter presets show the documented tie-breaking', async ({ page }) => {
   await page.goto('/');
-  const chosen = async () => page.locator('.trace-card .chip').allInnerTexts();
-  const sets = async () => (await chosen()).map((t) => t.match(/Equation set (\d)/)?.[1]);
+  const sets = async () => {
+    const out: (string | undefined)[] = [];
+    for (const m of ['max', 'shepperd', 'norm']) {
+      await page.locator(`[data-conv-method="${m}"]`).click();
+      out.push((await page.locator('#steps-body .chip').innerText()).match(/Equation set (\d)/)?.[1]);
+    }
+    return out;
+  };
 
   await page.locator('[data-preset="x90"]').click();
   expect(await sets()).toEqual(['1', '2', '1']); // max, Shepperd, norm
@@ -208,11 +215,10 @@ test('predict-then-run: answers are marked, and the run fills in measured values
   await expect(page.locator('#quiz .quiz__measured')).toHaveCount(4);
 });
 
-test('guided tour loads the 180° preset and the 3D view explains it', async ({ page }) => {
+test('the 180° preset: the 3D view explains why set 1 fails', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  await page.locator('[data-tour="next"]').click();
-  await expect(page.locator('#tour-step-title')).toContainText('q₄ = 0');
+  await page.locator('[data-preset="z180"]').click();
   await expect(page.locator('[data-preset="z180"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#attitude-caption')).toContainText('θ = 180.0°');
   await expect(page.locator('#attitude-caption')).toContainText('would divide by (almost) zero');
@@ -229,7 +235,6 @@ test('the three rules show their selector source code next to the pseudocode', a
   const code = page.locator('.algo[data-method="shepperd"] .extra');
   await code.locator('summary').click();
   await expect(code.locator('code')).toContainText('export function selectShepperd');
-  await expect(page.locator('.worked__steps')).toContainText('Solve set 1');
 });
 
 test('deep-dive panels are labelled by reader and the level filter hides them', async ({ page }) => {
@@ -293,11 +298,10 @@ test('phone: the first step is on the first screen; the section menu jumps and c
   await expect(page).toHaveURL(/#experiment$/);
 });
 
-test('sign-jump panel: the raw slew jumps at 270°, the fixed one does not', async ({ page }) => {
+test('sign jumps: the raw slew jumps at 270°, the fixed one does not', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  const panel = page.locator('.extra', { has: page.locator('#chart-slew') });
-  await panel.locator('.extra__summary').click();
+  await page.locator('#chart-slew').scrollIntoViewIfNeeded();
   await expect(page.locator('#slew-note')).toContainText('Between 270° and 272°');
   await page.locator('[data-slew="fixed"]').click();
   await expect(page.locator('[data-slew="fixed"]')).toHaveAttribute('aria-checked', 'true');
@@ -320,7 +324,7 @@ test('Explorer axis-and-angle slider: about x the selection switches at 90°', a
   await setTo('80');
   await expect(page.locator('#axang-out')).toHaveText('80°');
   await expect(page.locator('#preset-note')).toContainText('80° about x');
-  const maxChip = page.locator('.trace-card[data-method="max"] .chip');
+  const maxChip = page.locator('#steps-body .chip');
   await expect(maxChip).toContainText('Equation set 1');
   await setTo('100');
   await expect(page.locator('#axang-out')).toHaveText('100°');
@@ -344,12 +348,11 @@ test('accuracy chart: single precision and the fitted error model', async ({ pag
   expect(errors).toEqual([]);
 });
 
-test('noisy-matrix panel: computed on first open, optimal beats max value', async ({ page }) => {
+test('noisy matrices: computed when the chart comes into view, optimal beats max value', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await expect(page.locator('#noisy-note')).toBeEmpty();
-  const panel = page.locator('.extra', { has: page.locator('#chart-noisy') });
-  await panel.locator('.extra__summary').click();
+  await page.locator('#chart-noisy').scrollIntoViewIfNeeded();
   await expect(page.locator('#noisy-note')).toContainText('optimal quaternion is the most accurate');
   await expect(page.locator('#noisy-note')).toContainText('Markley');
   await expect
@@ -387,19 +390,17 @@ test('converter: a spacecraft attitude converts with every rule; bad matrices ar
   expect(errors).toEqual([]);
 });
 
-test('algorithm explorer: the pivot and the other three components, and the method filter', async ({ page }) => {
+test('converter steps: how the selected rule chose, the pivot and the other three components', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-preset="weak"]').click();
-  const norm = page.locator('.trace-card[data-method="norm"]');
-  await expect(norm.locator('.trace-why')).toContainText('first term above k = 0.25');
-  await expect(norm.locator('.trace-solve')).toContainText('0.3');
+  await page.locator('[data-conv-method="norm"]').click();
+  const steps = page.locator('#steps-body');
+  await expect(steps.locator('.trace-why')).toContainText('first term above k = 0.25');
+  await expect(steps.locator('.trace-solve')).toContainText('0.3');
   await expect(page.locator('.tbar .eq-num').first()).toHaveText('(6)');
-  await page.locator('[data-show="shepperd"]').uncheck();
-  await expect(page.locator('.trace-card[data-method="shepperd"]')).toBeHidden();
-  await page.locator('[data-preset="z180"]').click();
-  await expect(page.locator('.trace-card[data-method="shepperd"]')).toBeHidden();
-  await page.locator('[data-show="shepperd"]').check();
-  await expect(page.locator('.trace-card[data-method="shepperd"]')).toBeVisible();
+  await page.locator('[data-conv-method="shepperd"]').click();
+  await expect(page.locator('#steps-title')).toContainText('Shepperd');
+  await expect(steps.locator('.chip')).toContainText('Equation set 2');
 });
 
 test('navigation: four top links, contents panel and the comparison table after a run', async ({ page }) => {
@@ -425,17 +426,17 @@ test('navigation: four top links, contents panel and the comparison table after 
   await expect(page).toHaveURL(/#x-stability$/);
 
   const comparison = page.locator('#comparison');
-  await expect(comparison).toContainText('after a run');
+  await expect(comparison).toContainText('Running the experiment adds the measured rows');
+  await expect(comparison).not.toContainText('fastest here');
   await quickRun(page);
-  await expect(comparison).not.toContainText('after a run');
+  await expect(comparison).not.toContainText('Running the experiment adds');
   await expect(comparison).toContainText('fastest here');
   expect(errors).toEqual([]);
 });
 
 test('noisy-matrix table sorts by column and equations copy their LaTeX', async ({ page, context, browserName }) => {
   await page.goto('/');
-  const panel = page.locator('.extra', { has: page.locator('#chart-noisy') });
-  await panel.locator('.extra__summary').click();
+  await page.locator('#chart-noisy').scrollIntoViewIfNeeded();
   const table = page.locator('#noisy-table table');
   await page.locator('#noisy-table').locator('xpath=ancestor::details[1]/summary').click();
   const first = () => table.locator('tbody tr:first-child td:first-child').getAttribute('data-v');
@@ -462,15 +463,16 @@ test('converter: always starting from q4 fails at 180° and drifts near it; the 
   await expect(page.locator('#conv-result')).toContainText('divide by zero');
   await expect(page.locator('#attitude-q')).toBeHidden();
   await expect(page.locator('#attitude-q-empty')).toBeVisible();
-  // max value on the same matrix: both views agree
+  // max value on the same matrix: the attitudes agree, so one view is enough
   await page.locator('[data-conv-method="max"]').click();
-  await expect(page.locator('#attitude-q')).toBeVisible();
-  await expect(page.locator('#attitude-q-caption')).toContainText('The two attitudes agree');
+  await expect(page.locator('#attitude-q-pane')).toBeHidden();
+  await expect(page.locator('#attitude-agree')).toContainText('rebuilds this attitude');
   // almost half a turn: without normalising, |q| ≈ 1.66 and C(q) is not a rotation
   await page.locator('[data-preset="near180"]').click();
   await page.locator('[data-conv-method="naive"]').click();
   await page.locator('#conv-normalize').uncheck();
   await expect(page.locator('#conv-q')).toContainText('1.656');
+  await expect(page.locator('#attitude-q-pane')).toBeVisible();
   await expect(page.locator('#attitude-q-caption')).toContainText('not a rotation');
   await page.locator('[data-conv-method="max"]').click();
   await expect(page.locator('#conv-q')).toContainText('1.000000000');

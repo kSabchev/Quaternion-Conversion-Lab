@@ -2,10 +2,7 @@ import { $, dtex, escapeHtml, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { term } from './glossary';
 import { extra } from './extra';
-import { diagonalTerms } from '../core/equations';
-import { quatNorm, quatToDcm } from '../core/rotation';
 import { expectedTests, normConstraintShares } from '../core/theory';
-import type { Quat } from '../core/types';
 // Vite's ?raw import has a default export (the file's text); the import plugin cannot see it.
 // oxlint-disable-next-line import/default
 import selectorsSource from '../core/selectors.ts?raw';
@@ -120,13 +117,13 @@ function conventionPanel(): string {
       `<p>${tex('C')} transforms <em>coordinates</em> (a ${term('passive', 'passive')} matrix): ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}
       gives the components of ${tex('\\mathbf{r}')} in a frame rotated by ${tex('q')}. Rotating the vector itself,
       ${tex('q\\,\\mathbf{r}\\,q^{-1}')}, uses the transpose: ${tex('C^{\\mathsf T}\\mathbf{r}')}.
-      For example, ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')} rotated by the 60° rotation of the worked example below gives
+      For example, ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')} rotated by 60° about ${tex('\\mathbf{r} = (0.6275,\\ 0.4394,\\ 0.6428)')} gives
       ${tex("C^{\\mathsf T}\\mathbf{p}_1 = (2.082,\\ 0.633,\\ 2.183) = \\mathbf{p}_1'")}. Both matrices have the same diagonal, so
       the choice of first component is the same for either convention.</p>`,
       `<p>${tex('C')} преобразува <em>координати</em> (${term('passive', 'пасивна')} матрица): ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}
       дава компонентите на ${tex('\\mathbf{r}')} в система, завъртяна с ${tex('q')}. Завъртането на самия вектор,
       ${tex('q\\,\\mathbf{r}\\,q^{-1}')}, използва транспонираната матрица: ${tex('C^{\\mathsf T}\\mathbf{r}')}.
-      Например ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')}, завъртян със завъртането на 60° от решения пример по-долу, дава
+      Например ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')}, завъртян на 60° около ${tex('\\mathbf{r} = (0.6275,\\ 0.4394,\\ 0.6428)')}, дава
       ${tex("C^{\\mathsf T}\\mathbf{p}_1 = (2.082,\\ 0.633,\\ 2.183) = \\mathbf{p}_1'")}. Двете матрици имат един и същ диагонал,
       затова изборът на първи компонент е еднакъв и при двете конвенции.</p>`,
     ),
@@ -170,55 +167,6 @@ function derivationPanel(): string {
       Всеки набор уравнения дели три от тях на ${tex('4\\times')} своя опорен компонент.`,
     )}</p>`,
     { meta: `5 ${MIN()}` },
-  );
-}
-
-function guaranteesPanel(): string {
-  return extra(
-    'advanced',
-    L('Why every method is safe: the pivot guarantee', 'Защо всеки метод е безопасен: гаранцията за опорния компонент'),
-    `<div class="grid-2">
-      <article class="card guarantee" data-method="max">
-        <h4>${L('Max value and Shepperd: pivot ≥ ½', 'Максимална стойност и Шепърд: опорен ≥ ½')}</h4>
-        <p>${L(
-          `Adding eqs. (6)–(9) gives ${tex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}. Four numbers that sum to 4 cannot all
-          be below 1, so the largest is at least 1:`,
-          `Събирането на ур. (6)–(9) дава ${tex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}. Четири числа със сбор 4 не могат
-          всички да са под 1, така че най-голямото е поне 1:`,
-        )}</p>
-        ${dtex('\\max_i 4q_i^2 \\ge 1 \\;\\Rightarrow\\; |q_\\text{pivot}| \\ge \\tfrac12')}
-        <p>${L(
-          `The other components are divided by ${tex('4|q_\\text{pivot}| \\ge 2')}: never by a small number.`,
-          `Другите компоненти се делят на ${tex('4|q_\\text{pivot}| \\ge 2')}: никога на малко число.`,
-        )}</p>
-      </article>
-      <article class="card guarantee" data-method="norm">
-        <h4>${L('Norm constraint: pivot > √k / 2', 'Ограничение по норма: опорен > √k / 2')}</h4>
-        <p>${L(`It accepts the first term with ${tex('4q^2 > k')}, so`, `То приема първия член с ${tex('4q^2 > k')}, следователно`)}</p>
-        ${dtex('|q_\\text{pivot}| > \\tfrac{\\sqrt{k}}{2} = 0.25 \\quad (k = 0.25)')}
-        <p>${L(
-          `Weaker than ½ but still far from zero, and it usually stops at the first test. Since the four terms sum to 4,
-          some term always exceeds any ${tex('k < 1')}, so the error branch cannot happen.`,
-          `По-слабо от ½, но все още далеч от нулата, и обикновено спира още на първата проверка. Тъй като сборът на четирите
-          члена е 4, някой член винаги надхвърля всяко ${tex('k < 1')}, така че клонът „грешка“ не може да се случи.`,
-        )}</p>
-      </article>
-    </div>
-    <p>${L(
-      `<strong>How this connects to the results.</strong> The rounding error of a conversion grows roughly like
-      ${tex('1/q_\\text{pivot}^2')} (see the accuracy chart under Numerical stability). A pivot of at least 0.5 or 0.25 therefore costs at
-      most a factor of about 4 or 16 over the best case: still at machine precision. Always starting from ${tex('q_4')} has no
-      such floor. The guarantee also explains the shares: max value and Shepperd must find the <em>largest</em> component,
-      which by symmetry is each one 25 % of the time; the norm constraint accepts ${tex('q_4')} whenever ${tex('|q_4| > 0.25')},
-      which happens 68.5 % of the time.`,
-      `<strong>Връзка с резултатите.</strong> Грешката от закръгляне при преобразуването расте приблизително като
-      ${tex('1/q_\\text{pivot}^2')} (вижте графиката за точността в „Числена устойчивост“). Опорен компонент поне 0.5 или 0.25 струва
-      най-много около 4 или 16 пъти спрямо най-добрия случай: все още на машинната точност. Ако винаги се започва от
-      ${tex('q_4')}, такава долна граница няма. Гаранцията обяснява и дяловете: максималната стойност и Шепърд трябва да
-      намерят <em>най-големия</em> компонент, а от симетрията това е всеки от тях в 25 % от случаите; ограничението по
-      норма приема ${tex('q_4')} винаги когато ${tex('|q_4| > 0.25')}, което се случва в 68.5 % от случаите.`,
-    )}</p>`,
-    { meta: `3 ${MIN()}` },
   );
 }
 
@@ -298,78 +246,8 @@ function sharesPanel(): string {
   );
 }
 
-const f5 = (x: number) => x.toFixed(5);
-
-function workedPanel(): string {
-  // 60° about r = (0.627507, 0.439385, 0.642788), with q given to 6 digits
-  // (|q| = 1.00002), so normalise it first.
-  const raw: Quat = [0.313754, 0.219693, 0.321394, 0.86605];
-  const n = quatNorm(raw);
-  const q = raw.map((v) => v / n) as unknown as Quat;
-  const C = quatToDcm(q);
-  const [c11, c12, c13, c21, c22, c23, c31, c32, c33] = C;
-  const T = diagonalTerms(c11, c22, c33);
-  const q4 = Math.sqrt(T[0]) / 2;
-  const q1 = (c23 - c32) / (4 * q4),
-    q2 = (c31 - c13) / (4 * q4),
-    q3 = (c12 - c21) / (4 * q4);
-  const tr = c11 + c22 + c33;
-  const mat = `C = \\begin{bmatrix} ${f5(c11)} & ${f5(c12)} & ${f5(c13)} \\\\ ${f5(c21)} & ${f5(c22)} & ${f5(c23)} \\\\ ${f5(c31)} & ${f5(c32)} & ${f5(c33)} \\end{bmatrix}`;
-  const solve = (name: string, num: string, a: number, b: number, v: number) =>
-    dtex(
-      `\\begin{aligned} ${name} &= \\frac{${num}}{4q_4} \\\\ &= \\frac{${f5(a)} - (${f5(b)})}{${f5(4 * q4)}} = ${f5(v)} \\end{aligned}`,
-    );
-  return extra(
-    'basic',
-    L('Worked example: a 60° rotation, by hand', 'Решен пример: завъртане на 60°, на ръка'),
-    `<ol class="worked__steps">
-      <li><p>${L(
-        `<strong>The rotation.</strong> Take a rotation by ${tex('\\theta = 60^\\circ')} about
-        ${tex('\\mathbf{r} = (0.627507,\\ 0.439385,\\ 0.642788)')}, so eq. (1) gives
-        ${tex('q = 0.86605 + 0.313754\\,i + 0.219693\\,j + 0.321394\\,k')}. Its values are rounded to 6 digits
-        (${tex(`|q| = ${n.toFixed(5)}`)}), so we first divide by ${tex('|q|')}. Eq. (4) then gives`,
-        `<strong>Завъртането.</strong> Да вземем завъртане на ${tex('\\theta = 60^\\circ')} около
-        ${tex('\\mathbf{r} = (0.627507,\\ 0.439385,\\ 0.642788)')}, така че ур. (1) дава
-        ${tex('q = 0.86605 + 0.313754\\,i + 0.219693\\,j + 0.321394\\,k')}. Стойностите са закръглени до 6 цифри
-        (${tex(`|q| = ${n.toFixed(5)}`)}), затова първо делим на ${tex('|q|')}. Тогава ур. (4) дава`,
-      )}</p>
-        ${dtex(mat)}
-        <p class="muted">${L(
-          `Pretend we only have ${tex('C')} and must recover ${tex('q')}.`,
-          `Да приемем, че имаме само ${tex('C')} и трябва да възстановим ${tex('q')}.`,
-        )}</p></li>
-      <li><p><strong>${L('The four diagonal terms, eqs. (6)–(9).', 'Четирите диагонални члена, ур. (6)–(9).')}</strong></p>
-        ${dtex(`\\begin{aligned} 4q_4^2 &= 1 + c_{11} + c_{22} + c_{33} = ${f5(T[0])} \\\\ 4q_1^2 &= 1 + c_{11} - c_{22} - c_{33} = ${f5(T[1])} \\\\ 4q_2^2 &= 1 - c_{11} + c_{22} - c_{33} = ${f5(T[2])} \\\\ 4q_3^2 &= 1 - c_{11} - c_{22} + c_{33} = ${f5(T[3])} \\end{aligned}`)}
-        <p class="muted">${L('Check: they sum to', 'Проверка: сборът им е')} ${f5(T[0] + T[1] + T[2] + T[3])}.</p></li>
-      <li><p>${L(
-        `<strong>Choose the pivot.</strong> Max value: the largest term is ${tex('4q_4^2')}, set 1. Shepperd:
-        ${tex(`\\operatorname{Tr}(C) = ${f5(tr)}`)} is larger than every diagonal element, set 1. Norm constraint:
-        ${tex(`4q_4^2 = ${f5(T[0])} > k = 0.25`)} at the first test, set 1. All three agree; ${tex('q_4')} is large because
-        60° is a small rotation.`,
-        `<strong>Избор на опорен компонент.</strong> Максимална стойност: най-големият член е ${tex('4q_4^2')}, набор 1.
-        Шепърд: ${tex(`\\operatorname{Tr}(C) = ${f5(tr)}`)} е по-голяма от всеки диагонален елемент, набор 1. Ограничение по
-        норма: ${tex(`4q_4^2 = ${f5(T[0])} > k = 0.25`)} още при първата проверка, набор 1. И трите съвпадат; ${tex('q_4')}
-        е голям, защото 60° е малко завъртане.`,
-      )}</p></li>
-      <li><p><strong>${L('Solve set 1.', 'Решаване с набор 1.')}</strong></p>
-        ${dtex(`q_4 = \\tfrac12\\sqrt{${f5(T[0])}} = ${f5(q4)}`)}
-        ${solve('q_1', 'c_{23} - c_{32}', c23, c32, q1)}
-        ${solve('q_2', 'c_{31} - c_{13}', c31, c13, q2)}
-        ${solve('q_3', 'c_{12} - c_{21}', c12, c21, q3)}</li>
-      <li><p>${L(
-        `<strong>Check.</strong> The result equals the normalised starting quaternion, and
-        ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Try the same rotation in the converter (section 03)
-        with the axis-and-angle controls, or type the matrix into the grid.`,
-        `<strong>Проверка.</strong> Резултатът съвпада с нормализирания начален кватернион и
-        ${tex(`|q| = ${quatNorm([q1, q2, q3, q4]).toFixed(5)}`)}. Опитайте същото завъртане в преобразувателя (раздел 03)
-        с контролите за ос и ъгъл или въведете матрицата в таблицата.`,
-      )}</p></li>
-    </ol>`,
-    { meta: `5 ${MIN()}` },
-  );
-}
-
-function pythonPanel(): string {
+/** How the experiment is run: the random rotations, the timing protocol and a Python reproduction. */
+function methodPanel(): string {
   const code = `import numpy as np
 from scipy.spatial.transform import Rotation
 
@@ -388,23 +266,12 @@ for s in range(1, 5):
     print(s, f"{np.mean(max_set == s):.2%}", f"{np.mean(norm_set == s):.2%}")`;
   return extra(
     'advanced',
-    L('Reproduce it in Python (SciPy)', 'Възпроизведете го на Python (SciPy)'),
-    `<p>${L(
-      `The same experiment in a few lines of NumPy. The full reference, with timings and a statistical comparison against a
-      CSV exported from this site, is <a href="${REPO}/python/reference.py" target="_blank" rel="noopener">python/reference.py</a>.`,
-      `Същият експеримент в няколко реда NumPy. Пълният вариант, с измерване на времето и статистическо сравнение с CSV
-      файл, изтеглен от този сайт, е <a href="${REPO}/python/reference.py" target="_blank" rel="noopener">python/reference.py</a>.`,
-    )}</p>
-    <pre class="code"><code>${escapeHtml(code)}</code></pre>`,
-    { meta: L('code', 'код') },
-  );
-}
-
-function haarPanel(): string {
-  return extra(
-    'advanced',
-    L('How “uniformly random” rotations are generated', 'Как се генерират „равномерно случайни“ завъртания'),
-    `<p>${L(
+    L(
+      'How the experiment is run: random rotations, timing, Python',
+      'Как се провежда експериментът: случайни завъртания, измерване, Python',
+    ),
+    `<h4>${L('Uniformly random rotations', 'Равномерно случайни завъртания')}</h4>
+    <p>${L(
       `"Uniformly random" means distributed according to the ${term('haar', 'Haar measure')} on the rotation group SO(3): the
       distribution that does not change when every sample is rotated by the same fixed rotation. For unit quaternions this is
       the uniform distribution on the 3-sphere ${tex('S^3')}. Draw four independent standard normal numbers and normalise
@@ -418,7 +285,24 @@ function haarPanel(): string {
       посоката е равномерна върху ${tex('S^3')}. ${tex('\\texttt{Rotation.random()}')} в SciPy използва същата конструкция.
       Всеки кватернион след това се превръща в матрица с ур. (4), а генератор с начално число (sfc32) прави всяко пускане
       повторимо.`,
-    )}</p>`,
+    )}</p>
+    <h4>${L('Timed repetitions', 'Измерени повторения')}</h4>
+    <p>${L(`A single timing in the browser is not reliable. The same work on the same matrices can take twice as long from one pass to the next, because of garbage collection, CPU frequency changes and other programs. One measurement could make one method look faster than another by chance.`, `Едно измерване на времето в браузъра не е надеждно. Една и съща работа върху едни и същи матрици може да отнеме двойно повече от едно изпълнение до следващото заради почистване на паметта, промени в честотата на процесора и други програми. Едно измерване би могло случайно да покаже един метод по-бърз от друг.`)}</p>
+    <ul>
+      <li>${L(`<strong>Median, not mean.</strong> Each method runs several times and the table shows the median, so one slow pass does not distort the result. The min–max range is shown below each time.`, `<strong>Медиана, а не средно.</strong> Всеки метод се изпълнява няколко пъти и таблицата показва медианата, така че едно бавно изпълнение не изкривява резултата. Под всяко време е показан обхватът от най-малкото до най-голямото.`)}</li>
+      <li>${L(`<strong>Interleaved order.</strong> Repetitions run max → Shepperd → norm, then again. If the machine slows down during the run, every method is affected equally.`, `<strong>Редуване.</strong> Повторенията вървят макс. стойност → Шепърд → норма и отново. Ако машината се забави по време на измерването, това засяга всички методи еднакво.`)}</li>
+      <li>${L(`<strong>Warm-up first.</strong> JavaScript compiles code to fast machine code only after it has run a few times. One untimed pass runs first so the timings measure the algorithms, not the compiler.`, `<strong>Първо загряване.</strong> JavaScript превежда кода в бърз машинен код едва след няколко изпълнения. Едно неизмервано изпълнение върви първо, така че времената измерват алгоритмите, а не компилатора.`)}</li>
+    </ul>
+    <p class="muted">${L(`Each pass takes only tens of milliseconds, so 5 repetitions add well under a second. Browser timings differ between machines and runs; compare methods within one run.`, `Всяко изпълнение отнема само десетки милисекунди, така че 5 повторения добавят много по-малко от секунда. Времената в браузъра се различават между машини и пускания; сравнявайте методите в рамките на едно пускане.`)}</p>
+    <h4>${L('Reproduce it in Python (SciPy)', 'Възпроизведете го на Python (SciPy)')}</h4>
+    <p>${L(
+      `The same experiment in a few lines of NumPy. The full reference, with timings and a statistical comparison against a
+      CSV exported from this site, is <a href="${REPO}/python/reference.py" target="_blank" rel="noopener">python/reference.py</a>.`,
+      `Същият експеримент в няколко реда NumPy. Пълният вариант, с измерване на времето и статистическо сравнение с CSV
+      файл, изтеглен от този сайт, е <a href="${REPO}/python/reference.py" target="_blank" rel="noopener">python/reference.py</a>.`,
+    )}</p>
+    <pre class="code"><code>${escapeHtml(code)}</code></pre>`,
+    { id: 'method-panel', meta: L('method', 'метод') },
   );
 }
 
@@ -752,10 +636,10 @@ function renderAlgorithms(): string {
   ${step(3, 'Select the pivot', 'Изберете опорния компонент')}
   ${prose(
     `The component computed first is the ${term('pivot', 'pivot')}. The other three will be divided by ${tex('4\\times')}
-    the pivot, so a pivot near zero divides by almost nothing and magnifies every rounding error; a pivot of exactly zero
+    the pivot, so a pivot near zero divides by almost nothing and magnifies every ${term('roundoff', 'rounding error')}; a pivot of exactly zero
     divides by zero. Choosing the pivot is the whole difference between the methods compared on this site.`,
     `Компонентът, изчислен първи, е ${term('pivot', 'опорният')}. Другите три ще се делят на ${tex('4\\times')} опорния
-    компонент, така че опорен компонент близо до нула дели на почти нищо и усилва всяка грешка от закръгляне, а точно
+    компонент, така че опорен компонент близо до нула дели на почти нищо и усилва всяка ${term('roundoff', 'грешка от закръгляне')}, а точно
     нула означава делене на нула. Изборът на опорния компонент е цялата разлика между методите, сравнявани в сайта.`,
   )}
   ${example(
@@ -820,7 +704,6 @@ function renderAlgorithms(): string {
     ${tex('c_{22} = c_{33} = -1')}, всички извъндиагонални елементи са 0: първоначалната ${tex('C')}.`,
   )}
   <div class="extras-stack">
-    ${workedPanel()}
     ${derivationPanel()}
   </div>
 
@@ -940,11 +823,11 @@ function renderGuarantees(): string {
       )}</p>
     </div>
   </div>
-  <div class="extras-stack">${guaranteesPanel()}${sharesPanel()}</div>`;
+  <div class="extras-stack">${sharesPanel()}</div>`;
 }
 
 function renderMethodPanels(): string {
-  return `${haarPanel()}${pythonPanel()}`;
+  return methodPanel();
 }
 
 /** Re-render a container, keeping which panels were open. */

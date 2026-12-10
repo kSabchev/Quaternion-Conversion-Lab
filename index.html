@@ -127,21 +127,6 @@
             Run the experiment
           </button>
         </div>
-        <figure class="flow" id="hero-flow" aria-labelledby="flow-cap">
-          <figcaption id="flow-cap" class="flow__cap" data-i18n="flow.cap">
-            How a matrix becomes a quaternion
-          </figcaption>
-          <ol class="flow__steps">
-            <li><span class="flow__k">C</span><span data-i18n="flow.1">a 3×3 rotation matrix</span></li>
-            <li><span class="flow__k">4q²</span><span data-i18n="flow.2">four candidates from its diagonal</span></li>
-            <li>
-              <span class="flow__k">q<sub>p</sub></span
-              ><span data-i18n="flow.3">a selection rule picks one: the pivot</span>
-            </li>
-            <li><span class="flow__k">q</span><span data-i18n="flow.4">divide by it to get the other three</span></li>
-            <li><span class="flow__k">C(q)</span><span data-i18n="flow.5">convert back and compare with C</span></li>
-          </ol>
-        </figure>
       </section>
 
       <!-- 01 MATHEMATICAL BACKGROUND -->
@@ -169,8 +154,6 @@
           <h2 id="converter-title" data-i18n="section.converter">Convert a matrix, step by step</h2>
         </header>
         <div id="converter-body"></div>
-        <h3 class="subhead" id="explorer" data-i18n="conv.hSteps">Every step of the three rules</h3>
-        <div id="explorer-body"></div>
       </section>
 
       <!-- 04 NUMERICAL EXPERIMENT -->
@@ -274,35 +257,6 @@
             <p class="form-error" id="run-error" role="alert" hidden></p>
           </form>
           <div class="extras-stack">
-            <div
-              data-extra="advanced"
-              data-title="Why timed repetitions, and what the times include"
-              data-i18n-title="extra.timing"
-            >
-              <p data-i18n="exp.t1">
-                A single timing in the browser is not reliable. The same work on the same matrices can take twice as
-                long from one pass to the next, because of garbage collection, CPU frequency changes and other programs.
-                One measurement could make one method look faster than another by chance.
-              </p>
-              <ul>
-                <li data-i18n="exp.t2">
-                  <strong>Median, not mean.</strong> Each method runs several times and the table shows the median, so
-                  one slow pass does not distort the result. The min–max range is shown below each time.
-                </li>
-                <li data-i18n="exp.t3">
-                  <strong>Interleaved order.</strong> Repetitions run max → Shepperd → norm, then again. If the machine
-                  slows down during the run, every method is affected equally.
-                </li>
-                <li data-i18n="exp.t4">
-                  <strong>Warm-up first.</strong> JavaScript compiles code to fast machine code only after it has run a
-                  few times. One untimed pass runs first so the timings measure the algorithms, not the compiler.
-                </li>
-              </ul>
-              <p class="muted" style="margin: 0" data-i18n="exp.t5">
-                Each pass takes only tens of milliseconds, so 5 repetitions add well under a second. Browser timings
-                differ between machines and runs; compare methods within one run.
-              </p>
-            </div>
             <div id="method-panels"></div>
           </div>
         </div>
@@ -373,43 +327,6 @@
           </div>
         </div>
 
-        <h3 class="subhead" id="x-selection" data-i18n="exp.hSelection">Selection and cost</h3>
-        <p class="group-lede" data-i18n="exp.gSelection">
-          The two rules trade guaranteed pivot size against the number of tests. Their guarantees:
-        </p>
-        <div id="guarantees"></div>
-        <div id="insights-body"></div>
-        <div class="extras-stack" id="insights-extras">
-          <div
-            data-extra="basic"
-            data-title="How the norm-constraint shares change with k"
-            data-meta="chart"
-            data-i18n-title="extra.sweep"
-            data-i18n-meta="extra.chart"
-          >
-            <figure class="chart-card">
-              <div class="card__head">
-                <figcaption>
-                  <h3 data-i18n="ins.sweepTitle">Norm constraint: share of each equation set as k changes</h3>
-                  <p data-i18n="ins.sweepSub">Lines: analytic prediction · Dots: simulation on the current batch</p>
-                </figcaption>
-                <button class="btn btn--small btn--ghost" type="button" data-png="sweep">PNG</button>
-              </div>
-              <div class="chart-box chart-box--tall">
-                <canvas
-                  id="chart-sweep"
-                  role="img"
-                  aria-label="Line chart of norm-constraint selection shares against k"
-                ></canvas>
-              </div>
-              <details class="table-toggle">
-                <summary data-i18n="ins.table2">Show as table</summary>
-                <div class="table-wrap" id="sweep-table"></div>
-              </details>
-            </figure>
-          </div>
-        </div>
-
         <h3 class="subhead" id="x-stability" data-i18n="exp.hStability">Numerical stability</h3>
         <div class="group-lede" data-i18n="exp.gStability">
           <p>
@@ -467,51 +384,40 @@
           normalisation and Bar-Itzhack's optimal quaternion are estimation methods. They appear here as references for
           that second problem, not as further selection rules.
         </div>
-        <div class="extras-stack">
-          <div
-            data-extra="basic"
-            data-title="Noisy matrices: Markley's normalisation and the optimal quaternion"
-            data-meta="chart"
-            data-i18n-title="extra.noisy"
-            data-i18n-meta="extra.chart"
-          >
-            <p data-i18n="ins.noisy1">
-              Every element of an exact C gets independent Gaussian noise of standard deviation σ. The same noisy
-              matrices go to max value (Shepperd picks the same set), the norm constraint, Markley's method (the
-              max-value result, normalised) and the optimal quaternion of Bar-Itzhack (the unit q whose matrix is
-              closest to C).
-            </p>
-            <figure class="chart-card">
-              <div class="card__head">
-                <figcaption>
-                  <h3 data-i18n="ins.noisyTitle">Attitude error against matrix noise</h3>
-                  <p data-i18n="ins.noisySub">
-                    Median over 300 random rotations per σ · rotation angle between the estimate and the truth, divided
-                    by σ: a flat line means the error is proportional to the noise
-                  </p>
-                </figcaption>
-                <button class="btn btn--small btn--ghost" type="button" data-png="noisy">PNG</button>
-              </div>
-              <div class="chart-box">
-                <canvas
-                  id="chart-noisy"
-                  role="img"
-                  aria-label="Chart of attitude error divided by the noise level, against the noise level"
-                ></canvas>
-              </div>
-              <div class="chart-note" id="noisy-note"></div>
-              <details class="table-toggle">
-                <summary data-i18n="ins.table3">Show as table</summary>
-                <div class="table-wrap" id="noisy-table"></div>
-              </details>
-            </figure>
-            <p class="extra__foot" data-i18n="ins.noisyRefs">
-              References: F. L. Markley, Unit quaternion from rotation matrix, J. Guidance, Control, and Dynamics 31
-              (2008), 440–442. I. Y. Bar-Itzhack, New method for extracting the quaternion from a rotation matrix, J.
-              Guidance, Control, and Dynamics 23 (2000), 1085–1087.
-            </p>
+        <p class="group-lede" data-i18n="ins.noisy1">
+          Every element of an exact C gets independent Gaussian noise of standard deviation σ. The same noisy matrices
+          go to max value (Shepperd picks the same set), the norm constraint, Markley's method (the max-value result,
+          normalised) and the optimal quaternion of Bar-Itzhack (the unit q whose matrix is closest to C).
+        </p>
+        <figure class="card chart-card" id="noisy-card">
+          <div class="card__head">
+            <figcaption>
+              <h3 data-i18n="ins.noisyTitle">Attitude error against matrix noise</h3>
+              <p data-i18n="ins.noisySub">
+                Median over 300 random rotations per σ · rotation angle between the estimate and the truth, divided by
+                σ: a flat line means the error is proportional to the noise
+              </p>
+            </figcaption>
+            <button class="btn btn--small btn--ghost" type="button" data-png="noisy">PNG</button>
           </div>
-        </div>
+          <div class="chart-box">
+            <canvas
+              id="chart-noisy"
+              role="img"
+              aria-label="Chart of attitude error divided by the noise level, against the noise level"
+            ></canvas>
+          </div>
+          <div class="chart-note" id="noisy-note"></div>
+          <details class="table-toggle">
+            <summary data-i18n="ins.table3">Show as table</summary>
+            <div class="table-wrap" id="noisy-table"></div>
+          </details>
+        </figure>
+        <p class="chart-refs muted" data-i18n="ins.noisyRefs">
+          References: F. L. Markley, Unit quaternion from rotation matrix, J. Guidance, Control, and Dynamics 31 (2008),
+          440–442. I. Y. Bar-Itzhack, New method for extracting the quaternion from a rotation matrix, J. Guidance,
+          Control, and Dynamics 23 (2000), 1085–1087.
+        </p>
 
         <h3 class="subhead" id="x-continuity" data-i18n="exp.hContinuity">Quaternion continuity</h3>
         <div class="callout" data-i18n="exp.cContinuity">
@@ -520,47 +426,70 @@
           successive samples then see a jump. Keeping the sign closer to the previous sample restores continuity without
           changing any attitude.
         </div>
-        <div class="extras-stack">
+        <figure class="card chart-card" id="slew-card">
+          <div class="card__head">
+            <figcaption>
+              <h3 data-i18n="ins.slewTitle">A slew of 0–360° about x, converted with max value every 2°</h3>
+              <p data-i18n="ins.slewSub">
+                q2 = q3 = 0 throughout · dashed: the step between two samples where the sign flips
+              </p>
+            </figcaption>
+            <div class="seg" role="radiogroup" aria-label="Quaternion series shown" data-i18n-label="ins.slewLabel">
+              <button type="button" role="radio" aria-checked="true" data-slew="raw" data-i18n="ins.slewRaw">
+                As converted
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-slew="fixed" data-i18n="ins.slewFixed">
+                With q·q_prev fix
+              </button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-slew" role="img" aria-label="Line chart of q4 and q1 against the slew angle"></canvas>
+          </div>
+          <p class="chart-note" id="slew-note"></p>
+        </figure>
+        <pre class="code"><code>// keep the sign closest to the previous sample
+if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(x =&gt; -x);</code></pre>
+        <p class="chart-refs muted" data-i18n="ins.slewFoot">
+          Shepperd's selection behaves the same; the norm constraint jumps where it returns to set 1, which depends on
+          k. Attitude filters (e.g. a multiplicative EKF) and
+          <span class="term" tabindex="0" data-term="slerp">SLERP</span> need this fix or an equivalent shortest-path
+          test.
+        </p>
+        <h3 class="subhead" id="x-selection" data-i18n="exp.hSelection">Selection and cost</h3>
+        <p class="group-lede" data-i18n="exp.gSelection">
+          The two rules trade guaranteed pivot size against the number of tests. Their guarantees:
+        </p>
+        <div id="guarantees"></div>
+        <div id="insights-body"></div>
+        <div class="extras-stack" id="insights-extras">
           <div
             data-extra="basic"
-            data-title="Sign jumps along a slew, and the one-line fix"
+            data-title="How the norm-constraint shares change with k"
             data-meta="chart"
-            data-i18n-title="extra.slew"
+            data-i18n-title="extra.sweep"
             data-i18n-meta="extra.chart"
           >
-            <p data-i18n="ins.slew1">
-              Every rule takes its pivot positive. Where the selected equation set changes along a slew, the output can
-              jump from q to −q.
-            </p>
             <figure class="chart-card">
               <div class="card__head">
                 <figcaption>
-                  <h3 data-i18n="ins.slewTitle">A slew of 0–360° about x, converted with max value every 2°</h3>
-                  <p data-i18n="ins.slewSub">
-                    q2 = q3 = 0 throughout · dashed: the step between two samples where the sign flips
-                  </p>
+                  <h3 data-i18n="ins.sweepTitle">Norm constraint: share of each equation set as k changes</h3>
+                  <p data-i18n="ins.sweepSub">Lines: analytic prediction · Dots: simulation on the current batch</p>
                 </figcaption>
-                <div class="seg" role="radiogroup" aria-label="Quaternion series shown" data-i18n-label="ins.slewLabel">
-                  <button type="button" role="radio" aria-checked="true" data-slew="raw" data-i18n="ins.slewRaw">
-                    As converted
-                  </button>
-                  <button type="button" role="radio" aria-checked="false" data-slew="fixed" data-i18n="ins.slewFixed">
-                    With q·q_prev fix
-                  </button>
-                </div>
+                <button class="btn btn--small btn--ghost" type="button" data-png="sweep">PNG</button>
               </div>
-              <div class="chart-box">
-                <canvas id="chart-slew" role="img" aria-label="Line chart of q4 and q1 against the slew angle"></canvas>
+              <div class="chart-box chart-box--tall">
+                <canvas
+                  id="chart-sweep"
+                  role="img"
+                  aria-label="Line chart of norm-constraint selection shares against k"
+                ></canvas>
               </div>
-              <p class="chart-note" id="slew-note"></p>
+              <details class="table-toggle">
+                <summary data-i18n="ins.table2">Show as table</summary>
+                <div class="table-wrap" id="sweep-table"></div>
+              </details>
             </figure>
-            <pre class="code"><code>// keep the sign closest to the previous sample
-if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(x =&gt; -x);</code></pre>
-            <p class="extra__foot" data-i18n="ins.slewFoot">
-              Shepperd's selection behaves the same; the norm constraint jumps where it returns to set 1, which depends
-              on k. Attitude filters (e.g. a multiplicative EKF) and SLERP need this fix or an equivalent shortest-path
-              test.
-            </p>
           </div>
         </div>
       </section>

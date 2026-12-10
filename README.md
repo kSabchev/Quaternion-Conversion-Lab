@@ -20,12 +20,11 @@ The site has:
   max value and Shepperd always choose the same pivot (they differ only on exact ties);
 - an interactive converter: presets (including a spacecraft attitude, a noisy matrix and a rotation of 179.999999°),
   an axis-and-angle slider, a validity check (det C, ε_orth = ‖CᵀC − I‖_F, ε_det), any of the three rules or the naive
-  "always q4 first" for comparison, the reconstructed matrix C(q), and the original and converted attitude side by side
-  in 3D;
-- an algorithm explorer that shows every step of each rule on the same matrix, with a guided tour;
+  "always q4 first" for comparison, the reconstructed matrix C(q), the four candidates with every step of the selected
+  rule, and a 3D view that adds the converted attitude next to the original when the two differ;
 - the pivot guarantee of each method (≥ ½ for max value and Shepperd, > √k/2 for the norm constraint);
 - derivations of the 25 % shares and of the analytic 68.50 %, with a calculator for any k;
-- a 60° example worked by hand, "predict, then run" questions and a pitfalls box;
+- "predict, then run" questions and a pitfalls box;
 - linked hover between the results table and the shares chart, and crosshair tooltips on the line charts;
 - a separate page on Euler angles and gimbal lock (`math.html`), which contrasts their singularity with the quaternion
   conversion's choice of pivot;
@@ -33,19 +32,18 @@ The site has:
 
 The main page has six parts: 00 Introduction → 01 Mathematical background (quaternions, rotation matrices, sign
 ambiguity, conventions) → 02 Conversion algorithms (the six steps, the three rules, a comparison table) → 03 Convert a
-matrix, step by step → 04 Numerical experiment (run and results, selection and cost, numerical stability, imperfect
-matrices, quaternion continuity) → 05 Conclusions (findings, limitations, references, source code, glossary). The top
+matrix, step by step → 04 Numerical experiment (run and results, numerical stability, imperfect matrices, quaternion
+continuity, selection and cost) → 05 Conclusions (findings, limitations, references, source code). The top
 bar has four links (Learn, Convert, Experiment, Findings); a floating Contents panel lists every subsection. Optional
 depth is a folded panel marked **Basic** (intuition, worked examples, interactive studies) or **Advanced**
 (derivations, proofs, code and benchmarking detail). A filter in the top bar hides a level; the choice is remembered.
+Jargon is defined on hover.
 
-The Advanced and Basic panels in section 04 add:
-
-- sign jumps along a slew (q → −q where the selected set changes) and the q·q_prev continuity fix;
-- noisy matrices, with Markley's normalisation and Bar-Itzhack's optimal quaternion as estimation references;
-- the accuracy study in single precision (float32) and an empirical error model c·u/q4² fitted to the measurements;
-- a cost model: operation counts, expected and worst-case tests of the norm constraint, and the choice of k;
-- the branch-prediction speed test.
+Section 04 shows its evidence directly: the accuracy chart (in double and single precision, with an empirical error
+model c·u/q4² fitted to the measurements), noisy matrices with Markley's normalisation and Bar-Itzhack's optimal
+quaternion as estimation references, and sign jumps along a slew with the q·q_prev continuity fix. Folded panels hold
+the share derivations, a cost model (operation counts, expected and worst-case tests, the choice of k), the k sweep,
+the branch-prediction speed test and how the experiment is run.
 
 Every run checks all four shares of each method against theory with a χ² test (3 degrees of freedom). The footer
 and the CSV name the commit the site was built from; `CITATION.cff` gives the citation.
@@ -154,7 +152,7 @@ and Dynamics 23 (2000), 1085–1087.
 ```
 src/core/      math: RNG, rotations, Euler angles, conversion formulas, selectors, theory, batch benchmark, stability study
 src/worker/    web worker that runs the 1M-sample benchmark off the main thread
-src/ui/        page sections: theory, converter and explorer, results, charts, findings, navigation, export
+src/ui/        page sections: theory, converter, results, charts, findings, navigation, export
 src/math.ts    the Euler-angle and gimbal-lock page (math.html)
 tests/         Vitest unit tests, including simulation vs analytic predictions
 e2e/           Playwright browser tests

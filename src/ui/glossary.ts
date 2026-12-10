@@ -101,32 +101,6 @@ const DEFS: Record<TermId, () => string> = {
     ),
 };
 
-/** Name of each term for the glossary list in section 05, in the order shown there. */
-const NAMES: Record<TermId, () => string> = {
-  quaternion: () => L('Quaternion', 'Кватернион'),
-  dcm: () => L('Direction cosine matrix (DCM)', 'Матрица на направляващите косинуси (DCM)'),
-  pivot: () => L('Pivot', 'Опорен компонент'),
-  trace: () => L('Trace', 'Следа'),
-  eqset: () => L('Equation set', 'Набор уравнения'),
-  scalar: () => L('Scalar part', 'Скаларна част'),
-  passive: () => L('Passive and active matrix', 'Пасивна и активна матрица'),
-  orthogonality: () => L('Orthogonality error', 'Грешка на ортогоналност'),
-  normalization: () => L('Normalization', 'Нормализиране'),
-  roundoff: () => L('Unit roundoff, float32 and float64', 'Единична грешка, float32 и float64'),
-  attitude: () => L('Attitude error', 'Грешка на ориентацията'),
-  slerp: () => L('SLERP', 'SLERP'),
-  haar: () => L('Haar measure', 'Мярка на Хаар'),
-  branch: () => L('Branch prediction', 'Предсказване на разклонения'),
-  median: () => L('Median', 'Медиана'),
-};
-
-/** The full glossary as a definition list. */
-export function glossaryList(): string {
-  return `<dl class="glossary-list">${(Object.keys(NAMES) as TermId[])
-    .map((id) => `<dt id="g-${id}">${escapeHtml(NAMES[id]())}</dt><dd>${escapeHtml(DEFS[id]())}</dd>`)
-    .join('')}</dl>`;
-}
-
 /** Inline term with a definition, e.g. term('dcm', 'direction cosine matrix (DCM)'). */
 export function term(id: TermId, text: string): string {
   return `<span class="term" tabindex="0" data-term="${id}">${text}</span>`;

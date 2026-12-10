@@ -3,7 +3,7 @@ import type { Counts } from '../core/batch';
 import { METHODS, METHOD_LABELS, type MethodId } from '../core/types';
 import { expectedTests, normConstraintSet1, normConstraintShares, UNIFORM_SHARE } from '../core/theory';
 import { chi2Test } from '../core/stats';
-import { $, dtex, tex } from '../util/dom';
+import { $, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { term } from './glossary';
 import { extra } from './extra';
@@ -86,7 +86,7 @@ export function renderTable(r: RunResult): string {
           timeMode === 'convert'
             ? L('choose the set and solve q', 'избор на набор и решаване за q')
             : L('choose the set and count it', 'избор на набор и преброяване')
-        }, ${L(`all N matrices, median of ${r.reps}; excludes generating the matrices`, `всички N матрици, медиана от ${r.reps}; без генерирането на матриците`)}</span></th>
+        }, ${L(`all N matrices, ${term('median', 'median')} of ${r.reps}; excludes generating the matrices`, `всички N матрици, ${term('median', 'медиана')} от ${r.reps}; без генерирането на матриците`)}</span></th>
         ${METHODS.map((m) => {
           const s = r.methods[m][key];
           return `<td>${fmtSeconds(s.median)}<span class="sub">${fmtMs(s.min)}–${fmtMs(s.max)} ms</span></td>`;
@@ -242,71 +242,9 @@ let lastInsights: RunResult | null = null;
 export function renderInsights(r: RunResult | null): void {
   lastInsights = r;
   const k = r?.k ?? 0.25;
-  const a = Math.sqrt(k) / 2;
   const p = normConstraintShares(Math.min(k, 1));
-  const agree = r ? fmtPct(r.agreementShepperdMax, 4) : '—';
 
   $('#insights-body').innerHTML = `
-  <div class="grid-3 insights-grid">
-    <article class="card insight" id="insight-shepperd">
-      <h3>${L('Shepperd = max value', 'Шепърд = максималната стойност')}</h3>
-      <p class="big">${agree}</p>
-      <p class="muted">${L('agreement on the current batch', 'съвпадение в текущата извадка')}</p>
-      <p>${L(
-        `Shepperd's comparisons find the largest candidate without computing it, so the two pick the same set except on
-        exact ties. <a href="#a-same">The proof is in section 02.</a>`,
-        `Сравненията на Шепърд намират най-големия кандидат, без да го изчисляват, така че двете избират един и същ набор
-        освен при точно равенство. <a href="#a-same">Доказателството е в раздел 02.</a>`,
-      )}</p>
-    </article>
-    <article class="card insight">
-      <h3>${L(`Norm constraint favours ${tex('q_4')}`, `Ограничението по норма предпочита ${tex('q_4')}`)}</h3>
-      <p class="big">${fmtPct(p[0])}</p>
-      <p class="muted">${L(`predicted share of set 1 at k = ${k}`, `прогнозен дял на набор 1 при k = ${k}`)}</p>
-      <p>${L(
-        `It takes the <em>first</em> pivot with ${tex('4q^2 > k')}, not the largest. Later sets only get the leftovers:
-        ${fmtPct(p[1])}, ${fmtPct(p[2])} and ${fmtPct(p[3])}.`,
-        `То взема <em>първия</em> опорен компонент с ${tex('4q^2 > k')}, а не най-големия. За следващите набори остава само
-        остатъкът: ${fmtPct(p[1])}, ${fmtPct(p[2])} и ${fmtPct(p[3])}.`,
-      )}</p>
-      ${extra(
-        'advanced',
-        L('Derivation', 'Извеждане'),
-        `<p>${L(
-          `Set 1 wins whenever ${tex('|q_4| > a = \\sqrt{k}/2 = ' + a.toFixed(3))}. One component of a uniform point on the
-          3-sphere has density ${tex('\\tfrac{2}{\\pi}\\sqrt{1-x^2}')}, so`,
-          `Набор 1 се избира винаги когато ${tex('|q_4| > a = \\sqrt{k}/2 = ' + a.toFixed(3))}. Един компонент на равномерно
-          разпределена точка върху 3-сферата има плътност ${tex('\\tfrac{2}{\\pi}\\sqrt{1-x^2}')}, следователно`,
-        )}</p>
-        ${dtex(L('P(\\text{set 1})', 'P(\\text{набор 1})') + ' = 1 - \\tfrac{2}{\\pi}\\big(a\\sqrt{1-a^2} + \\arcsin a\\big)')}
-        <p>${L(
-          'The derivation of all four shares is in the panel under the guarantees above.',
-          'Извеждането на четирите дяла е в панела под гаранциите по-горе.',
-        )}</p>`,
-      )}
-    </article>
-    <article class="card insight">
-      <h3>${L('The error branch never fires', 'Клонът „грешка“ никога не се изпълнява')}</h3>
-      <p class="big">0 %</p>
-      <p class="muted">${L('for every k &lt; 1', 'за всяко k &lt; 1')}</p>
-      <p>${L(
-        `The pivot is at least ${tex('\\sqrt{k}/2')}: ${tex(a.toFixed(3))} for k = ${k}, compared with at least ${tex('0.5')}
-        for max value.`,
-        `Опорният компонент е поне ${tex('\\sqrt{k}/2')}: ${tex(a.toFixed(3))} при k = ${k}, срещу поне ${tex('0.5')} при
-        максималната стойност.`,
-      )}</p>
-      ${extra(
-        'advanced',
-        L('Proof', 'Доказателство'),
-        `<p>${L('Adding the four diagonal terms gives', 'Събирането на четирите диагонални члена дава')}</p>
-        ${dtex('4q_4^2 + 4q_1^2 + 4q_2^2 + 4q_3^2 = 4')}
-        <p>${L(
-          `so the largest of the four is at least 1. For any ${tex('k < 1')} at least one test passes.`,
-          `така че най-големият от четирите е поне 1. За всяко ${tex('k < 1')} поне една проверка е успешна.`,
-        )}</p>`,
-      )}
-    </article>
-  </div>
   <div class="extras-stack">${costPanel(r, k)}${r ? renderSpeed(r, p[0]) : ''}</div>`;
 }
 

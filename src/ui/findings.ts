@@ -4,7 +4,6 @@ import { expectedTests, normConstraintShares } from '../core/theory';
 import { $, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { fmtNum, fmtPct } from '../util/format';
-import { glossaryList } from './glossary';
 import { methodLabel } from './results';
 
 /**
@@ -35,8 +34,6 @@ function comparisonTable(): string {
   const r = lastRun;
   const k = r?.k ?? getK();
   const p1 = normConstraintShares(Math.min(k, 1))[0];
-  const share1 = (m: MethodId) => (r ? r.methods[m].counts[1] / r.n : null);
-  const pending = `<span class="muted">${L('after a run', 'след пускане')}</span>`;
   const times = r ? METHODS.map((m) => nsPer(r, m)) : null;
   const fastest = times ? Math.min(...times) : 0;
 
@@ -46,7 +43,7 @@ function comparisonTable(): string {
     <caption>${L(
       'The three rules side by side. Each row says where its numbers come from: derived (theory), counted on random rotations (simulation) or timed on this device (measured).',
       'Трите правила едно до друго. Всеки ред казва откъде идват числата му: изведени (теория), преброени върху случайни завъртания (симулация) или измерени на това устройство (измерено).',
-    )}</caption>
+    )}${r ? '' : L(' Running the experiment adds the measured rows.', ' Пускането на експеримента добавя измерените редове.')}</caption>
     <thead><tr><th scope="col">${L('Criterion', 'Критерий')}</th>${METHODS.map(
       (m) =>
         `<th scope="col"><span class="th-inner"><span class="swatch" data-method="${m}"></span>${methodLabel(m)}${m === 'norm' ? `, k = ${k}` : ''}</span></th>`,
@@ -75,14 +72,15 @@ function comparisonTable(): string {
         fmtPct(0.25),
         fmtPct(p1),
       ])}
-      ${row(
-        L(`Picks ${tex('q_4')} first`, `Избира първо ${tex('q_4')}`),
-        'sim',
-        METHODS.map((m) => {
-          const s = share1(m);
-          return s === null ? pending : fmtPct(s);
-        }),
-      )}
+      ${
+        r
+          ? row(
+              L(`Picks ${tex('q_4')} first`, `Избира първо ${tex('q_4')}`),
+              'sim',
+              METHODS.map((m) => fmtPct(r.methods[m].counts[1] / r.n)),
+            )
+          : ''
+      }
       ${row(L('Error on exact rotations', 'Грешка при точни завъртания'), 'sim', [
         L('machine precision', 'машинна точност'),
         L('machine precision', 'машинна точност'),
@@ -96,24 +94,27 @@ function comparisonTable(): string {
         L('same as max value', 'като максималната стойност'),
         L('larger: a small pivot amplifies the noise', 'по-голяма: малкият опорен компонент усилва шума'),
       ])}
-      ${row(
-        L('Conversion time per matrix', 'Време за преобразуване на матрица'),
-        'measured',
-        METHODS.map((_, i) =>
-          times
-            ? `${fmtNum(times[i], 1)} ns${times[i] === fastest ? ` <span class="src src--best">${L('fastest here', 'най-бързо тук')}</span>` : ''}`
-            : pending,
-        ),
-      )}
+      ${
+        times
+          ? row(
+              L('Conversion time per matrix', 'Време за преобразуване на матрица'),
+              'measured',
+              METHODS.map(
+                (_, i) =>
+                  `${fmtNum(times[i], 1)} ns${times[i] === fastest ? ` <span class="src src--best">${L('fastest here', 'най-бързо тук')}</span>` : ''}`,
+              ),
+            )
+          : ''
+      }
     </tbody>
   </table>
   </div>
   <p class="table-note">${L(
     `No rule is best on every row. Max value and Shepperd guarantee the largest pivot; the norm constraint usually stops
-    at its first test but accepts a smaller pivot. Which matters more depends on the data and the hardware: see section 05.`,
+    at its first test but accepts a smaller pivot. Which matters more depends on the data and the hardware: see <a href="#r-choose">Which rule for which job</a>.`,
     `Нито едно правило не е най-добро на всеки ред. Максималната стойност и Шепърд гарантират най-големия опорен компонент;
     ограничението по норма обикновено спира на първата проверка, но приема по-малък опорен компонент. Кое е по-важно
-    зависи от данните и хардуера: вижте раздел 05.`,
+    зависи от данните и хардуера: вижте <a href="#r-choose">Кое правило за каква задача</a>.`,
   )}</p>`;
 }
 
@@ -256,10 +257,7 @@ function findingsHtml(): string {
       `To cite the lab, use <a href="${REPO}/blob/develop/CITATION.cff">CITATION.cff</a>.`,
       `За цитиране използвайте <a href="${REPO}/blob/develop/CITATION.cff">CITATION.cff</a>.`,
     )}</li>
-  </ul>
-
-  ${sub('r-glossary', 'Glossary', 'Речник')}
-  ${glossaryList()}`;
+  </ul>`;
 }
 
 function render(): void {

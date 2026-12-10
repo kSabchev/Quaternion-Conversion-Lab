@@ -88,21 +88,33 @@ function compute(): void {
   render(noisyStudy({ sigmas: SIGMAS, trials: 300, k: Math.min(k, 1) }), k);
 }
 
-/** The study runs the first time its panel is opened (about 50 ms), and again on a new k while it is open. */
+let started = false;
+
+function start(): void {
+  started = true;
+  compute();
+}
+
+/** The study runs the first time its chart comes near the screen (about 50 ms), and again on a new k after that. */
 export function mountNoisy(kGetter: () => number): void {
   getK = kGetter;
   const canvas = document.getElementById('chart-noisy');
-  const panel = canvas?.closest('details');
-  if (!panel) return;
-  panel.addEventListener('toggle', () => {
-    if (panel.open) compute();
-  });
-  if (panel.open) compute();
+  if (!canvas) return;
+  if (!('IntersectionObserver' in window)) return start();
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        start();
+      }
+    },
+    { rootMargin: '600px 0px' },
+  );
+  io.observe(canvas);
 }
 
 export function refreshNoisy(): void {
-  const panel = document.getElementById('chart-noisy')?.closest('details');
-  if (panel?.open) compute();
+  if (started) compute();
   else lastK = null;
 }
 

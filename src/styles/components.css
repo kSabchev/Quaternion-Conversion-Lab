@@ -593,34 +593,7 @@ table.data .sub {
 }
 
 /* ---------- insights ---------- */
-.insight h3 {
-  margin-bottom: 0.5rem;
-}
-.insight p {
-  font-size: 0.95rem;
-}
-.insight .big {
-  font-family: var(--font-serif);
-  font-size: 2.1rem;
-  font-weight: 600;
-  margin: 0.2rem 0 0.4rem;
-  font-variant-numeric: tabular-nums;
-}
-.insights-grid {
-  margin-bottom: 1.25rem;
-}
 
-/* ---------- explorer ---------- */
-.explorer-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 1.25rem;
-}
-@media (max-width: 900px) {
-  .explorer-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .presets {
   display: flex;
   flex-wrap: wrap;
@@ -762,22 +735,7 @@ table.data .sub {
   color: var(--text-secondary);
   margin-top: 0.75rem;
 }
-.trace-card {
-  border-top: 4px solid var(--sw);
-}
-.trace-card[data-method='max'] {
-  --sw: var(--m-max);
-}
-.trace-card[data-method='shepperd'] {
-  --sw: var(--m-shepperd);
-}
-.trace-card[data-method='norm'] {
-  --sw: var(--m-norm);
-}
-.trace-card h4 {
-  font-size: 0.95rem;
-  margin-bottom: 0.75rem;
-}
+
 .steps {
   list-style: none;
   padding: 0;
@@ -846,15 +804,8 @@ table.data .sub {
   margin-top: 1.25rem;
 }
 
-.insight .katex-display {
-  font-size: 0.86em;
-}
-.insight .katex-display > .katex {
-  white-space: normal;
-}
-
 /* cards inside grids are spaced by the grid gap, not by the stacking margin */
-:is(.grid-2, .grid-3, .grid-4, .explorer-top, .badges) > .card {
+:is(.grid-2, .grid-3, .grid-4, .badges) > .card {
   margin-top: 0;
 }
 .set-card h4 {
@@ -1094,16 +1045,7 @@ pre.code {
 .worked {
   margin-top: 0.5rem;
 }
-.worked__steps {
-  margin: 0;
-  padding-left: 1.3rem;
-}
-.worked__steps > li {
-  margin-bottom: 1rem;
-}
-.worked__steps > li:last-child {
-  margin-bottom: 0;
-}
+
 .worked .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
@@ -1125,11 +1067,6 @@ pre.code {
 .pitfalls li {
   margin-bottom: 0.5rem;
 }
-
-/* ---------- explorer: tour and 3D view ---------- */
-.explorer-top--tour {
-  margin-bottom: 1.25rem;
-}
 .tour__head {
   display: flex;
   justify-content: space-between;
@@ -1140,12 +1077,7 @@ pre.code {
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
-.tour h4 {
-  margin: 0.75rem 0 0.4rem;
-}
-.tour p {
-  min-height: 6.5em;
-}
+
 .tour__nav {
   display: flex;
   gap: 0.5rem;

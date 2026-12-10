@@ -142,16 +142,7 @@ body.present .toc {
 .hero__actions {
   margin: 1.5rem 0 1.25rem;
 }
-.hero > .flow {
-  max-width: 44rem;
-}
-.flow {
-  margin: 0;
-  padding: 1.1rem 1.25rem;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
+
 .flow__cap {
   font-family: var(--font-sans);
   font-size: 0.8rem;
@@ -197,9 +188,6 @@ body.present .toc {
   padding: 0.2rem 0.3rem;
   border-radius: 6px;
   background: var(--surface-2);
-}
-body.present .hero > .flow {
-  display: none;
 }
 
 /* ---------- section 01 ---------- */
@@ -450,19 +438,7 @@ body.present .hero > .flow {
 #rules-body {
   margin-bottom: 2.25rem;
 }
-.ex-matrix {
-  overflow-x: auto;
-  margin-bottom: 0.5rem;
-  font-size: 0.9rem;
-}
-.method-filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.1rem;
-  margin: 1.5rem 0 1rem;
-  font-size: 0.88rem;
-}
+
 .trace-why {
   font-size: 0.88rem;
   margin: 0.6rem 0 0.25rem;
@@ -581,29 +557,6 @@ th[aria-sort='descending'] .sort-btn__mark::after {
   gap: 0.35rem;
   font-size: 0.92rem;
 }
-.glossary-list {
-  display: grid;
-  grid-template-columns: minmax(10rem, max-content) minmax(0, 1fr);
-  gap: 0.5rem 1.5rem;
-  max-width: 90ch;
-  font-size: 0.92rem;
-}
-.glossary-list dt {
-  font-weight: 650;
-}
-.glossary-list dd {
-  margin: 0;
-  color: var(--text-secondary);
-}
-@media (max-width: 640px) {
-  .glossary-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .glossary-list dd {
-    margin-bottom: 0.5rem;
-  }
-}
-
 /* ---------- phones ---------- */
 @media (max-width: 440px) {
   /* presentation mode is for projectors; on a phone its button only crowds the bar */
@@ -833,4 +786,49 @@ table.data.choose {
 }
 #results-table tr[data-set-row] {
   cursor: default;
+}
+
+/* ---------- section 03: how the selected rule chose ---------- */
+.conv-steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.conv-steps h3 {
+  margin-bottom: 0.5rem;
+}
+.conv-steps__text {
+  font-size: 0.85rem;
+}
+.conv-steps .steps {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .conv-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* one 3D view while the converted attitude matches; the second appears when they differ */
+.attitude__pair.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.attitude__agree {
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+/* ---------- section 04: charts shown in the open ---------- */
+#noisy-card,
+#slew-card {
+  margin-top: 1rem;
+}
+.chart-refs {
+  font-size: 0.85rem;
+  max-width: 80ch;
+  margin-top: 0.75rem;
+}
+#slew-card + .code {
+  margin-top: 1rem;
 }

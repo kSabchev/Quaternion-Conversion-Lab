@@ -6,7 +6,6 @@ import {
   determinant,
   orthogonalityErrorF,
   quatNorm,
-  quatSignlessError,
   quatToDcm,
   randomQuaternion,
   yawPitchRoll,
@@ -23,8 +22,8 @@ import { fmtNum, fmtSci } from '../util/format';
 import { COPY_ICON, conventionChip } from './theory';
 
 /**
- * Section 03: the converter and the algorithm explorer below it share one matrix: the converter edits it,
- * the explorer follows every rule's steps on it.
+ * Section 03: the converter. One matrix, converted with the selected rule; the steps card shows how that rule chose
+ * its equation set, and the 3D view compares the original and the converted attitude.
  */
 
 interface Preset {
@@ -149,64 +148,6 @@ const PRESETS: Preset[] = [
   },
 ];
 
-/** Guided tour: each stop loads a preset and says what to look at. */
-const TOUR: { preset: string; title: () => string; text: () => string }[] = [
-  {
-    preset: 'identity',
-    title: () => L('Start: no rotation', 'Начало: без завъртане'),
-    text: () =>
-      L(
-        'q = (0, 0, 0, 1): only q₄ is non-zero, so 4q₄² = 4, the other three terms are 0, and every rule picks equation set 1.',
-        'q = (0, 0, 0, 1): само q₄ е различен от нула, така че 4q₄² = 4, другите три члена са 0 и всяко правило избира набор уравнения 1.',
-      ),
-  },
-  {
-    preset: 'z180',
-    title: () => L('Half a turn: q₄ = 0', 'Половин оборот: q₄ = 0'),
-    text: () =>
-      L(
-        '180° about z: q₄ = cos 90° = 0, so set 1 would divide by zero. The bar for 4q₄² is empty. See which set each rule picks instead: all three choose set 4 (q₃ = 1).',
-        '180° около z: q₄ = cos 90° = 0, така че набор 1 би делил на нула. Стълбчето за 4q₄² е празно. Вижте кой набор избира всяко правило вместо това: и трите избират набор 4 (q₃ = 1).',
-      ),
-  },
-  {
-    preset: 'weak',
-    title: () => L('A weak pivot', 'Слаб опорен компонент'),
-    text: () =>
-      L(
-        'q₄ = 0.3 gives 4q₄² = 0.36, just above k = 0.25. The norm constraint accepts the small pivot q₄; max value and Shepperd take q₁ ≈ 0.95. Both answers are correct, but the norm constraint divides by 4 × 0.3 instead of 4 × 0.95. With k above 0.36 (Settings in section 04) the norm constraint switches too.',
-        'q₄ = 0.3 дава 4q₄² = 0.36, малко над k = 0.25. Ограничението по норма приема малкия опорен компонент q₄; максималната стойност и Шепърд вземат q₁ ≈ 0.95. И двата отговора са верни, но ограничението по норма дели на 4 × 0.3 вместо на 4 × 0.95. При k над 0.36 („Настройки“ в раздел 04) ограничението по норма също сменя набора.',
-      ),
-  },
-  {
-    preset: 'x90',
-    title: () => L('An exact tie', 'Точно равенство'),
-    text: () =>
-      L(
-        "90° about x: q₄ = q₁ = 0.707. Max value keeps the first of two equal terms (set 1); Shepperd's strict test sends it to set 2. Both pivots are 0.707, so both are fine. Ties like this have probability zero for random rotations.",
-        '90° около x: q₄ = q₁ = 0.707. Максималната стойност запазва първия от два равни члена (набор 1); строгата проверка на Шепърд го праща към набор 2. И двата опорни компонента са 0.707, така че и двата са наред. При случайни завъртания такова равенство има вероятност нула.',
-      ),
-  },
-  {
-    preset: 'diag120',
-    title: () => L('A four-way tie', 'Четворно равенство'),
-    text: () =>
-      L(
-        '120° about (1, 1, 1): all four components are ½, so every term equals 1. Each method breaks the tie its own way, and every pivot is 0.5, exactly the guaranteed minimum for max value.',
-        '120° около (1, 1, 1): и четирите компонента са ½, така че всеки член е 1. Всеки метод разрешава равенството по свой начин и всеки опорен компонент е 0.5 — точно гарантираният минимум за максималната стойност.',
-      ),
-  },
-  {
-    preset: 'random',
-    title: () => L('Your turn: random rotations', 'Ваш ред: случайни завъртания'),
-    text: () =>
-      L(
-        'Press "Random" in the converter a few times (after a run it draws from the generated batch). Max value and Shepperd always agree; the norm constraint usually picks set 1. The "vs. true q" error stays near 10⁻¹⁶.',
-        'Натиснете „Случайно“ в преобразувателя няколко пъти (след пускане завъртането се взема от генерираната извадка). Максималната стойност и Шепърд винаги съвпадат; ограничението по норма обикновено избира набор 1. Грешката „спрямо истинския q“ остава около 10⁻¹⁶.',
-      ),
-  },
-];
-let tourStep = 0;
 let view: AttitudeView | null = null;
 let viewQ: AttitudeView | null = null;
 
@@ -217,7 +158,6 @@ let getK: () => number = () => 0.25;
 type ConvMethod = MethodId | 'naive';
 let convMethod: ConvMethod = 'max';
 const convLabel = (m: ConvMethod) => (m === 'naive' ? L('Always q₄ first', 'Винаги първо q₄') : methodLabel(m));
-const shown = new Set<MethodId>(METHODS);
 
 type V3 = [number, number, number];
 const AXES: { id: string; label: string; v: () => V3 }[] = [
@@ -341,61 +281,40 @@ function converterShell(): string {
       </div>
       <div id="conv-result" aria-live="polite"></div>
     </div>
+    <div class="card conv-steps">
+      <div class="conv-steps__bars">
+        <h3 data-ex="diagTitle"></h3>
+        <p class="muted conv-steps__text" data-ex="diagText"></p>
+        <div class="tbars" id="tbars"></div>
+        <p class="tbars__legend" id="tbars-legend"></p>
+      </div>
+      <div class="conv-steps__trace" aria-live="polite">
+        <h3 id="steps-title"></h3>
+        <div id="steps-body"></div>
+      </div>
+    </div>
     <figure class="card attitude">
       <div class="card__head">
         <figcaption><h3 data-ex="view3d"></h3></figcaption>
         <button type="button" class="btn btn--small btn--ghost" id="attitude-replay" data-ex="replay"></button>
       </div>
-      <div class="attitude__pair">
+      <div class="attitude__pair" id="attitude-pair">
         <div class="attitude__pane">
           <p class="attitude__title" data-ex="viewC"></p>
           <canvas id="attitude" class="attitude__canvas" role="img" data-ex-label="canvas"></canvas>
           <p class="attitude__caption" id="attitude-caption"></p>
         </div>
-        <div class="attitude__pane">
+        <div class="attitude__pane" id="attitude-q-pane">
           <p class="attitude__title" data-ex="viewQ"></p>
           <canvas id="attitude-q" class="attitude__canvas" role="img" data-ex-label="canvasQ"></canvas>
           <div class="attitude__empty" id="attitude-q-empty" hidden></div>
           <p class="attitude__caption" id="attitude-q-caption"></p>
         </div>
       </div>
+      <p class="attitude__agree" id="attitude-agree" hidden></p>
       <p class="muted attitude__legend" data-ex="legend"></p>
     </figure>
   </div>`;
-}
-
-function explorerShell(): string {
-  return `
-  <p class="section-lede" data-ex="lede"></p>
-  <div class="explorer-top explorer-top--tour">
-    <section class="card tour" aria-labelledby="tour-title" aria-live="polite">
-      <div class="tour__head">
-        <h3 id="tour-title" data-ex="tour"></h3>
-        <span class="tour__count" id="tour-count"></span>
-      </div>
-      <h4 id="tour-step-title"></h4>
-      <p id="tour-text"></p>
-      <div class="tour__nav">
-        <button type="button" class="btn btn--small btn--ghost" data-tour="prev" data-ex="back"></button>
-        <button type="button" class="btn btn--small btn--primary" data-tour="next" data-ex="next"></button>
-      </div>
-    </section>
-    <div class="card">
-      <div class="card__head">
-        <h3 data-ex="diagTitle"></h3>
-        <a class="btn btn--small btn--ghost" href="#converter" data-ex="edit"></a>
-      </div>
-      <div class="ex-matrix" id="ex-matrix" aria-hidden="true"></div>
-      <p class="muted" style="font-size:.85rem" data-ex="diagText"></p>
-      <div class="tbars" id="tbars"></div>
-      <p class="tbars__legend" id="tbars-legend"></p>
-    </div>
-  </div>
-  <div class="method-filter" role="group" data-ex-label="filter">
-    <span class="muted" data-ex="show"></span>
-    ${METHODS.map((m) => `<label class="check"><input type="checkbox" data-show="${m}" checked /> <span class="swatch" data-method="${m}"></span><span data-method-name="${m}"></span></label>`).join('')}
-  </div>
-  <div class="grid-3" id="traces"></div>`;
 }
 
 const SHELL: Record<string, () => string> = {
@@ -406,17 +325,8 @@ const SHELL: Record<string, () => string> = {
     ),
   inTitle: () => L('Rotation matrix C', 'Матрица на завъртане C'),
   outTitle: () => L('Quaternion q', 'Кватернион q'),
-  normalize: () => L('Normalise q to length 1', 'Нормализирай q до дължина 1'),
-  lede: () =>
-    L(
-      'Every calculation of the three rules on the matrix from the converter: which terms each rule compares, the component it picks and why, how the other three follow, and the check. The bars show the four candidates.',
-      'Всички изчисления на трите правила върху матрицата от преобразувателя: кои членове сравнява всяко правило, кой компонент избира и защо, как следват другите три и проверката. Стълбчетата показват четирите кандидата.',
-    ),
-  tour: () => L('Guided tour', 'Обиколка с пояснения'),
-  back: () => L('← Back', '← Назад'),
-  next: () => L('Next →', 'Напред →'),
-  edit: () => L('Edit above ↑', 'Промени по-горе ↑'),
-  show: () => L('Show:', 'Покажи:'),
+  normalize: () =>
+    L(`${term('normalization', 'Normalise')} q to length 1`, `${term('normalization', 'Нормализирай')} q до дължина 1`),
   view3d: () => L('Original and converted attitude', 'Изходна и преобразувана ориентация'),
   viewC: () => L('The matrix C', 'Матрицата C'),
   viewQ: () => L('C(q) from the converted quaternion', 'C(q) от преобразувания кватернион'),
@@ -443,7 +353,6 @@ const SHELL_LABELS: Record<string, () => string> = {
   axang: () => L('Build a rotation from an axis and an angle', 'Завъртане по ос и ъгъл'),
   matrix: () => L('Rotation matrix C, editable', 'Матрица на завъртане C, може да се редактира'),
   method: () => L('Selection rule', 'Правило за избор'),
-  filter: () => L('Rules to show', 'Показани правила'),
   canvas: () =>
     L('Satellite turned to the attitude of the current matrix', 'Спътникът, завъртян според текущата матрица'),
   canvasQ: () =>
@@ -454,12 +363,10 @@ const SHELL_LABELS: Record<string, () => string> = {
 };
 
 function applyShellText(): void {
-  for (const root of [$('#converter-body'), $('#explorer-body')]) {
-    $$('[data-ex]', root).forEach((el) => (el.innerHTML = SHELL[el.dataset.ex!]()));
-    $$('[data-ex-label]', root).forEach((el) => el.setAttribute('aria-label', SHELL_LABELS[el.dataset.exLabel!]()));
-  }
+  const root = $('#converter-body');
+  $$('[data-ex]', root).forEach((el) => (el.innerHTML = SHELL[el.dataset.ex!]()));
+  $$('[data-ex-label]', root).forEach((el) => el.setAttribute('aria-label', SHELL_LABELS[el.dataset.exLabel!]()));
   $$('[data-conv-method]').forEach((b) => (b.textContent = convLabel(b.dataset.convMethod as ConvMethod)));
-  $$('[data-method-name]').forEach((el) => (el.textContent = methodLabel(el.dataset.methodName as MethodId)));
   $('#conv-chip').innerHTML = conventionChip();
 }
 
@@ -494,7 +401,6 @@ const matrixTex = (m: Dcm, digits = 4) =>
 function renderBars(m: Dcm, k: number): void {
   const T = diagonalTerms(m[0], m[4], m[8]);
   const kPct = (k / 4) * 100;
-  $('#ex-matrix').innerHTML = tex(`C = ${matrixTex(m, 3)}`);
   $('#tbars').innerHTML = T.map(
     (t, i) => `
     <div class="tbar" title="${SET_NAMES[i].replace(/[_^]/g, '')} = ${t.toFixed(6)}">
@@ -551,53 +457,51 @@ function stepClass(tr: Trace, i: number): string {
   return tr.steps[i].passed ? 'step--pass' : 'step--fail';
 }
 
-function renderTraces(m: Dcm, qTrue: Quat | null, k: number): void {
+/** How the selected rule chose its equation set, and the three components that follow from the pivot. */
+function renderSteps(m: Dcm, k: number): void {
   const T = diagonalTerms(m[0], m[4], m[8]);
-  $('#traces').innerHTML = METHODS.map((method) => {
-    const tr = trace(method, m, k);
-    const steps =
+  $('#steps-title').textContent =
+    `${L('How it chose', 'Как избра')}: ${convLabel(convMethod)}${convMethod === 'norm' ? `, k = ${k}` : ''}`;
+  let steps: string;
+  let set: EquationSet | 0;
+  let whyText: string;
+  if (convMethod === 'naive') {
+    set = T[0] > 0 ? 1 : 0;
+    steps = `<li class="step"><span class="step__mark">→</span><span>${L('No test: always equation set 1.', 'Без проверка: винаги набор уравнения 1.')}</span></li>`;
+    whyText = L('The candidates are not looked at.', 'Кандидатите не се разглеждат.');
+  } else {
+    const tr = trace(convMethod, m, k);
+    set = tr.result;
+    whyText = why(tr, T, k);
+    steps =
       tr.method === 'max'
         ? `<li class="step"><span class="step__mark">→</span><span>${L('Compare all four terms; take the largest.', 'Сравнете четирите члена; вземете най-големия.')}</span></li>` +
           tr.steps
             .map(
-              (s, i) =>
-                `<li class="step ${stepClass(tr, i)}"><span class="step__mark">${s.passed ? '✓' : '·'}</span><span>${tex(s.evaluated)}</span></li>`,
+              (st, i) =>
+                `<li class="step ${stepClass(tr, i)}"><span class="step__mark">${st.passed ? '✓' : '·'}</span><span>${tex(st.evaluated)}</span></li>`,
             )
             .join('')
         : tr.steps
             .map(
-              (s, i) => `<li class="step ${stepClass(tr, i)}"><span class="step__mark">${s.passed ? '✓' : '✗'}</span>
-          <span>${tex(s.condition)}<br/><span class="muted">${tex(s.evaluated)}</span>${s.passed && s.leadsTo ? ` → ${L('set', 'набор')} ${s.leadsTo}` : ''}</span></li>`,
+              (st, i) => `<li class="step ${stepClass(tr, i)}"><span class="step__mark">${st.passed ? '✓' : '✗'}</span>
+          <span>${tex(st.condition)}<br/><span class="muted">${tex(st.evaluated)}</span>${st.passed && st.leadsTo ? ` → ${L('set', 'набор')} ${st.leadsTo}` : ''}</span></li>`,
             )
             .join('');
-
-    let result: string;
-    if (tr.result === 0) {
-      result = `<p>${L(
-        `<strong>Error:</strong> no term exceeds k = ${k}. No quaternion is produced.`,
-        `<strong>Грешка:</strong> нито един член не надхвърля k = ${k}. Не се получава кватернион.`,
-      )}</p>`;
-    } else {
-      const q = solveSet(tr.result, m);
-      const recon = dcmDistance(quatToDcm(q), m);
-      result = `
-        <p style="margin:0"><span class="chip"><span class="swatch" data-set="${tr.result}"></span>${L('Equation set', 'Набор уравнения')} ${tr.result} · ${L(`${tex(PIVOT[tr.result])} first`, `първо ${tex(PIVOT[tr.result])}`)}</span></p>
-        <p class="trace-why">${why(tr, T, k)}</p>
-        <div class="trace-solve">${solveSteps(tr.result, m, q)}</div>
-        <dl>
-          <dt>q (q₁, q₂, q₃, q₄)</dt><dd class="q">${q.map((v) => fmtNum(v, 4)).join(', ')}</dd>
-          <dt>|q|</dt><dd>${fmtNum(quatNorm(q), 12)}</dd>
-          <dt>max |C(q) − C|</dt><dd>${fmtSci(recon)}</dd>
-          ${qTrue ? `<dt>${L('vs. true q', 'спрямо истинския q')}</dt><dd>${fmtSci(quatSignlessError(q, qTrue))}</dd>` : ''}
-        </dl>`;
-    }
-    return `
-      <article class="card trace-card" data-method="${method}"${shown.has(method) ? '' : ' hidden'}>
-        <h4><span class="swatch" data-method="${method}"></span> ${escapeHtml(methodLabel(method))}${method === 'norm' ? `, k = ${k}` : ''}</h4>
-        <ol class="steps">${steps}</ol>
-        <div class="trace-result">${result}</div>
-      </article>`;
-  }).join('');
+  }
+  let result: string;
+  if (set === 0) {
+    result =
+      convMethod === 'naive'
+        ? `<p class="bad">${L('4q₄² = 0: equations (10)–(12) would divide by zero.', '4q₄² = 0: уравнения (10)–(12) биха делили на нула.')}</p>`
+        : `<p class="bad">${L(`No term exceeds k = ${k}. No quaternion is produced.`, `Нито един член не надхвърля k = ${k}. Не се получава кватернион.`)}</p>`;
+  } else {
+    result = `
+      <p style="margin:0"><span class="chip"><span class="swatch" data-set="${set}"></span>${L('Equation set', 'Набор уравнения')} ${set} · ${L(`${tex(PIVOT[set])} first`, `първо ${tex(PIVOT[set])}`)}</span></p>
+      <p class="trace-why">${whyText}</p>
+      <div class="trace-solve">${solveSteps(set, m, solveSet(set, m))}</div>`;
+  }
+  $('#steps-body').innerHTML = `<ol class="steps">${steps}</ol><div class="trace-result">${result}</div>`;
 }
 
 function renderValidity(m: Dcm): void {
@@ -663,7 +567,7 @@ function renderConversion(m: Dcm): Quat | null {
     <dl class="conv-dl">
       <dt>${normalise ? L('|q| before normalising', '|q| преди нормализиране') : '|q|'}</dt><dd>${fmtNum(n, 12)}</dd>
       <dt>max |C(q) − C|</dt><dd>${fmtSci(dcmDistance(back, m))}</dd>
-      ${current.q && m === current.dcm ? `<dt>${L('attitude error vs. true q', 'грешка на ориентацията спрямо истинския q')}</dt><dd>${fmtSci(attitudeAngle(q, current.q))} rad</dd>` : ''}
+      ${current.q && m === current.dcm ? `<dt>${L(`${term('attitude', 'attitude error')} vs. true q`, `${term('attitude', 'грешка на ориентацията')} спрямо истинския q`)}</dt><dd>${fmtSci(attitudeAngle(q, current.q))} rad</dd>` : ''}
     </dl>
     <div class="recon">
       <p class="recon__title">${L('Reconstructed matrix C(q), eq. (4)', 'Възстановена матрица C(q), ур. (4)')}</p>
@@ -679,6 +583,9 @@ function showConverted(m: Dcm, q: Quat | null, animate: boolean): void {
   const empty = $('#attitude-q-empty');
   const cap = $('#attitude-q-caption');
   if (!q) {
+    $('#attitude-q-pane').hidden = false;
+    $('#attitude-pair').classList.remove('is-single');
+    $('#attitude-agree').hidden = true;
     canvas.hidden = true;
     empty.hidden = false;
     empty.textContent = L('No quaternion: nothing to draw.', 'Няма кватернион: няма какво да се начертае.');
@@ -688,8 +595,17 @@ function showConverted(m: Dcm, q: Quat | null, animate: boolean): void {
   canvas.hidden = false;
   empty.hidden = true;
   const back = quatToDcm(q);
-  viewQ?.show(back, animate);
   const d = dcmDistance(back, m);
+  const agree = d < 1e-9;
+  $('#attitude-q-pane').hidden = agree;
+  $('#attitude-pair').classList.toggle('is-single', agree);
+  const note = $('#attitude-agree');
+  note.hidden = !agree;
+  note.innerHTML = L(
+    `The quaternion from ${escapeHtml(convLabel(convMethod))} rebuilds this attitude: max |C(q) − C| = ${fmtSci(d)}. A second view appears when they differ.`,
+    `Кватернионът от „${escapeHtml(convLabel(convMethod))}“ възстановява тази ориентация: max |C(q) − C| = ${fmtSci(d)}. Втори изглед се появява, когато се различават.`,
+  );
+  if (!agree) viewQ?.show(back, animate);
   const proper = orthogonalityErrorF(back) < 1e-6;
   cap.innerHTML = `${L('Drawn from', 'Начертано по')} ${escapeHtml(convLabel(convMethod))}: max |C(q) − C| = ${fmtSci(d)}.
     ${
@@ -731,15 +647,6 @@ function renderAttitudeCaption(m: Dcm): void {
   el.innerHTML = `θ = ${fmtNum((theta * 180) / Math.PI, 1)}°, ${axis}. ${tex('q_4 = \\cos(\\theta/2)')} = ${fmtNum(q[3], 3)}.${warn}`;
 }
 
-function renderTour(): void {
-  const t = TOUR[tourStep];
-  $('#tour-count').textContent = `${tourStep + 1} / ${TOUR.length}`;
-  $('#tour-step-title').textContent = t.title();
-  $('#tour-text').textContent = t.text();
-  ($('[data-tour="prev"]') as HTMLButtonElement).disabled = tourStep === 0;
-  ($('[data-tour="next"]') as HTMLButtonElement).disabled = tourStep === TOUR.length - 1;
-}
-
 function update(animate = false): void {
   const m = readMatrix();
   if (!m) {
@@ -754,7 +661,7 @@ function update(animate = false): void {
   renderAttitudeCaption(m);
   view?.show(m, animate);
   showConverted(m, q, animate);
-  renderTraces(m, m === current.dcm ? current.q : null, k);
+  renderSteps(m, k);
 }
 
 function matchesCurrent(m: Dcm): boolean {
@@ -778,17 +685,14 @@ async function applyPreset(id: string): Promise<void> {
 export function mountExplorer(kGetter: () => number): void {
   getK = kGetter;
   $('#converter-body').innerHTML = converterShell();
-  $('#explorer-body').innerHTML = explorerShell();
   applyShellText();
   view = new AttitudeView($('#attitude') as HTMLCanvasElement);
   viewQ = new AttitudeView($('#attitude-q') as HTMLCanvasElement);
   onLangChange(() => {
     applyShellText();
-    renderTour();
     $('#preset-note').innerHTML = noteFn();
     if (readMatrix()) update(false);
   });
-  renderTour();
   $('#converter-body').addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     const btn = target.closest<HTMLElement>('[data-preset]');
@@ -798,28 +702,15 @@ export function mountExplorer(kGetter: () => number): void {
       convMethod = mb.dataset.convMethod as ConvMethod;
       $$('[data-conv-method]').forEach((b) => b.setAttribute('aria-checked', String(b === mb)));
       const m = readMatrix();
-      if (m) showConverted(m, renderConversion(m), true);
+      if (m) {
+        showConverted(m, renderConversion(m), true);
+        renderSteps(m, getK());
+      }
     }
   });
   $('#conv-normalize').addEventListener('change', () => {
     const m = readMatrix();
     if (m) showConverted(m, renderConversion(m), true);
-  });
-  $('#explorer-body').addEventListener('click', (e) => {
-    const nav = (e.target as HTMLElement).closest<HTMLElement>('[data-tour]');
-    if (nav) {
-      tourStep = Math.max(0, Math.min(TOUR.length - 1, tourStep + (nav.dataset.tour === 'next' ? 1 : -1)));
-      renderTour();
-      void applyPreset(TOUR[tourStep].preset);
-    }
-  });
-  $('#explorer-body').addEventListener('change', (e) => {
-    const box = (e.target as HTMLElement).closest<HTMLInputElement>('[data-show]');
-    if (!box) return;
-    const m = box.dataset.show as MethodId;
-    if (box.checked) shown.add(m);
-    else shown.delete(m);
-    $$('.trace-card').forEach((c) => (c.hidden = !shown.has(c.dataset.method as MethodId)));
   });
   $('#attitude-replay').addEventListener('click', () => {
     view?.replay();
