@@ -29,16 +29,18 @@
           <span>Quaternion Conversion Lab</span>
         </a>
         <nav class="topnav" data-i18n-label="nav.label">
-          <a href="#theory" data-group="learn" data-i18n="nav.learn"></a>
-          <a href="#converter" data-group="convert" data-i18n="nav.convert"></a>
+          <a href="#theory" data-group="theory" data-i18n="nav.theory"></a>
+          <a href="#algorithms" data-group="algorithms" data-i18n="nav.algorithms"></a>
+          <a href="#converter" data-group="converter" data-i18n="nav.convert"></a>
           <a href="#experiment" data-group="experiment" data-i18n="nav.experiment"></a>
           <a href="#findings" data-group="findings" data-i18n="nav.findings"></a>
         </nav>
         <details class="mobile-nav">
           <summary data-i18n="nav.label"></summary>
           <nav data-i18n-label="nav.label">
-            <a href="#theory" data-group="learn" data-i18n="nav.learn"></a>
-            <a href="#converter" data-group="convert" data-i18n="nav.convert"></a>
+            <a href="#theory" data-group="theory" data-i18n="nav.theory"></a>
+            <a href="#algorithms" data-group="algorithms" data-i18n="nav.algorithms"></a>
+            <a href="#converter" data-group="converter" data-i18n="nav.convert"></a>
             <a href="#experiment" data-group="experiment" data-i18n="nav.experiment"></a>
             <a href="#findings" data-group="findings" data-i18n="nav.findings"></a>
           </nav>
@@ -355,6 +357,7 @@
               role="img"
               aria-label="Chart of attitude error divided by the noise level, against the noise level"
             ></canvas>
+            <p class="chart-pending" id="noisy-pending" role="status" data-i18n="ins.computing"></p>
           </div>
           <div class="chart-note" id="noisy-note"></div>
           <details class="table-toggle">

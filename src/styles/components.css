@@ -145,6 +145,11 @@ figure.card {
   flex-shrink: 0;
   background: var(--sw, var(--text-muted));
 }
+/* Two colour systems, told apart by shape: squares are equation sets, circles are selection rules (see #colour-key). */
+.swatch[data-method],
+.swatch--naive {
+  border-radius: 50%;
+}
 .swatch[data-method='max'] {
   --sw: var(--m-max);
 }
@@ -374,6 +379,9 @@ table.data .sub {
   color: var(--text-secondary);
   margin: 0.9rem 0 0;
 }
+.footnote > span {
+  display: block;
+}
 .export-row {
   display: flex;
   flex-wrap: wrap;
@@ -474,6 +482,19 @@ th[aria-sort='descending'] .sort-btn__mark::after {
 }
 .chart-box--tall {
   height: 380px;
+}
+/* shown over an empty chart while its numbers are computed */
+.chart-pending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+.chart-pending[hidden] {
+  display: none;
 }
 .table-toggle {
   margin-top: 1rem;
@@ -665,9 +686,6 @@ th[aria-sort='descending'] .sort-btn__mark::after {
 }
 table.data.data--text :is(th, td) {
   text-align: left;
-}
-table.data.choose {
-  width: 100%;
 }
 .grid-4 + .prose {
   margin-top: 1.25rem;

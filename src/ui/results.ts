@@ -3,7 +3,7 @@ import type { Counts } from '../core/batch';
 import { METHODS, METHOD_LABELS, type MethodId } from '../core/types';
 import { expectedTests, normConstraintSet1, normConstraintShares, UNIFORM_SHARE } from '../core/theory';
 import { chi2Test } from '../core/stats';
-import { $, tex } from '../util/dom';
+import { $, escapeHtml, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { withCharts } from './chartsLazy';
 import { term } from './glossary';
@@ -100,14 +100,19 @@ export function renderTable(r: RunResult): string {
 function renderFootnote(r: RunResult): string {
   const ua = navigator.userAgent.match(/(Firefox|Edg|Chrome|Safari)\/[\d.]+/)?.[0]?.replace('Edg', 'Edge') ?? 'browser';
   const ci25 = 1.96 * Math.sqrt((0.25 * 0.75) / r.n);
-  return L(
-    `N = ${fmtInt(r.n)} uniformly random rotations · seed ${r.seed} · statistical uncertainty of a 25 % share: ±${fmtPct(ci25, 3)} (95 % confidence), so differences between the 25 % columns are noise ·
-    generation ${fmtSeconds(r.generateMs)} s ·
-    ${r.reps} timed repetitions after a warm-up, median shown, range below · ${ua} · ${new Date(r.finishedAt).toLocaleString()}`,
-    `N = ${fmtInt(r.n)} равномерно случайни завъртания · начално число ${r.seed} · статистическа неопределеност на дял от 25 %: ±${fmtPct(ci25, 3)} (95 % доверителен интервал), така че разликите между колоните с 25 % са шум ·
-    генериране ${fmtSeconds(r.generateMs)} s ·
-    ${r.reps} измерени повторения след загряване, показана е медианата, под нея обхватът · ${ua} · ${new Date(r.finishedAt).toLocaleString('bg-BG')}`,
-  );
+  // Two short lines: what was sampled, then how it was timed.
+  return [
+    L(
+      `N = ${fmtInt(r.n)} random rotations · seed ${r.seed} · a 25 % share is known to ±${fmtPct(ci25, 3)} (95 %), so small differences between the 25 % columns are noise`,
+      `N = ${fmtInt(r.n)} случайни завъртания · начално число ${r.seed} · дял от 25 % е известен с точност ±${fmtPct(ci25, 3)} (95 %), така че малките разлики между колоните с 25 % са шум`,
+    ),
+    L(
+      `Times: median of ${r.reps} repetitions after a warm-up (range below) · generation ${fmtSeconds(r.generateMs)} s · ${ua} · ${new Date(r.finishedAt).toLocaleString()}`,
+      `Времена: медиана от ${r.reps} повторения след загряване (обхватът е под нея) · генериране ${fmtSeconds(r.generateMs)} s · ${ua} · ${new Date(r.finishedAt).toLocaleString('bg-BG')}`,
+    ),
+  ]
+    .map((line) => `<span>${escapeHtml(line)}</span>`)
+    .join('');
 }
 
 function badge(ok: boolean, label: string, value: string, detail = ''): string {
@@ -216,7 +221,7 @@ export function showResultsTable(r: RunResult): void {
   $('#results-body').hidden = false;
   $('#results-summary').innerHTML = renderSummary(r);
   $('#results-table').innerHTML = renderTable(r);
-  $('#results-footnote').textContent = renderFootnote(r).replace(/\s+/g, ' ');
+  $('#results-footnote').innerHTML = renderFootnote(r);
   $('#verification').innerHTML = renderVerification(r);
   renderInsights(r);
 }

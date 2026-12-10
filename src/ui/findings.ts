@@ -7,7 +7,7 @@ import { fmtNum, fmtPct } from '../util/format';
 import { methodLabel } from './results';
 
 /**
- * Conclusions: the findings, the comparison table of the three rules, limitations, references and source. The table starts
+ * Findings: the conclusions, the comparison table of the three rules, limitations, references and source. The table starts
  * from theory and fills in the simulated and measured values after a run.
  */
 
@@ -27,8 +27,8 @@ const tag = (s: Source) => `<span class="src src--${s}">${SRC[s]()}</span>`;
 /** Nanoseconds per matrix from a run's median conversion time. */
 const nsPer = (r: RunResult, m: MethodId) => (r.methods[m].convertMs.median * 1e6) / r.n;
 
-const row = (label: string, src: Source, cells: string[]) =>
-  `<tr><th scope="row">${label} ${tag(src)}</th>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+const row = (label: string, src: Source[], cells: string[]) =>
+  `<tr><th scope="row">${label}</th><td class="comparison__src">${src.map(tag).join(' ')}</td>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
 
 function comparisonTable(): string {
   const r = lastRun;
@@ -44,61 +44,74 @@ function comparisonTable(): string {
       'The three rules side by side. Each row says where its numbers come from: derived (theory), counted on random rotations (simulation) or timed on this device (measured).',
       'Трите правила едно до друго. Всеки ред казва откъде идват числата му: изведени (теория), преброени върху случайни завъртания (симулация) или измерени на това устройство (измерено).',
     )}${r ? '' : L(' Running the experiment adds the measured rows.', ' Пускането на експеримента добавя измерените редове.')}</caption>
-    <thead><tr><th scope="col">${L('Criterion', 'Критерий')}</th>${METHODS.map(
+    <thead><tr><th scope="col">${L('Criterion', 'Критерий')}</th><th scope="col">${L('Source', 'Източник')}</th>${METHODS.map(
       (m) =>
         `<th scope="col"><span class="th-inner"><span class="swatch" data-method="${m}"></span>${methodLabel(m)}${m === 'norm' ? `, k = ${k}` : ''}</span></th>`,
     ).join('')}</tr></thead>
     <tbody>
-      ${row(L('How it decides', 'Как решава'), 'theory', [
-        L('largest of the four terms 4q²', 'най-големият от четирите члена 4q²'),
-        L('comparisons of diagonal elements', 'сравнения на диагонални елементи'),
-        L('first term above k', 'първият член над k'),
-      ])}
-      ${row(L('Tests per matrix', 'Проверки на матрица'), 'theory', [
-        L('always 4 terms, 3 comparisons', 'винаги 4 члена, 3 сравнения'),
-        L('1 to 3 tests, 2.25 on average', 'от 1 до 3 проверки, средно 2.25'),
-        L(
-          `1 to 4 tests, ${fmtNum(expectedTests(k), 2)} on average`,
-          `от 1 до 4 проверки, средно ${fmtNum(expectedTests(k), 2)}`,
+      ${row(
+        L('How it decides', 'Как решава'),
+        ['theory'],
+        [
+          L('largest of the four terms 4q²', 'най-големият от четирите члена 4q²'),
+          L('comparisons of diagonal elements', 'сравнения на диагонални елементи'),
+          L('first term above k', 'първият член над k'),
+        ],
+      )}
+      ${row(
+        L('Tests per matrix', 'Проверки на матрица'),
+        ['theory'],
+        [
+          L('always 4 terms, 3 comparisons', 'винаги 4 члена, 3 сравнения'),
+          L('1 to 3 tests, 2.25 on average', 'от 1 до 3 проверки, средно 2.25'),
+          L(
+            `1 to 4 tests, ${fmtNum(expectedTests(k), 2)} on average`,
+            `от 1 до 4 проверки, средно ${fmtNum(expectedTests(k), 2)}`,
+          ),
+        ],
+      )}
+      ${row(
+        L('Smallest possible pivot', 'Най-малък възможен опорен компонент'),
+        ['theory'],
+        ['0.5', '0.5', `${fmtNum(Math.sqrt(k) / 2, 3)} (${tex('\\sqrt{k}/2')})`],
+      )}
+      ${row(
+        L(`Picks ${tex('q_4')} first`, `Избира първо ${tex('q_4')}`),
+        r ? ['theory', 'sim'] : ['theory'],
+        [0.25, 0.25, p1].map(
+          (p, i) =>
+            fmtPct(p) +
+            (r
+              ? ` <span class="muted">(${fmtPct(r.methods[METHODS[i]].counts[1] / r.n)} ${L('counted', 'преброено')})</span>`
+              : ''),
         ),
-      ])}
-      ${row(L('Smallest possible pivot', 'Най-малък възможен опорен компонент'), 'theory', [
-        '0.5',
-        '0.5',
-        `${fmtNum(Math.sqrt(k) / 2, 3)} (${tex('\\sqrt{k}/2')})`,
-      ])}
-      ${row(L(`Picks ${tex('q_4')} first`, `Избира първо ${tex('q_4')}`), 'theory', [
-        fmtPct(0.25),
-        fmtPct(0.25),
-        fmtPct(p1),
-      ])}
-      ${
-        r
-          ? row(
-              L(`Picks ${tex('q_4')} first`, `Избира първо ${tex('q_4')}`),
-              'sim',
-              METHODS.map((m) => fmtPct(r.methods[m].counts[1] / r.n)),
-            )
-          : ''
-      }
-      ${row(L('Error on exact rotations', 'Грешка при точни завъртания'), 'sim', [
-        L('machine precision', 'машинна точност'),
-        L('machine precision', 'машинна точност'),
-        L(
-          'machine precision, up to about 16× the best case',
-          'машинна точност, до около 16 пъти над най-добрия случай',
-        ),
-      ])}
-      ${row(L('Noisy matrices', 'Матрици с шум'), 'sim', [
-        L('error grows with σ', 'грешката расте със σ'),
-        L('same as max value', 'като максималната стойност'),
-        L('larger: a small pivot amplifies the noise', 'по-голяма: малкият опорен компонент усилва шума'),
-      ])}
+      )}
+      ${row(
+        L('Error on exact rotations', 'Грешка при точни завъртания'),
+        ['sim'],
+        [
+          L('machine precision', 'машинна точност'),
+          L('machine precision', 'машинна точност'),
+          L(
+            'machine precision, up to about 16× the best case',
+            'машинна точност, до около 16 пъти над най-добрия случай',
+          ),
+        ],
+      )}
+      ${row(
+        L('Noisy matrices', 'Матрици с шум'),
+        ['sim'],
+        [
+          L('error grows with σ', 'грешката расте със σ'),
+          L('same as max value', 'като максималната стойност'),
+          L('larger: a small pivot amplifies the noise', 'по-голяма: малкият опорен компонент усилва шума'),
+        ],
+      )}
       ${
         times
           ? row(
               L('Conversion time per matrix', 'Време за преобразуване на матрица'),
-              'measured',
+              ['measured'],
               METHODS.map(
                 (_, i) =>
                   `${fmtNum(times[i], 1)} ns${times[i] === fastest ? ` <span class="src src--best">${L('fastest here', 'най-бързо тук')}</span>` : ''}`,
@@ -106,7 +119,7 @@ function comparisonTable(): string {
             )
           : ''
       }
-      <tr><th scope="row">${L('Suited to', 'Подходящо за')}</th>${[
+      <tr><th scope="row">${L('Suited to', 'Подходящо за')}</th><td class="comparison__src">${L('Summary', 'Обобщение')}</td>${[
         L('exact matrices and the simplest safe code', 'точни матрици и най-простия сигурен код'),
         L('the same, without computing the four terms', 'същото, без да се изчисляват четирите члена'),
         L(
@@ -127,6 +140,9 @@ function comparisonTable(): string {
     проверката на знака.`,
   )}</p>`;
 }
+
+/** A short "→ Where" link after a one-line finding, pointing at the place on the page that shows it. */
+const see = (href: string, label: string) => `<a class="findings__see" href="${href}">→ ${label}</a>`;
 
 const sub = (id: string, en: string, bg: string) => `<h3 class="subhead" id="${id}">${L(en, bg)}</h3>`;
 
@@ -157,28 +173,16 @@ function findingsHtml(): string {
   ${sub('r-findings', 'What the lab shows', 'Какво показва лабораторията')}
   <ol class="findings">
     <li>${L(
-      `<strong>Shepperd is max value without the arithmetic.</strong> Its comparisons of diagonal elements always pick the
-      largest component, so it chooses the same equation set as max value on every matrix except exact ties, with the same
-      accuracy.${r ? ` Measured agreement in this run: ${fmtPct(r.agreementShepperdMax, 4)}.` : ''}`,
-      `<strong>Шепърд е максималната стойност без аритметиката.</strong> Сравненията му на диагонални елементи винаги
-      избират най-големия компонент, затова той избира същия набор уравнения като максималната стойност за всяка матрица
-      освен при точно равенство, със същата точност.${r ? ` Измерено съвпадение при това пускане: ${fmtPct(r.agreementShepperdMax, 4)}.` : ''}`,
+      `<strong>Shepperd is max value without the arithmetic:</strong> the same set on every matrix but exact ties${r ? ` (${fmtPct(r.agreementShepperdMax, 4)} agreement in this run)` : ''}. ${see('#a-same', 'Why')}`,
+      `<strong>Шепърд е максималната стойност без аритметиката:</strong> същият набор за всяка матрица освен при точно равенство${r ? ` (${fmtPct(r.agreementShepperdMax, 4)} съвпадение при това пускане)` : ''}. ${see('#a-same', 'Защо')}`,
     )}</li>
     <li>${L(
-      `<strong>The norm constraint trades pivot size for fewer tests.</strong> At k = ${k} it starts from ${tex('q_4')} in
-      ${fmtPct(p1)} of uniformly random rotations${n1 !== null ? ` (${fmtPct(n1)} in this run)` : ''}, but accepts a pivot
-      down to ${fmtNum(Math.sqrt(k) / 2, 3)} instead of 0.5.`,
-      `<strong>Ограничението по норма разменя размера на опорния компонент срещу по-малко проверки.</strong> При k = ${k}
-      то започва от ${tex('q_4')} при ${fmtPct(p1)} от равномерно случайните завъртания${n1 !== null ? ` (${fmtPct(n1)} при това пускане)` : ''},
-      но приема опорен компонент до ${fmtNum(Math.sqrt(k) / 2, 3)} вместо 0.5.`,
+      `<strong>The norm constraint saves tests by accepting a smaller pivot:</strong> ${tex('q_4')} first in ${fmtPct(p1)} of rotations${n1 !== null ? ` (${fmtPct(n1)} here)` : ''}, pivot down to ${fmtNum(Math.sqrt(k) / 2, 3)} instead of 0.5. ${see('#x-run', 'Counts')}`,
+      `<strong>Ограничението по норма пести проверки, като приема по-малък опорен компонент:</strong> първо ${tex('q_4')} при ${fmtPct(p1)} от завъртанията${n1 !== null ? ` (${fmtPct(n1)} тук)` : ''}, опорен компонент до ${fmtNum(Math.sqrt(k) / 2, 3)} вместо 0.5. ${see('#x-run', 'Преброяване')}`,
     )}</li>
     <li>${L(
-      `<strong>On exact rotations all three are accurate.</strong> Their pivot guarantees keep the error at machine
-      precision. Always starting from ${tex('q_4')} is what fails: the error grows like ${tex('u/q_4^2')} and the 180°
-      rotation cannot be converted at all.`,
-      `<strong>При точни завъртания и трите са точни.</strong> Гаранциите за опорния компонент запазват грешката на
-      нивото на машинната точност. Провалът е при постоянно започване от ${tex('q_4')}: грешката расте като
-      ${tex('u/q_4^2')}, а завъртането на 180° изобщо не може да се преобразува.`,
+      `<strong>All three rules are exact to machine precision; always starting from ${tex('q_4')} is what fails,</strong> completely at 180°. ${see('#x-stability', 'Accuracy chart')}`,
+      `<strong>И трите правила са точни до машинната точност; провалът е постоянното започване от ${tex('q_4')},</strong> напълно при 180°. ${see('#x-stability', 'Графика на точността')}`,
     )}</li>
     <li>${speed}</li>
     <li>${L(

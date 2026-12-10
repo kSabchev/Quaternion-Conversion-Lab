@@ -15,7 +15,10 @@ const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 function render(points: NoisyPoint[], k: number): void {
   lastRender = { points, k };
-  withCharts((c) => c.showNoisy(points, k));
+  withCharts((c) => {
+    c.showNoisy(points, k);
+    $('#noisy-pending').hidden = true;
+  });
   const maxOverOpt = mean(points.map((p) => p.angle.max / p.angle.optimal));
   const normOverMax = mean(points.map((p) => p.angle.norm / p.angle.max));
   const drift = mean(points.map((p) => p.normErr.max / p.sigma));
@@ -85,7 +88,11 @@ function compute(): void {
   const k = getK();
   if (k === lastK) return;
   lastK = k;
-  render(noisyStudy({ sigmas: SIGMAS, trials: 300, k: Math.min(k, 1) }), k);
+  // Show "Computing…" first: the study blocks the main thread for a moment, so it waits until the status is painted.
+  $('#noisy-pending').hidden = false;
+  requestAnimationFrame(() =>
+    setTimeout(() => render(noisyStudy({ sigmas: SIGMAS, trials: 300, k: Math.min(k, 1) }), k), 0),
+  );
 }
 
 let started = false;

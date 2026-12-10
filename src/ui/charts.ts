@@ -594,8 +594,8 @@ function drawStability(t: Theme): void {
           title: {
             display: true,
             text: L(
-              'scalar part q4 of the rotation (log scale, smaller to the right)',
-              'скаларна част q4 на завъртането (логаритмична скала, по-малки вдясно)',
+              'scalar part q4, log scale  →  smaller to the right: the rotation is closer to half a turn (180°)',
+              'скаларна част q4, логаритмична скала  →  по-малка вдясно: завъртането е по-близо до половин оборот (180°)',
             ),
             color: t.text2,
             font: { family: t.font, size: 11 },

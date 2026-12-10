@@ -2,7 +2,7 @@ import { $, $$, escapeHtml } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 
 /**
- * Navigation: four top links (Learn / Convert / Experiment / Findings), the floating table of contents with
+ * Navigation: one top link per section, named after its heading, the floating table of contents with
  * every subsection and scroll-spy, and closing menus after a jump.
  */
 
@@ -44,22 +44,13 @@ function renderToc(): void {
   markActive();
 }
 
-const GROUP: Record<string, string> = {
-  theory: 'learn',
-  algorithms: 'learn',
-  converter: 'convert',
-  experiment: 'experiment',
-  findings: 'findings',
-};
-
 let activeId = '';
 let activeSection = '';
 
 function markActive(): void {
   $$('#toc-panel a').forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${activeId}`));
-  // The top links highlight the part of the page that contains the current section.
-  const group = GROUP[activeSection] ?? '';
-  $$('.topnav a, .mobile-nav a').forEach((a) => a.classList.toggle('is-active', a.dataset.group === group));
+  // The top links highlight the current section.
+  $$('.topnav a, .mobile-nav a').forEach((a) => a.classList.toggle('is-active', a.dataset.group === activeSection));
 }
 
 /** Scroll-spy: the last heading above 30 % of the viewport is the current one. */

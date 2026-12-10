@@ -207,6 +207,29 @@ body.present .hero__sub {
 .algo {
   border-top: 4px solid var(--sw);
 }
+
+.colour-key {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.colour-key > span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.colour-key__sw {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+  min-width: 4.5rem;
+}
 .algo[data-method='max'] {
   --sw: var(--m-max);
 }
@@ -970,6 +993,11 @@ pre.code {
   font-weight: 600;
   text-align: left;
 }
+.comparison__src {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
 .src {
   display: inline-block;
   font-size: 0.68rem;
@@ -1118,6 +1146,10 @@ pre.code {
   display: grid;
   gap: 0.75rem;
 }
+.findings__see {
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
 .limits {
   max-width: 80ch;
   padding-left: 1.2rem;
@@ -1131,11 +1163,7 @@ pre.code {
   gap: 0.35rem;
   font-size: 0.92rem;
 }
-.choose {
-  width: 100%;
-}
-.comparison td,
-.choose td {
+.comparison td {
   vertical-align: top;
 }
 

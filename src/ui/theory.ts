@@ -716,6 +716,7 @@ function renderAlgorithms(): string {
     завъртания — по това колко проверяват и колко малък опорен компонент приемат.`,
   )}
   ${rulesCards()}
+  ${colourKey()}
   <div class="extras-stack">${codePanel()}</div>
 
   ${sub('a-same', '', 'Max value and Shepperd choose the same pivot', 'Максималната стойност и Шепърд избират един и същ опорен компонент')}
@@ -732,7 +733,7 @@ function renderAlgorithms(): string {
     rules read only the diagonal. The two differ only on exact ties: max value keeps the first of equal candidates, while
     Shepperd's strict tests move on to a later set. Both choices are equally good pivots. After the selection, all three
     rules on this site use the same equations (step 5), so whenever they pick the same set they return the same
-    quaternion. The rules differ only in the work spent choosing; <a href="#r-compare">Conclusions</a> compares them
+    quaternion. The rules differ only in the work spent choosing; <a href="#r-compare">Findings</a> compares them
     side by side.`,
     `Така „${tex('\\operatorname{Tr} C > c_{11}')}“ е точно „${tex('4q_4^2 > 4q_1^2')}“ и т.н.: Шепърд намира
     най-големия кандидат само със сравнения, без да изчислява кандидатите. Това важи за всяка матрица, защото и двете
@@ -792,6 +793,22 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
       )}
     </article>
   </div>`;
+}
+
+/** The one place that explains both colour systems: squares are equation sets, circles are selection rules. */
+function colourKey(): string {
+  const sets = [1, 2, 3, 4].map((i) => `<span class="swatch" data-set="${i}"></span>`).join('');
+  const rules = ['max', 'shepperd', 'norm'].map((m) => `<span class="swatch" data-method="${m}"></span>`).join('');
+  return `<p class="colour-key" id="colour-key">
+    <span><span class="colour-key__sw">${sets}</span>${L(
+      'Squares: the four equation sets, i.e. which component is solved first.',
+      'Квадрати: четирите набора уравнения, т.е. кой компонент се решава първи.',
+    )}</span>
+    <span><span class="colour-key__sw">${rules}<span class="swatch swatch--naive"></span></span>${L(
+      'Circles: the rules that choose a set (max value, Shepperd, norm constraint) and, in red, always using set 1.',
+      'Кръгове: правилата, които избират набор (максимална стойност, Шепърд, ограничение по норма), и в червено — винаги набор 1.',
+    )}</span>
+  </p>`;
 }
 
 const algoNote = (en: string, bg: string) =>

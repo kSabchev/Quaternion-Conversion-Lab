@@ -53,6 +53,10 @@ export const EXPERIMENT: Record<string, [en: string, bg: string]> = {
     "<strong>Conversion and estimation are different problems.</strong> The three rules convert an exact rotation matrix. A measured matrix is only nearly a rotation, and the task becomes estimating the closest attitude. Here every element of an exact C gets Gaussian noise of standard deviation σ, and the same noisy matrices go to max value, the norm constraint and two estimators: Markley's (the max-value result, normalised) and Bar-Itzhack's optimal quaternion (the unit q whose matrix is closest to C).",
     '<strong>Преобразуването и оценката са различни задачи.</strong> Трите правила преобразуват точна матрица на завъртане. Измерената матрица е само приблизително завъртане и задачата става оценка на най-близката ориентация. Тук всеки елемент на точна матрица C получава гаусов шум със стандартно отклонение σ, а едни и същи матрици с шум отиват при максималната стойност, ограничението по норма и два метода за оценка: на Маркли (резултатът на максималната стойност, нормализиран) и оптималния кватернион на Бар-Ицхак (единичният q, чиято матрица е най-близо до C).',
   ],
+  'ins.computing': [
+    'Computing… 300 noisy matrices for each noise level',
+    'Изчисляване… 300 матрици с шум за всяко ниво на шума',
+  ],
   'ins.noisyTitle': ['Attitude error against matrix noise', 'Грешка в ориентацията според шума в матрицата'],
   'ins.noisySub': [
     'Median over 300 random rotations per σ · rotation angle between the estimate and the truth, divided by σ: a flat line means the error is proportional to the noise',

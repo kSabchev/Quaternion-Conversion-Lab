@@ -293,7 +293,7 @@ test('phone: the first step is on the first screen; the section menu jumps and c
   const menu = page.locator('.mobile-nav');
   await expect(menu).toBeVisible();
   await menu.locator('summary').click();
-  await expect(menu.locator('a')).toHaveCount(4);
+  await expect(menu.locator('a')).toHaveCount(5);
   await menu.locator('a[href="#experiment"]').click();
   await expect(menu).not.toHaveAttribute('open', '');
   await expect(page).toHaveURL(/#experiment$/);
@@ -404,17 +404,21 @@ test('converter steps: how the selected rule chose, the pivot and the other thre
   await expect(steps.locator('.chip')).toContainText('Equation set 2');
 });
 
-test('navigation: four top links, contents panel and the comparison table after a run', async ({ page }) => {
+test('navigation: one top link per section, contents panel and the comparison table after a run', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   const links = page.locator('.topnav a');
-  await expect(links).toHaveText(['Learn', 'Convert', 'Experiment', 'Findings']);
-  // the algorithms section belongs to Learn
+  await expect(links).toHaveText(['Background', 'Algorithms', 'Converter', 'Experiment', 'Findings']);
+  // each top link is a word of its section's heading
+  for (const id of ['theory', 'algorithms', 'converter', 'experiment', 'findings']) {
+    const word = (await page.locator(`.topnav a[data-group="${id}"]`).textContent())!;
+    await expect(page.locator(`#${id} h2`)).toContainText(new RegExp(word, 'i'));
+  }
   await page.locator('#theory-body a[href="#algorithms"]').click();
   await expect(page).toHaveURL(/#algorithms$/);
-  await expect(page.locator('.topnav a[data-group="learn"]')).toHaveClass(/is-active/);
-  await page.locator('.topnav a[data-group="convert"]').click();
-  await expect(page.locator('.topnav a[data-group="convert"]')).toHaveClass(/is-active/);
+  await expect(page.locator('.topnav a[data-group="algorithms"]')).toHaveClass(/is-active/);
+  await page.locator('.topnav a[data-group="converter"]').click();
+  await expect(page.locator('.topnav a[data-group="converter"]')).toHaveClass(/is-active/);
 
   await page.locator('#toc-toggle').click();
   const toc = page.locator('#toc-panel');
