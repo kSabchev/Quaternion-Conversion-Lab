@@ -6,8 +6,9 @@ import { L, onLangChange } from '../i18n';
 import { fmtNum, fmtPct } from '../util/format';
 import { methodLabel } from './results';
 
-/** * The comparison table at the end of Conversion algorithms, and the whole of Conclusions. Both start from theory and fill in
- * the simulated and measured values after a run.
+/**
+ * Conclusions: the findings, the comparison table of the three rules, limitations, references and source. The table starts
+ * from theory and fills in the simulated and measured values after a run.
  */
 
 const REPO = 'https://github.com/kSabchev/Quaternion-Conversion-Lab';
@@ -105,15 +106,25 @@ function comparisonTable(): string {
             )
           : ''
       }
+      <tr><th scope="row">${L('Suited to', 'Подходящо за')}</th>${[
+        L('exact matrices and the simplest safe code', 'точни матрици и най-простия сигурен код'),
+        L('the same, without computing the four terms', 'същото, без да се изчисляват четирите члена'),
+        L(
+          'mostly small rotations and a tight time budget; measure on your hardware',
+          'предимно малки завъртания и ограничено време; измерете на своя хардуер',
+        ),
+      ]
+        .map((c) => `<td>${c}</td>`)
+        .join('')}</tr>
     </tbody>
   </table>
   </div>
   <p class="table-note">${L(
-    `No rule is best on every row. Max value and Shepperd guarantee the largest pivot; the norm constraint usually stops
-    at its first test but accepts a smaller pivot. Which matters more depends on the data and the hardware: see <a href="#r-choose">Which rule for which job</a>.`,
-    `Нито едно правило не е най-добро на всеки ред. Максималната стойност и Шепърд гарантират най-големия опорен компонент;
-    ограничението по норма обикновено спира на първата проверка, но приема по-малък опорен компонент. Кое е по-важно
-    зависи от данните и хардуера: вижте <a href="#r-choose">Кое правило за каква задача</a>.`,
+    `No rule is best on every row. For matrices from sensors or integration the estimator matters more than the rule
+    (Markley or the optimal quaternion); for a time series any rule needs the sign check.`,
+    `Нито едно правило не е най-добро на всеки ред. При матрици от сензори или интегриране методът за оценка има
+    по-голямо значение от правилото (Маркли или оптималният кватернион); при времева поредица всяко правило се нуждае от
+    проверката на знака.`,
   )}</p>`;
 }
 
@@ -187,26 +198,8 @@ function findingsHtml(): string {
     )}</li>
   </ol>
 
-  ${sub('r-choose', 'Which rule for which job', 'Кое правило за каква задача')}
-  <div class="table-wrap">
-  <table class="data data--compact data--text choose">
-    <thead><tr><th scope="col">${L('If you have…', 'Ако имате…')}</th><th scope="col">${L('Consider', 'Помислете за')}</th><th scope="col">${L('Because', 'Защото')}</th></tr></thead>
-    <tbody>
-      <tr><td>${L('exact rotation matrices and want the simplest safe code', 'точни матрици на завъртане и искате най-простия сигурен код')}</td>
-        <td>${L('max value or Shepperd', 'максимална стойност или Шепърд')}</td>
-        <td>${L('the largest pivot, never below 0.5', 'най-големият опорен компонент, никога под 0.5')}</td></tr>
-      <tr><td>${L('mostly small rotations and a tight time budget', 'предимно малки завъртания и ограничено време')}</td>
-        <td>${L('norm constraint', 'ограничение по норма')}</td>
-        <td>${L('it usually stops at the first test; measure on your hardware', 'обикновено спира на първата проверка; измерете на своя хардуер')}</td></tr>
-      <tr><td>${L('matrices from sensors or integration', 'матрици от сензори или интегриране')}</td>
-        <td>${L('Markley or the optimal quaternion', 'Маркли или оптималния кватернион')}</td>
-        <td>${L('a unit q, and with the optimal method the closest rotation', 'единичен q, а с оптималния метод и най-близкото завъртане')}</td></tr>
-      <tr><td>${L('a time series to interpolate or filter', 'времева поредица за интерполиране или филтриране')}</td>
-        <td>${L('any rule plus a sign check', 'всяко правило плюс проверка на знака')}</td>
-        <td>${L('q and −q are the same rotation but not the same data', 'q и −q са едно завъртане, но не едни и същи данни')}</td></tr>
-    </tbody>
-  </table>
-  </div>
+  ${sub('r-compare', 'The three rules side by side', 'Трите правила едно до друго')}
+  <div id="comparison">${comparisonTable()}</div>
 
   ${sub('r-limits', 'Limitations', 'Ограничения')}
   <ul class="limits">
@@ -241,26 +234,23 @@ function findingsHtml(): string {
   ${sub('r-source', 'Source code and data', 'Изходен код и данни')}
   <ul class="limits">
     <li>${L(
-      `Source code, tests and the SciPy cross-check: <a href="${REPO}">github.com/kSabchev/Quaternion-Conversion-Lab</a> (MIT license).`,
-      `Изходен код, тестове и проверката със SciPy: <a href="${REPO}">github.com/kSabchev/Quaternion-Conversion-Lab</a> (лиценз MIT).`,
+      `<a href="${REPO}">github.com/kSabchev/Quaternion-Conversion-Lab</a> (MIT license): source code, tests and
+      <a href="${REPO}/blob/develop/python/reference.py">python/reference.py</a>, which repeats the experiment with NumPy and
+      SciPy and compares it with a CSV exported from this site.`,
+      `<a href="${REPO}">github.com/kSabchev/Quaternion-Conversion-Lab</a> (лиценз MIT): изходен код, тестове и
+      <a href="${REPO}/blob/develop/python/reference.py">python/reference.py</a>, който повтаря експеримента с NumPy и
+      SciPy и го сравнява с CSV файл, изтеглен от този сайт.`,
     )}</li>
     <li>${L(
-      `The Python reference, <a href="${REPO}/blob/develop/python/reference.py">python/reference.py</a>, repeats the experiment with NumPy and SciPy and compares it with a CSV exported from this site.`,
-      `Референтният код на Python, <a href="${REPO}/blob/develop/python/reference.py">python/reference.py</a>, повтаря експеримента с NumPy и SciPy и го сравнява с CSV файл, изтеглен от този сайт.`,
-    )}</li>
-    <li>${L(
-      'After a run, the results can be downloaded as CSV, copied as a Markdown table or printed as a protocol (buttons under the results table).',
-      'След пускане резултатите могат да се изтеглят като CSV, да се копират като таблица в Markdown или да се отпечатат като протокол (бутоните под таблицата с резултати).',
-    )}</li>
-    <li>${L(
-      `To cite the lab, use <a href="${REPO}/blob/develop/CITATION.cff">CITATION.cff</a>.`,
-      `За цитиране използвайте <a href="${REPO}/blob/develop/CITATION.cff">CITATION.cff</a>.`,
+      `After a run the results can be downloaded as CSV, copied as Markdown or printed. To cite the lab, use
+      <a href="${REPO}/blob/develop/CITATION.cff">CITATION.cff</a>.`,
+      `След пускане резултатите могат да се изтеглят като CSV, да се копират като Markdown или да се отпечатат. За
+      цитиране използвайте <a href="${REPO}/blob/develop/CITATION.cff">CITATION.cff</a>.`,
     )}</li>
   </ul>`;
 }
 
 function render(): void {
-  $('#comparison').innerHTML = comparisonTable();
   $('#findings-body').innerHTML = findingsHtml();
 }
 

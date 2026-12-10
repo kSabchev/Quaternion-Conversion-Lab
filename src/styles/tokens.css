@@ -6,6 +6,8 @@
  * Equation-set colors: violet, green, magenta, yellow (validated adjacent, light + dark).
  */
 :root {
+  /* the width of the reading column: text, equations and panels share it */
+  --measure: 44rem;
   color-scheme: light;
 
   /* surfaces */

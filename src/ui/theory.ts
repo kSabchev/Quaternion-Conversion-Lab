@@ -62,14 +62,22 @@ const SETS: { set: 1 | 2 | 3 | 4; uses: string; pivot: string; rest: [string, st
 
 const REPO = 'https://github.com/kSabchev/Quaternion-Conversion-Lab/blob/develop';
 
-/** The real selector function from src/core/selectors.ts, so pseudocode and code can be compared. */
+/** The real selector function from src/core/selectors.ts, with its own doc comment only, so pseudocode and code can be compared. */
 function codeOf(name: 'selectMax' | 'selectShepperd' | 'selectNorm'): string {
-  const m = selectorsSource.match(new RegExp(`(?:/\\*\\*[^]*?\\*/\\n)?export function ${name}\\([^]*?\\n}\\n`));
-  const src = m ? m[0].trim() : `// ${name} not found`;
+  const m = selectorsSource.match(
+    new RegExp(`(?:/\\*\\*(?:(?!\\*/)[^])*\\*/\\n)?export function ${name}\\([^]*?\\n}\\n`),
+  );
+  return `<pre class="code"><code>${escapeHtml(m ? m[0].trim() : `// ${name} not found`)}</code></pre>`;
+}
+
+/** The three selectors as they run on this site, in one panel under the rule cards. */
+function codePanel(): string {
   return extra(
     'advanced',
-    L('The code behind it', 'Кодът зад него'),
-    `<pre class="code"><code>${escapeHtml(src)}</code></pre>
+    L('The code behind the three rules', 'Кодът зад трите правила'),
+    `<h4>${L('Max value', 'Максимална стойност')}</h4>${codeOf('selectMax')}
+    <h4>${L("Shepperd's selection", 'Изборът на Шепърд')}</h4>${codeOf('selectShepperd')}
+    <h4>${L('Norm constraint', 'Ограничение по норма')}</h4>${codeOf('selectNorm')}
     <p class="extra__foot"><a href="${REPO}/src/core/selectors.ts" target="_blank" rel="noopener">${L(
       'src/core/selectors.ts on GitHub',
       'src/core/selectors.ts в GitHub',
@@ -106,11 +114,13 @@ function plainWordsPanel(): string {
   );
 }
 
-function conventionPanel(): string {
+/** A worked passive/active example and the common pitfalls, in one panel under the conventions. */
+function conventionsPanel(): string {
   return extra(
     'basic',
-    L('Passive or active matrix: an example', 'Пасивна или активна матрица: пример'),
-    L(
+    L('Conventions in practice: an example and common pitfalls', 'Конвенциите на практика: пример и чести грешки'),
+    `<h4>${L('Passive or active matrix: an example', 'Пасивна или активна матрица: пример')}</h4>
+    ${L(
       `<p>${tex('C')} transforms <em>coordinates</em> (a ${term('passive', 'passive')} matrix): ${tex('C\\mathbf{r} = q^{-1}\\mathbf{r}\\,q')}
       gives the components of ${tex('\\mathbf{r}')} in a frame rotated by ${tex('q')}. Rotating the vector itself,
       ${tex('q\\,\\mathbf{r}\\,q^{-1}')}, uses the transpose: ${tex('C^{\\mathsf T}\\mathbf{r}')}.
@@ -123,7 +133,9 @@ function conventionPanel(): string {
       Например ${tex('\\mathbf{p}_1 = (1.5, 1, 2.5)')}, завъртян на 60° около ${tex('\\mathbf{r} = (0.6275,\\ 0.4394,\\ 0.6428)')}, дава
       ${tex("C^{\\mathsf T}\\mathbf{p}_1 = (2.082,\\ 0.633,\\ 2.183) = \\mathbf{p}_1'")}. Двете матрици имат един и същ диагонал,
       затова изборът на първи компонент е еднакъв и при двете конвенции.</p>`,
-    ),
+    )}
+    <h4>${L('Common pitfalls', 'Чести грешки')}</h4>
+    ${pitfallsList()}`,
   );
 }
 
@@ -184,16 +196,15 @@ function calculatorHtml(k: number): string {
   </div>`;
 }
 
-function sharesPanel(): string {
+/** Why the shares are 25 % each and 68.50 % for the norm constraint; the first part of the cost panel. */
+function sharesDerivation(): string {
   const k = 0.25;
   const a = Math.sqrt(k) / 2;
   const [p1, p2, p3, p4] = normConstraintShares(k);
   const inner = (2 / Math.PI) * (a * Math.sqrt(1 - a * a) + Math.asin(a));
   const inPct = `${(100 * inner).toFixed(2)}\\,\\%`;
-  return extra(
-    'advanced',
-    L('Derivation: why 25 % each, and where 68.50 % comes from', 'Извеждане: защо по 25 % и откъде идват 68.50 %'),
-    `<p>${L(
+  return `<h4>${L('Why 25 % each, and where 68.50 % comes from', 'Защо по 25 % и откъде идват 68.50 %')}</h4>
+    <p>${L(
       `<strong>25 % for max value and Shepperd.</strong> A uniformly random rotation is made from four independent,
       identically distributed normal numbers, normalised to length 1. None of the four is special, so each is the largest
       with the same probability. Ties have probability 0. So each equation set gets exactly ${tex('\\tfrac14')}.`,
@@ -235,12 +246,10 @@ function sharesPanel(): string {
       <input id="share-calc-k" type="range" min="0.05" max="1" step="0.01" value="0.25" />
       <div id="share-calc-result">${calculatorHtml(0.25)}</div>
     </div>
-    <p class="extra__foot">${L(
+    <p>${L(
       'The results test the simulated shares against these formulas (χ² test), and the k-sweep chart below compares all four for every k.',
       'Резултатите проверяват симулираните дялове спрямо тези формули (χ² тест), а графиката по k по-долу сравнява и четирите за всяко k.',
-    )}</p>`,
-    { meta: L('interactive', 'интерактивно') },
-  );
+    )}</p>`;
 }
 
 /** How the experiment is run: the random rotations, the timing protocol and a Python reproduction. */
@@ -303,12 +312,9 @@ for s in range(1, 5):
   );
 }
 
-function pitfallsPanel(): string {
-  return extra(
-    'basic',
-    L('Common pitfalls', 'Чести грешки'),
-    L(
-      `<ul class="pitfalls">
+function pitfallsList(): string {
+  return L(
+    `<ul class="pitfalls">
         <li><strong>Scalar first or last?</strong> This site and SciPy store ${tex('q')} scalar-last, ${tex('(q_1, q_2, q_3, q_4)')}.
           So do Unity and ROS messages, as ${tex('(x, y, z, w)')}. Eigen's constructor, MATLAB and many papers put the scalar
           first, ${tex('(w, x, y, z)')}. Mixing the two gives a valid-looking but wrong rotation.</li>
@@ -324,7 +330,7 @@ function pitfallsPanel(): string {
           instead of ${tex('2(q_2q_3 + q_4q_1)')} still looks plausible, but eqs. (10) and (15) then fail. Checking
           ${tex('C^{\\mathsf T}C = I')} for a few random quaternions catches it.</li>
       </ul>`,
-      `<ul class="pitfalls">
+    `<ul class="pitfalls">
         <li><strong>Скаларът първи или последен?</strong> Този сайт и SciPy пазят ${tex('q')} със скалара накрая,
           ${tex('(q_1, q_2, q_3, q_4)')}. Така правят и Unity и съобщенията в ROS, като ${tex('(x, y, z, w)')}. Конструкторът
           на Eigen, MATLAB и много статии слагат скалара първи, ${tex('(w, x, y, z)')}. Смесването на двете дава завъртане,
@@ -342,7 +348,6 @@ function pitfallsPanel(): string {
           вместо ${tex('2(q_2q_3 + q_4q_1)')} изглежда правдоподобно, но тогава ур. (10) и (15) не са изпълнени. Проверката
           ${tex('C^{\\mathsf T}C = I')} за няколко случайни кватерниона я открива.</li>
       </ul>`,
-    ),
   );
 }
 
@@ -544,7 +549,7 @@ function renderBackground(): string {
     'Формулите за завъртания съществуват в няколко конвенции. Сайтът използва навсякъде една и съща:',
   )}
   ${conventionsCard()}
-  <div class="extras-stack">${conventionPanel()}${pitfallsPanel()}</div>
+  <div class="extras-stack">${conventionsPanel()}</div>
   <p class="more-math"><a href="math.html">${L(
     'Further mathematics, outside the main question: Euler angles and gimbal lock →',
     'Допълнителна математика, извън основния въпрос: ъгли на Ойлер и „заключване на кардана“ →',
@@ -711,6 +716,7 @@ function renderAlgorithms(): string {
     завъртания — по това колко проверяват и колко малък опорен компонент приемат.`,
   )}
   ${rulesCards()}
+  <div class="extras-stack">${codePanel()}</div>
 
   ${sub('a-same', '', 'Max value and Shepperd choose the same pivot', 'Максималната стойност и Шепърд избират един и същ опорен компонент')}
   ${prose(
@@ -726,17 +732,16 @@ function renderAlgorithms(): string {
     rules read only the diagonal. The two differ only on exact ties: max value keeps the first of equal candidates, while
     Shepperd's strict tests move on to a later set. Both choices are equally good pivots. After the selection, all three
     rules on this site use the same equations (step 5), so whenever they pick the same set they return the same
-    quaternion. The rules differ only in the work spent choosing.`,
+    quaternion. The rules differ only in the work spent choosing; <a href="#r-compare">Conclusions</a> compares them
+    side by side.`,
     `Така „${tex('\\operatorname{Tr} C > c_{11}')}“ е точно „${tex('4q_4^2 > 4q_1^2')}“ и т.н.: Шепърд намира
     най-големия кандидат само със сравнения, без да изчислява кандидатите. Това важи за всяка матрица, защото и двете
     правила четат само диагонала. Двете се различават само при точно равенство: максималната стойност запазва първия от
     равните кандидати, а строгите проверки на Шепърд преминават към по-късен набор. И двата избора са еднакво добри.
     След избора и трите правила в сайта използват едни и същи уравнения (стъпка 5), така че когато изберат един и същ
-    набор, връщат един и същ кватернион. Правилата се различават само по работата, вложена в избора.`,
-  )}
-
-  ${sub('a-compare', '', 'The three rules at a glance', 'Трите правила накратко')}
-  <div id="comparison"></div>`;
+    набор, връщат един и същ кватернион. Правилата се различават само по работата, вложена в избора;
+    <a href="#r-compare">„Изводи“</a> ги сравнява едно до друго.`,
+  )}`;
 }
 
 /** The three selection rules with pseudocode and the real code. */
@@ -753,7 +758,6 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
         `Always picks the largest pivot, so ${tex('|q_\\text{pivot}| \\ge \\tfrac12')}. Costs four sums and three comparisons.`,
         `Винаги избира най-големия опорен компонент, така че ${tex('|q_\\text{pivot}| \\ge \\tfrac12')}. Струва четири събирания и три сравнения.`,
       )}
-      ${codeOf('selectMax')}
     </article>
     <article class="card algo" data-method="shepperd">
       <h4>${L("Shepperd's selection", 'Изборът на Шепърд')}</h4>
@@ -768,10 +772,9 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
 <span class="kw">else</span>
   <span class="kw">use</span> set 4</pre>
       ${algoNote(
-        'Only comparisons of diagonal elements, one to three tests. Picks the same set as max value (below).',
-        'Само сравнения на диагонални елементи, от една до три проверки. Избира същия набор като максималната стойност (по-долу).',
+        'Only comparisons of diagonal elements, one to three tests.',
+        'Само сравнения на диагонални елементи, от една до три проверки.',
       )}
-      ${codeOf('selectShepperd')}
     </article>
     <article class="card algo" data-method="norm">
       <h4>${L('Norm constraint', 'Ограничение по норма')}</h4>
@@ -787,7 +790,6 @@ T = [4q₄², 4q₁², 4q₂², 4q₃²]
         `Takes the <em>first</em> candidate above ${tex('k')}, not the largest, so ${tex('|q_\\text{pivot}| > \\sqrt{k}/2')}. Usually stops at the first test.`,
         `Взема <em>първия</em> кандидат над ${tex('k')}, а не най-големия, така че ${tex('|q_\\text{pivot}| > \\sqrt{k}/2')}. Обикновено спира на първата проверка.`,
       )}
-      ${codeOf('selectNorm')}
     </article>
   </div>`;
 }
@@ -796,31 +798,8 @@ const algoNote = (en: string, bg: string) =>
   `<p class="muted" style="font-size:.85rem;margin-top:.75rem">${L(en, bg)}</p>`;
 
 /* ------------------------------------------------------------------ */
-/* 04: the pivot guarantees (Selection and cost) and the method panels  */
+/* 04: the theory parts of the experiment                               */
 /* ------------------------------------------------------------------ */
-
-function renderGuarantees(): string {
-  return `
-  <div class="guarantees">
-    <div class="guarantee-box" data-method="max">
-      <p class="guarantee-box__who"><span class="swatch" data-method="max"></span><span class="swatch" data-method="shepperd"></span>${L('Max value and Shepperd', 'Максимална стойност и Шепърд')}</p>
-      ${dtex('|q_\\text{pivot}| \\ge \\tfrac12')}
-      <p class="muted">${L(
-        'The four candidates sum to 4, so the largest is at least 1.',
-        'Сборът на четирите кандидата е 4, така че най-големият е поне 1.',
-      )}</p>
-    </div>
-    <div class="guarantee-box" data-method="norm">
-      <p class="guarantee-box__who"><span class="swatch" data-method="norm"></span>${L('Norm constraint', 'Ограничение по норма')}</p>
-      ${dtex('|q_\\text{pivot}| > \\tfrac{\\sqrt{k}}{2}')}
-      <p class="muted">${L(
-        `It accepts the first candidate above ${tex('k')}: 0.25 for ${tex('k = 0.25')}. For ${tex('k < 1')} some candidate is always above ${tex('k')}, so the error branch never runs.`,
-        `То приема първия кандидат над ${tex('k')}: 0.25 при ${tex('k = 0.25')}. При ${tex('k < 1')} винаги има кандидат над ${tex('k')}, така че клонът „грешка“ никога не се изпълнява.`,
-      )}</p>
-    </div>
-  </div>
-  <div class="extras-stack">${sharesPanel()}</div>`;
-}
 
 function renderMethodPanels(): string {
   return methodPanel();
@@ -838,7 +817,7 @@ function rerender(el: HTMLElement, html: string): void {
 const VIEWS: [string, () => string][] = [
   ['#theory-body', renderBackground],
   ['#algorithms-body', renderAlgorithms],
-  ['#guarantees', renderGuarantees],
+  ['#cost-derivation', sharesDerivation],
   ['#method-panels', renderMethodPanels],
 ];
 

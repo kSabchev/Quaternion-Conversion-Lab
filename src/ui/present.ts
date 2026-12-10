@@ -30,7 +30,11 @@ function currentSectionIndex(): number {
 }
 
 export function mountPresentation(): void {
-  $('#present-toggle').addEventListener('click', () => togglePresent());
+  $('#present-toggle').addEventListener('click', (e) => {
+    togglePresent();
+    // the button sits in the top bar's menu: close it so the first slide is not covered
+    (e.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
+  });
   document.addEventListener('keydown', (e) => {
     const tag = (e.target as HTMLElement).tagName;
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) || e.ctrlKey || e.metaKey || e.altKey) return;

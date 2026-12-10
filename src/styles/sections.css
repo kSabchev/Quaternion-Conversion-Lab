@@ -1,8 +1,13 @@
 /* Styles for one part of the page: theory, converter, explorer, experiment, findings, math page. */
 
 /* ---------- theory ---------- */
+/* Background and algorithms read as one column: text, equation boxes and panels share its width.
+   Only the grids of equation sets and rule cards use the full width. */
+:is(#theory-body, #algorithms-body) > :not(.grid-3, .grid-4) {
+  max-width: var(--measure);
+}
 .prose {
-  max-width: 72ch;
+  max-width: var(--measure);
 }
 .prose p,
 .prose li {

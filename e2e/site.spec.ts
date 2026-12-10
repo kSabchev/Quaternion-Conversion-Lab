@@ -230,11 +230,12 @@ test('the 180° preset: the 3D view explains why set 1 fails', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('the three rules show their selector source code next to the pseudocode', async ({ page }) => {
+test('the three rules show their selector source code under the pseudocode', async ({ page }) => {
   await page.goto('/');
-  const code = page.locator('.algo[data-method="shepperd"] .extra');
+  const code = page.locator('#algorithms .extra', { hasText: 'The code behind the three rules' });
   await code.locator('summary').click();
-  await expect(code.locator('code')).toContainText('export function selectShepperd');
+  for (const fn of ['selectMax', 'selectShepperd', 'selectNorm'])
+    await expect(code.locator('code', { hasText: `export function ${fn}` })).toHaveCount(1);
 });
 
 test('deep-dive panels are labelled by reader and the level filter hides them', async ({ page }) => {
@@ -278,7 +279,7 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
 
   // Bulgarian names on the chips, also for panels written in index.html
   await page.locator('#lang-toggle').click();
-  await expect(page.locator('#insights-extras .lvl__name').first()).toHaveText('Основно');
+  await expect(page.locator('#insights-extras .lvl__name').first()).toHaveText('Напреднало');
   await expect(page.locator('#insights-extras .extra__title').first()).toContainText('дяловете');
   expect(errors).toEqual([]);
 });

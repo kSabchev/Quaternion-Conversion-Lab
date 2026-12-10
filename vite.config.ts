@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
 import { defineConfig } from 'vitest/config';
+import { injectStatic } from './src/content';
 
 /** The commit the site was built from: GITHUB_SHA in CI, else the local HEAD (with "+" when the tree has changes). */
 function buildSha(): string {
@@ -17,6 +18,8 @@ function buildSha(): string {
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   worker: { format: 'es' },
+  // The English static text lives in src/content next to its Bulgarian; it is written into the HTML here.
+  plugins: [{ name: 'static-text', transformIndexHtml: (html: string) => injectStatic(html) }],
   // Two pages: the lab and the further-mathematics page (Euler angles and gimbal lock).
   build: { rollupOptions: { input: { main: 'index.html', math: 'math.html' } } },
   define: {

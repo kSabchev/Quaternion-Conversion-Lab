@@ -245,8 +245,8 @@ export function renderInsights(r: RunResult | null): void {
   const k = r?.k ?? 0.25;
   const p = normConstraintShares(Math.min(k, 1));
 
-  $('#insights-body').innerHTML = `
-  <div class="extras-stack">${costPanel(r, k)}${r ? renderSpeed(r, p[0]) : ''}</div>`;
+  $('#cost-model').innerHTML = costModel(r, k);
+  $('#insights-body').innerHTML = r ? `<div class="extras-stack">${renderSpeed(r, p[0])}</div>` : '';
 }
 
 onLangChange(() => renderInsights(lastInsights));
@@ -254,7 +254,7 @@ onLangChange(() => renderInsights(lastInsights));
 const COST_KS = [0.1, 0.25, 0.5, 0.75, 0.95];
 
 /** Operation counts of the three selection rules, the k trade-off, and what the measured times mean in practice. */
-function costPanel(r: RunResult | null, k: number): string {
+function costModel(r: RunResult | null, k: number): string {
   const e = expectedTests(Math.min(k, 1));
   const kRows = COST_KS.map((kk) => {
     const ek = expectedTests(kk);
@@ -278,13 +278,8 @@ function costPanel(r: RunResult | null, k: number): string {
       скоростта е важна при масова обработка (Монте Карло, обработка на звездни каталози, милиони матрици).`,
     )}</p>`;
   }
-  return extra(
-    'advanced',
-    L(
-      'Cost model: operation counts, expected tests and the choice of k',
-      'Модел на разходите: брой операции, очакван брой проверки и изборът на k',
-    ),
-    `<p>${L(
+  return `<h4>${L('Operation counts and the choice of k', 'Брой операции и изборът на k')}</h4>
+    <p>${L(
       `All three rules read only the diagonal of ${tex('C')}. Counting the selection as written in the selector code (a
       compiler may share common sums):`,
       `И трите правила четат само диагонала на ${tex('C')}. Броят на операциите за избора според кода на селекторите
@@ -305,11 +300,11 @@ function costPanel(r: RunResult | null, k: number): string {
       `After the selection every method does the same work: the pivot term (3 additions), one square root, one division,
       4 multiplications and 3 additions for the off-diagonal pairs. The rules differ by only a few additions and
       comparisons, too little to explain the measured differences; those come mostly from
-      ${term('branch', 'branch prediction')} (see the speed panel).`,
+      ${term('branch', 'branch prediction')} (a run adds a panel that tests this).`,
       `След избора всеки метод върши една и съща работа: опорният член (3 събирания), един корен квадратен, едно делене,
       4 умножения и 3 събирания за извъндиагоналните двойки. Правилата се различават само с няколко събирания и сравнения,
       което е твърде малко, за да обясни измерените разлики; те идват главно от
-      ${term('branch', 'предсказването на разклонения')} (вижте панела за скоростта).`,
+      ${term('branch', 'предсказването на разклонения')} (след пускане панел проверява това).`,
     )}</p>
     <p>${L(
       `<strong>Choosing k.</strong> A larger k guarantees a larger pivot (${tex('\\ge \\sqrt{k}/2')}), but set 1 passes less
@@ -323,7 +318,7 @@ function costPanel(r: RunResult | null, k: number): string {
       <thead><tr><th>k</th><th>${L('min. pivot', 'мин. опорен')} ${tex('\\sqrt{k}/2')}</th><th>${L('P(set 1)', 'P(набор 1)')}</th><th>${L('E[tests]', 'E[проверки]')}</th><th>${L('E[additions]', 'E[събирания]')}</th></tr></thead>
       <tbody>${kRows}</tbody>
     </table></div>
-    <p class="extra__foot">${L(
+    <p>${L(
       `The worst case for the norm constraint is 4 tests (12 additions), reached when ${tex('q_4, q_1, q_2')} are all
       small. Even then the pivot is at least ${tex('\\sqrt{1 - 3k/4}')} ≥ 0.5 for k ≤ 1: the guarantee, not the speed, is
       what k buys.`,
@@ -331,12 +326,8 @@ function costPanel(r: RunResult | null, k: number): string {
       малки. Дори тогава опорният компонент е поне ${tex('\\sqrt{1 - 3k/4}')} ≥ 0.5 при k ≤ 1: k купува гаранцията, а не
       скоростта.`,
     )}</p>
-    ${scale}`,
-    { id: 'cost-panel', meta: L('tables', 'таблици'), open: costOpen() },
-  );
+    ${scale}`;
 }
-
-const costOpen = () => (document.getElementById('cost-panel') as HTMLDetailsElement | null)?.open ?? false;
 
 const SHORT: Record<MethodId, string> = { max: 'max value', shepperd: 'Shepperd', norm: 'norm constraint' };
 const SHORT_BG: Record<MethodId, string> = {

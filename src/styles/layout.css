@@ -84,7 +84,7 @@
   box-shadow: inset 0 0 0 1px var(--border);
 }
 
-/* ---------- reading-level menu in the top bar ---------- */
+/* ---------- the top bar's menu: reading level and presentation mode ---------- */
 .level-menu {
   position: relative;
 }
@@ -98,7 +98,7 @@
   color: var(--accent);
   border-color: var(--accent);
 }
-.guide {
+.level-menu__panel {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
@@ -114,9 +114,6 @@
   margin: 0 0 0.25rem;
   font-weight: 650;
   font-size: 0.92rem;
-}
-.guide:empty {
-  display: none;
 }
 .guide__text {
   margin: 0 0 0.6rem;
@@ -179,6 +176,47 @@
 .guide__link:hover {
   background: var(--surface-2);
 }
+.icon-btn svg.icon-dots {
+  stroke-width: 3.2;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.menu-item svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.menu-item kbd {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.3rem;
+}
+.menu-item:hover span {
+  color: var(--accent);
+}
+.menu-item[aria-pressed='true'] span::after {
+  content: ' ✓';
+}
 
 /* ---------- sections ---------- */
 main {
@@ -209,7 +247,7 @@ main {
   font-size: clamp(1.8rem, 3.2vw, 2.4rem);
 }
 .section-lede {
-  max-width: 68ch;
+  max-width: var(--measure);
   color: var(--text-secondary);
   font-size: 1.05rem;
 }
@@ -365,8 +403,7 @@ main {
     margin-left: 0.5rem;
   }
 }
-body.present .mobile-nav,
-body.present .level-menu {
+body.present .mobile-nav {
   display: none;
 }
 
@@ -548,7 +585,7 @@ body.present .footer {
 
 /* ---------- phones ---------- */
 @media (max-width: 440px) {
-  /* presentation mode is for projectors; on a phone its button only crowds the bar */
+  /* presentation mode is for projectors; on a phone the menu leaves it out */
   #present-toggle {
     display: none;
   }

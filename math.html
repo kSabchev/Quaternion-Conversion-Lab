@@ -19,35 +19,38 @@
     </script>
   </head>
   <body class="math-page">
-    <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+    <a class="skip-link" href="#main" data-i18n="a11y.skip"></a>
 
     <header class="topbar" role="banner">
       <div class="topbar__inner">
-        <a class="brand" href="./" data-i18n-label="a11y.home" aria-label="Quaternion Conversion Lab, main page">
+        <a class="brand" href="./" data-i18n-label="a11y.home">
           <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo" /></svg>
           <span>Quaternion Conversion Lab</span>
         </a>
-        <nav class="topnav" aria-label="Pages" data-i18n-label="nav.pages">
-          <a href="./#theory" data-i18n="nav.learn">Learn</a>
-          <a href="./#converter" data-i18n="nav.convert">Convert</a>
-          <a href="./#experiment" data-i18n="nav.experiment">Experiment</a>
-          <a href="./#findings" data-i18n="nav.findings">Findings</a>
+        <nav class="topnav" data-i18n-label="nav.pages">
+          <a href="./#theory" data-i18n="nav.learn"></a>
+          <a href="./#converter" data-i18n="nav.convert"></a>
+          <a href="./#experiment" data-i18n="nav.experiment"></a>
+          <a href="./#findings" data-i18n="nav.findings"></a>
         </nav>
+        <details class="mobile-nav">
+          <summary data-i18n="nav.label"></summary>
+          <nav data-i18n-label="nav.pages">
+            <a href="./#theory" data-i18n="nav.learn"></a>
+            <a href="./#converter" data-i18n="nav.convert"></a>
+            <a href="./#experiment" data-i18n="nav.experiment"></a>
+            <a href="./#findings" data-i18n="nav.findings"></a>
+          </nav>
+        </details>
         <div class="topbar__actions">
           <button class="lang-btn" id="lang-toggle" type="button" title="Български / English">
             <span aria-hidden="true" class="lang-btn__opt" data-lang-opt="en">EN</span>
             <span aria-hidden="true" class="lang-btn__opt" data-lang-opt="bg">БГ</span>
             <span class="visually-hidden" id="lang-sr">Превключи на български</span>
           </button>
-          <button
-            class="icon-btn"
-            id="theme-toggle"
-            type="button"
-            title="Switch light / dark theme"
-            data-i18n-title="a11y.theme"
-          >
+          <button class="icon-btn" id="theme-toggle" type="button" data-i18n-title="a11y.theme">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
-            <span class="visually-hidden" data-i18n="a11y.theme2">Switch theme</span>
+            <span class="visually-hidden" data-i18n="a11y.theme2"></span>
           </button>
         </div>
       </div>
@@ -61,10 +64,7 @@
 
     <footer class="footer">
       <div class="footer__inner">
-        <p class="muted" data-i18n="math.foot">
-          Part of <a href="./">Quaternion Conversion Lab</a>, a numerical study of converting rotation matrices to
-          quaternions.
-        </p>
+        <p class="muted" data-i18n="math.foot"></p>
       </div>
     </footer>
 
