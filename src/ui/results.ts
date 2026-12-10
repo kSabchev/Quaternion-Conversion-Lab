@@ -5,6 +5,7 @@ import { expectedTests, normConstraintSet1, normConstraintShares, UNIFORM_SHARE 
 import { chi2Test } from '../core/stats';
 import { $, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
+import { withCharts } from './chartsLazy';
 import { term } from './glossary';
 import { extra } from './extra';
 
@@ -500,3 +501,28 @@ export function renderSweepTable(
 onLangChange(() => {
   if (lastSweepTable) renderSweepTable(lastSweepTable.sweep, lastSweepTable.ks);
 });
+
+/* ------------------------------------------------------------------ */
+/* Linked hover between the results table and the shares chart         */
+/* ------------------------------------------------------------------ */
+
+/** Hovering a cell marks its bar in the shares chart; hovering a row heading marks the set for all three rules. */
+export function mountLinkedHover(): void {
+  const table = $('#results-table');
+  let lastKey = '';
+  const hover = (set: number | null, method: MethodId | null) => {
+    const key = `${set}-${method}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    withCharts((c) => c.highlightShares(set, method));
+  };
+  table.addEventListener('pointerover', (e) => {
+    const t = e.target as HTMLElement;
+    const td = t.closest<HTMLElement>('td[data-set]');
+    const row = t.closest<HTMLElement>('tr[data-set-row]');
+    if (td) hover(Number(td.dataset.set), td.dataset.method as MethodId);
+    else if (row) hover(Number(row.dataset.setRow), null);
+    else hover(null, null);
+  });
+  table.addEventListener('pointerleave', () => hover(null, null));
+}

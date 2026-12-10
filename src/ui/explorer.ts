@@ -548,7 +548,7 @@ function renderConversion(m: Dcm): Quat | null {
   const pivot = 0.5 * Math.sqrt(Math.max(t1, 0));
   const kNote =
     convMethod === 'norm'
-      ? `<p class="muted conv-k">${L(`k = ${k}, set under Settings in section 04.`, `k = ${k}, задава се в „Настройки“ в раздел 04.`)}</p>`
+      ? `<p class="muted conv-k">${L(`k = ${k}, set under <a href="#x-run">Settings</a> in the experiment.`, `k = ${k}, задава се в <a href="#x-run">„Настройки“</a> на експеримента.`)}</p>`
       : naive
         ? `<p class="muted conv-k">${L(
             `No selection: set 1 every time, dividing by ${tex('4q_4')} = ${fmtSci(4 * pivot)}.${pivot < 0.05 ? ' The divisor is close to zero, so rounding errors in C are magnified; compare |q| and the check below with max value.' : ''}`,

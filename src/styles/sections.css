@@ -1,0 +1,1085 @@
+/* Styles for one part of the page: theory, converter, explorer, experiment, findings, math page. */
+
+/* ---------- theory ---------- */
+.prose {
+  max-width: 72ch;
+}
+.prose p,
+.prose li {
+  color: var(--text-primary);
+}
+.eq-block {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 1.25rem;
+  margin: 1rem 0 1.25rem;
+}
+.eq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2rem;
+}
+@media (max-width: 760px) {
+  .eq-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.eq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.eq-num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.subhead {
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin: 2.25rem 0 0.75rem;
+}
+.set-card {
+  border-top: 4px solid var(--sw);
+  padding: 1.1rem 1.1rem 0.8rem;
+}
+.set-card h4 {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.1rem;
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+.set-card h4 span {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.set-card .katex-display {
+  margin: 0.35em 0;
+  font-size: 0.92em;
+}
+.set-card[data-set='1'] {
+  --sw: var(--s1);
+}
+.set-card[data-set='2'] {
+  --sw: var(--s2);
+}
+.set-card[data-set='3'] {
+  --sw: var(--s3);
+}
+.set-card[data-set='4'] {
+  --sw: var(--s4);
+}
+
+.algo {
+  border-top: 4px solid var(--sw);
+}
+.algo[data-method='max'] {
+  --sw: var(--m-max);
+}
+.algo[data-method='shepperd'] {
+  --sw: var(--m-shepperd);
+}
+.algo[data-method='norm'] {
+  --sw: var(--m-norm);
+}
+.algo h4 {
+  font-size: 1rem;
+  margin-bottom: 0.15rem;
+}
+.algo .algo__src {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+.pseudo {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 0.95rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.75;
+  overflow-x: auto;
+  margin: 0;
+  white-space: pre;
+}
+.pseudo .kw {
+  color: var(--accent);
+  font-weight: 700;
+}
+.pseudo .cm {
+  color: var(--text-muted);
+}
+
+.note {
+  display: flex;
+  gap: 0.75rem;
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  margin: 1rem 0;
+}
+.note__icon {
+  font-weight: 800;
+  color: var(--accent);
+}
+.note p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- theory additions ---------- */
+pre.code {
+  background: var(--surface-sunk);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  margin: 0.5rem 0 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+.guarantee {
+  border-top: 4px solid var(--m-max);
+}
+.guarantee[data-method='norm'] {
+  border-top-color: var(--m-norm);
+}
+.guarantee h4 {
+  margin-bottom: 0.5rem;
+}
+.worked {
+  margin-top: 0.5rem;
+}
+
+.worked .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.pitfalls {
+  margin-top: 2rem;
+  border-left: 4px solid var(--warning);
+}
+.pitfalls h4 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.pitfalls ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.pitfalls li {
+  margin-bottom: 0.5rem;
+}
+.attitude {
+  margin: 0;
+}
+.attitude__canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+}
+.attitude__caption {
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0.25rem;
+}
+.attitude__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 640px) {
+  .attitude__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.attitude__title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 650;
+  color: var(--text-muted);
+  margin: 0 0 0.25rem;
+}
+.attitude__pane .attitude__canvas {
+  height: 260px;
+}
+.attitude__empty {
+  height: 260px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem;
+}
+.attitude__legend {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+/* ---------- background (#theory): conventions ---------- */
+.subhead__num {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  margin-right: 0.6rem;
+}
+.conventions {
+  margin: 1.5rem 0 0.5rem;
+  border-left: 4px solid var(--accent);
+}
+.conventions h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  margin-bottom: 0.6rem;
+}
+.conventions dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.conventions dt {
+  font-weight: 650;
+}
+.conventions dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.conventions__foot {
+  font-size: 0.85rem;
+  margin: 0.75rem 0 0;
+}
+@media (max-width: 640px) {
+  .conventions dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .conventions dd {
+    margin-bottom: 0.4rem;
+  }
+}
+.callout {
+  margin: 1rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--warning);
+  background: var(--surface-1);
+  font-size: 0.95rem;
+  max-width: 80ch;
+}
+.callout p:last-child {
+  margin-bottom: 0;
+}
+.conv-chip {
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+}
+.conv-chip:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+/* ---------- algorithms (#algorithms): the running example and the six steps ---------- */
+.running-example {
+  border-left: 4px solid var(--accent);
+  margin: 1.25rem 0 1.5rem;
+}
+.running-example__title,
+.example__tag {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 650;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+.algo-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+.algo-step__n {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.example {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  margin: 0.6rem 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: 0.93rem;
+  max-width: 80ch;
+  overflow-x: auto;
+}
+.example__tag {
+  margin: 0;
+}
+
+/* ---------- converter (#converter) ---------- */
+.converter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+.converter .attitude {
+  grid-column: 1 / -1;
+}
+.converter .card + .card {
+  margin-top: 0;
+}
+@media (max-width: 900px) {
+  .converter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.converter h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+.card__head h3 {
+  margin-bottom: 0;
+}
+.matrix-wrap {
+  max-width: 26rem;
+}
+.validity {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+.validity__status {
+  font-weight: 650;
+}
+.validity__status.good {
+  color: var(--good-ink);
+}
+.validity__status.warn {
+  color: var(--text-primary);
+}
+.validity__status.warn::first-letter {
+  color: var(--warning);
+}
+.validity__status.bad {
+  color: var(--critical);
+}
+.validity__nums {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.conv-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin: 0.75rem 0 1rem;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.check input {
+  accent-color: var(--accent);
+}
+.conv-k {
+  font-size: 0.82rem;
+  margin: 0 0 0.5rem;
+}
+.qvec,
+.recon {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.qvec__table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+.qvec__table th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.2rem 1rem 0.2rem 0;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+}
+.qvec__table td {
+  text-align: right;
+  padding: 0.2rem 0;
+}
+.conv-dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  margin: 0.9rem 0;
+  font-size: 0.86rem;
+}
+.conv-dl dt {
+  color: var(--text-secondary);
+}
+.conv-dl dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.recon {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+.recon__title {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.recon__body {
+  overflow-x: auto;
+  max-width: calc(100% - 40px);
+}
+
+/* ---------- converter: how the selected rule chose ---------- */
+.conv-steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.conv-steps h3 {
+  margin-bottom: 0.5rem;
+}
+.conv-steps__text {
+  font-size: 0.85rem;
+}
+.conv-steps .steps {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .conv-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* one 3D view while the converted attitude matches; the second appears when they differ */
+.attitude__pair.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.attitude__agree {
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+/* converter: axis-and-angle control, matrix input, threshold bars, steps */
+.axang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.axang label {
+  display: grid;
+  gap: 0.25rem;
+}
+.axang select {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+}
+.axang__angle {
+  flex: 1;
+  min-width: 12rem;
+}
+.axang__angle output {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.axang input[type='range'] {
+  width: 100%;
+  margin: 0.45rem 0 0;
+  accent-color: var(--accent);
+}
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  position: relative;
+  padding: 0.3rem 0.8rem;
+}
+.matrix::before,
+.matrix::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  border: 2px solid var(--text-secondary);
+}
+.matrix::before {
+  left: 0;
+  border-right: 0;
+}
+.matrix::after {
+  right: 0;
+  border-left: 0;
+}
+.matrix input {
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  padding: 0.45rem 0.2rem;
+}
+.matrix input.is-diag {
+  background: var(--surface-2);
+  font-weight: 700;
+}
+.matrix-meta {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 0.75rem;
+}
+.matrix-meta .bad {
+  color: var(--critical);
+  font-weight: 650;
+}
+.tbars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.tbar {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 4rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+.tbar__label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tbar__track {
+  position: relative;
+  height: 18px;
+  background: var(--surface-2);
+  border-radius: 0 4px 4px 0;
+}
+.tbar__fill {
+  height: 100%;
+  max-width: 100%;
+  background: var(--sw);
+  border-radius: 0 4px 4px 0;
+  transition: width 0.25s ease;
+}
+.tbar__value {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.tbar__k {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--text-primary);
+}
+.tbars__legend {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 0.75rem;
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.step {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  gap: 0.4rem;
+  align-items: start;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+}
+.step__mark {
+  font-weight: 800;
+  text-align: center;
+}
+.step--pass {
+  background: color-mix(in srgb, var(--good) 12%, transparent);
+}
+.step--pass .step__mark {
+  color: var(--good-ink);
+}
+.step--fail .step__mark {
+  color: var(--text-muted);
+}
+.step--fail {
+  color: var(--text-secondary);
+}
+.step .katex {
+  font-size: 1em;
+}
+.trace-result {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  font-size: 0.85rem;
+}
+.trace-result .q {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  word-break: break-word;
+}
+.trace-result dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.75rem;
+  margin: 0.5rem 0 0;
+}
+.trace-result dt {
+  color: var(--text-secondary);
+}
+.trace-result dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.preset-note {
+  margin-top: 1.25rem;
+}
+
+/* converter: why the selected rule chose its set, and the solved components */
+.trace-why {
+  font-size: 0.88rem;
+  margin: 0.6rem 0 0.25rem;
+}
+.trace-solve {
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+.trace-solve .katex-display {
+  margin: 0.4rem 0;
+  text-align: left;
+}
+
+/* ---------- insights ---------- */
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.presets button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* ---------- results summary ---------- */
+.summary {
+  margin-bottom: 1.25rem;
+  border-left: 4px solid var(--accent);
+}
+.summary__title {
+  margin-bottom: 0.6rem;
+}
+.summary__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.summary__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.summary__sw {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+  min-width: 27px;
+}
+.swatch--naive {
+  background: var(--naive);
+}
+
+/* ---------- predict, then run ---------- */
+.quiz {
+  margin-bottom: 1.25rem;
+}
+.quiz h3 {
+  margin-bottom: 0.25rem;
+}
+.quiz__list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 1rem;
+}
+.quiz__ask {
+  margin: 0 0 0.45rem;
+  font-weight: 600;
+}
+.quiz__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.quiz__opt {
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.quiz__opt:hover {
+  background: var(--surface-2);
+}
+.quiz__opt.is-correct {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 18%, var(--surface-1));
+}
+.quiz__opt.is-correct::before {
+  content: '✓ ';
+}
+.quiz__opt.is-wrong {
+  border-color: var(--critical);
+  background: color-mix(in srgb, var(--critical) 14%, var(--surface-1));
+}
+.quiz__opt.is-wrong::before {
+  content: '✗ ';
+}
+.quiz__why,
+.quiz__measured {
+  font-size: 0.9rem;
+  margin: 0.45rem 0 0;
+}
+.quiz__measured {
+  color: var(--text-secondary);
+}
+
+/* Run controls sit above the results in one section. */
+.run-block {
+  margin-bottom: 1.75rem;
+}
+
+/* ---------- experiment (#experiment) ---------- */
+#experiment .subhead {
+  font-size: 1.3rem;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+#experiment .subhead#x-run {
+  margin-top: 2rem;
+}
+.group-lede {
+  color: var(--text-secondary);
+  max-width: 68ch;
+}
+#comparison {
+  margin-top: 1.5rem;
+}
+.comparison caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  padding-bottom: 0.6rem;
+}
+.comparison th[scope='row'] {
+  font-weight: 600;
+  text-align: left;
+}
+.src {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  vertical-align: 0.1em;
+  white-space: nowrap;
+}
+.src--theory {
+  border-style: dashed;
+}
+.src--measured {
+  background: var(--surface-2);
+}
+.src--best {
+  border-color: var(--good);
+  color: var(--good-ink);
+}
+.table-note {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 0.6rem;
+  max-width: 80ch;
+}
+
+/* ---------- experiment: the pivot guarantees ---------- */
+.guarantees {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.guarantee-box {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+}
+.guarantee-box__who {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+.guarantee-box .muted {
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+/* ---------- experiment: what a run takes in and gives back ---------- */
+.io-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  margin: 0 0 1.25rem;
+  max-width: 80ch;
+  font-size: 0.93rem;
+}
+.io-list dt {
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+.io-list dd {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .io-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .io-list dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* ---------- experiment: charts shown in the open ---------- */
+#noisy-card,
+#slew-card {
+  margin-top: 1rem;
+}
+.chart-refs {
+  font-size: 0.85rem;
+  max-width: 80ch;
+  margin-top: 0.75rem;
+}
+#slew-card + .code {
+  margin-top: 1rem;
+}
+
+/* linked hover: the cells of the bar under the pointer in the shares chart, and the rows that drive it */
+#results-table td.is-linked {
+  background: var(--accent-soft);
+}
+#results-table tr[data-set-row] {
+  cursor: default;
+}
+
+/* ---------- threshold calculator ---------- */
+.calc {
+  margin: 1rem 0;
+  padding: 0.9rem 1rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.calc__label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+.calc input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.calc__out {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.calc__cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  background: var(--surface-1);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.calc__cell strong {
+  margin-left: auto;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- findings (#findings) ---------- */
+.findings {
+  max-width: 80ch;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.limits {
+  max-width: 80ch;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+#findings .refs {
+  max-width: 80ch;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+}
+.choose {
+  width: 100%;
+}
+.comparison td,
+.choose td {
+  vertical-align: top;
+}
+
+/* ---------- link to the separate mathematics page ---------- */
+.more-math {
+  margin-top: 1.75rem;
+  padding: 0.8rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  max-width: 80ch;
+}
+#guarantees > .extras-stack {
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- further mathematics page: Euler angles and gimbal lock ---------- */
+.math-title {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  margin-bottom: 1rem;
+}
+.euler {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.euler__controls {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.euler__slider {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.93rem;
+}
+.euler__slider output {
+  font-family: var(--font-mono);
+}
+.euler__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.euler__matrix {
+  overflow-x: auto;
+}
+.euler__view {
+  margin: 0;
+}
+.euler__out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+.euler__out h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+.euler__out .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.callout--bad {
+  border-left-color: var(--critical);
+}
+@media (max-width: 760px) {
+  .euler,
+  .euler__out {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

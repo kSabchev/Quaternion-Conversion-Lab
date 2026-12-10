@@ -7,9 +7,8 @@ import { expectedTests, normConstraintShares } from '../core/theory';
 // oxlint-disable-next-line import/default
 import selectorsSource from '../core/selectors.ts?raw';
 
-/**
- * Static content: section 01 (mathematical background), section 02 (conversion algorithms) and the theory parts of
- * section 04. Equations are numbered (1)-(15) in the order sections 01 and 02 show them.
+/** * Static content: Mathematical background, Conversion algorithms and the theory parts of the experiment.
+ * Equations are numbered (1)-(15) in the order those two sections show them.
  */
 
 const pivotOf = { 1: 'q_4', 2: 'q_1', 3: 'q_2', 4: 'q_3' } as const;
@@ -93,8 +92,7 @@ function plainWordsPanel(): string {
         <li>${tex('(q_1, q_2, q_3)')} points along the <strong>axis</strong>, scaled by ${tex('\\sin(\\theta/2)')}.</li>
       </ul>
       <p>The four numbers always have length 1. Going from the 3×3 matrix back to these four numbers means taking one square
-      root and three divisions, and dividing by a number near zero is where it can go wrong. The converter in section 03
-      turns a small satellite to any matrix you enter and shows the four numbers.</p>`,
+      root and three divisions, and dividing by a number near zero is where it can go wrong. The <a href="#converter">converter</a> turns a small satellite to any matrix you enter and shows the four numbers.</p>`,
       `<p>Всяко завъртане в 3D може да се опише като <em>едно завъртане на ъгъл ${tex('\\theta')} около една ос</em>.
       Кватернионът съхранява точно това в четири числа:</p>
       <ul>
@@ -102,8 +100,7 @@ function plainWordsPanel(): string {
         <li>${tex('(q_1, q_2, q_3)')} сочи по <strong>оста</strong>, умножена по ${tex('\\sin(\\theta/2)')}.</li>
       </ul>
       <p>Четирите числа винаги имат дължина 1. Връщането от матрицата 3×3 към тях изисква един корен квадратен и три деления,
-      а деленето на число близо до нула е мястото, където нещата могат да се объркат. Преобразувателят в раздел 03
-      завърта малък спътник според въведената матрица и показва четирите числа.</p>`,
+      а деленето на число близо до нула е мястото, където нещата могат да се объркат. <a href="#converter">Преобразувателят</a> завърта малък спътник според въведената матрица и показва четирите числа.</p>`,
     ),
     { meta: `1 ${MIN()}` },
   );
@@ -469,8 +466,8 @@ const DCM_TEX = `C = \\begin{bmatrix}
 function renderBackground(): string {
   return `
   <p class="section-lede">${L(
-    'Only what the conversion needs: the quaternion, its matrix, the properties of that matrix, the sign ambiguity and the conventions. Equations are numbered (1)–(15) across sections 01 and 02.',
-    'Само необходимото за преобразуването: кватернионът, матрицата му, свойствата на тази матрица, нееднозначността на знака и конвенциите. Уравненията са номерирани (1)–(15) в раздели 01 и 02.',
+    'Only what the conversion needs: the quaternion, its matrix, the properties of that matrix, the sign ambiguity and the conventions. Equations are numbered (1)–(15) across this section and the next.',
+    'Само необходимото за преобразуването: кватернионът, матрицата му, свойствата на тази матрица, нееднозначността на знака и конвенциите. Уравненията са номерирани (1)–(15) в този и в следващия раздел.',
   )}</p>
 
   ${sub('f-quaternions', '1', 'Quaternions and the unit constraint', 'Кватерниони и условието за единична дължина')}
@@ -503,10 +500,10 @@ function renderBackground(): string {
   ${prose(
     `Every element is a sum of products of two components. The diagonal contains only <em>squares</em>; the off-diagonal
     elements contain <em>products of pairs</em>. Going from ${tex('q')} to ${tex('C')} is this one formula. Going back
-    means undoing it, which is the subject of section 02.`,
+    means undoing it, which is the subject of <a href="#algorithms">Conversion algorithms</a>.`,
     `Всеки елемент е сбор от произведения на два компонента. Диагоналът съдържа само <em>квадрати</em>, а
     извъндиагоналните елементи — <em>произведения на двойки</em>. Преходът от ${tex('q')} към ${tex('C')} е тази една
-    формула. Обратният преход означава тя да се „развие“, което е темата на раздел 02.`,
+    формула. Обратният преход означава тя да се „развие“, което е темата на <a href="#algorithms">„Алгоритми за преобразуване“</a>.`,
   )}
 
   ${sub('f-matrices', '3', 'Properties of a rotation matrix', 'Свойства на матрицата на завъртане')}
@@ -533,13 +530,12 @@ function renderBackground(): string {
     `Every element of eq. (4) is a product of two components, so changing the sign of all four changes nothing:
     ${tex('q')} and ${tex('-q')} describe the same rotation. Every rotation matrix has exactly two quaternions. This is why
     the conversion may take the first component it computes as positive, and why two methods can return opposite signs
-    for the same matrix and both be right. For a sequence of attitudes the sign matters again: see Quaternion continuity
-    in section 04.`,
+    for the same matrix and both be right. For a sequence of attitudes the sign matters again: see <a href="#x-continuity">Quaternion continuity</a>.`,
     `Всеки елемент на ур. (4) е произведение на два компонента, така че смяната на знака и на четирите не променя
     нищо: ${tex('q')} и ${tex('-q')} описват едно и също завъртане. Всяка матрица на завъртане има точно два
     кватерниона. Затова преобразуването може да вземе първия изчислен компонент положителен и затова два метода могат
     да върнат противоположни знаци за една и съща матрица и пак и двата да са верни. За поредица от ориентации знакът
-    отново има значение: вижте „Непрекъснатост на кватерниона“ в раздел 04.`,
+    отново има значение: вижте <a href="#x-continuity">„Непрекъснатост на кватерниона“</a>.`,
   )}
 
   ${sub('f-conventions', '5', 'Conventions', 'Конвенции')}
@@ -651,9 +647,9 @@ function renderAlgorithms(): string {
 
   ${step(4, 'Calculate the pivot', 'Изчислете опорния компонент')}
   ${prose(
-    `The pivot is half the square root of its candidate. The sign of the root is free (section 01.4), so it is taken
+    `The pivot is half the square root of its candidate. The sign of the root is free (<a href="#f-ambiguity">sign ambiguity</a>), so it is taken
     positive.`,
-    `Опорният компонент е половината от корена на неговия кандидат. Знакът на корена е свободен (раздел 01.4), затова се
+    `Опорният компонент е половината от корена на неговия кандидат. Знакът на корена е свободен (<a href="#f-ambiguity">нееднозначност на знака</a>), затова се
     взема положителен.`,
   )}
   ${example(`${tex('q_1 = \\tfrac12\\sqrt{4} = 1')}.`, `${tex('q_1 = \\tfrac12\\sqrt{4} = 1')}.`)}
@@ -691,10 +687,10 @@ function renderAlgorithms(): string {
   ${step(6, 'Normalise and verify', 'Нормализирайте и проверете')}
   ${prose(
     `For an exact rotation the result already has ${tex('|q| = 1')} up to rounding; dividing by ${tex('|q|')} removes the
-    rounding, and for a matrix that is not quite a rotation it is the minimum repair (section 04). The check is to put
+    rounding, and for a matrix that is not quite a rotation it gives Markley's estimate, close to but not exactly the nearest rotation (<a href="#x-imperfect">Imperfect rotation matrices</a>). The check is to put
     ${tex('q')} back into eq. (4) and compare with ${tex('C')}.`,
     `За точно завъртане резултатът вече има ${tex('|q| = 1')} до закръгляне; делението на ${tex('|q|')} премахва
-    закръглянето, а за матрица, която не е съвсем завъртане, е минималната поправка (раздел 04). Проверката е
+    закръглянето, а за матрица, която не е съвсем завъртане, дава оценката на Маркли, близка до най-близкото завъртане, но не точно него (<a href="#x-imperfect">„Неточни матрици на завъртане“</a>). Проверката е
     ${tex('q')} да се постави обратно в ур. (4) и да се сравни с ${tex('C')}.`,
   )}
   ${example(
@@ -846,7 +842,7 @@ const VIEWS: [string, () => string][] = [
   ['#method-panels', renderMethodPanels],
 ];
 
-/** Fill sections 01 and 02 and the theory parts of section 04. `afterRender` runs after every render. */
+/** Fill the background and algorithm sections and the theory parts of the experiment. `afterRender` runs after every render. */
 export function mountTheory(afterRender: () => void = () => {}): void {
   for (const [sel, fn] of VIEWS) $(sel).innerHTML = fn();
   wireCalculator();

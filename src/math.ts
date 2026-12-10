@@ -3,8 +3,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
 import './styles/components.css';
-import './styles/extras.css';
-import './styles/structure.css';
+import './styles/sections.css';
 
 import { eulerFromDcm, wrapAngle } from './core/euler';
 import { dcmDistance, yawPitchRoll } from './core/rotation';
@@ -12,8 +11,9 @@ import { selectMax } from './core/selectors';
 import { solveSet } from './core/equations';
 import type { Dcm, EquationSet } from './core/types';
 import { AttitudeView } from './ui/attitude3d';
-import { $, $$, dtex, tex } from './util/dom';
-import { L, applyStatic, getLang, onLangChange, setLang } from './i18n';
+import { $, dtex, tex } from './util/dom';
+import { L, applyStatic, onLangChange } from './i18n';
+import { mountLangToggle, mountThemeToggle } from './ui/chrome';
 import { fmtNum, fmtSci } from './util/format';
 
 /**
@@ -183,11 +183,7 @@ function render(): void {
   update();
 }
 
-function renderLangButton(): void {
-  const bg = getLang() === 'bg';
-  $$('[data-lang-opt]').forEach((el) => el.classList.toggle('is-current', el.dataset.langOpt === getLang()));
-  $('#lang-sr').textContent = bg ? 'Switch to English' : 'Превключи на български';
-  $('#lang-toggle').setAttribute('lang', bg ? 'en' : 'bg');
+function renderTitle(): void {
   document.title = L(
     'Euler angles and gimbal lock · Quaternion Conversion Lab',
     'Ойлерови ъгли и блокиране на кардана · Quaternion Conversion Lab',
@@ -217,25 +213,12 @@ $('#math-body').addEventListener('click', (e) => {
   update(true);
 });
 
-$('#lang-toggle').addEventListener('click', () => setLang(getLang() === 'bg' ? 'en' : 'bg'));
-$('#theme-toggle').addEventListener('click', () => {
-  const root = document.documentElement;
-  const isDark = root.dataset.theme
-    ? root.dataset.theme === 'dark'
-    : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.theme = isDark ? 'light' : 'dark';
-  try {
-    localStorage.setItem('qcl-theme', root.dataset.theme);
-  } catch {
-    /* private mode */
-  }
-  update();
-});
-
 applyStatic();
-renderLangButton();
+mountLangToggle();
+mountThemeToggle(() => update());
+renderTitle();
 render();
 onLangChange(() => {
-  renderLangButton();
+  renderTitle();
   render();
 });

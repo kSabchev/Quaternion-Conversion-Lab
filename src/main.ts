@@ -3,8 +3,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
 import './styles/components.css';
-import './styles/extras.css';
-import './styles/structure.css';
+import './styles/sections.css';
 import './styles/print.css';
 
 import { BenchmarkClient } from './worker/client';
@@ -12,14 +11,15 @@ import type { RunResult } from './worker/protocol';
 import { mountTheory } from './ui/theory';
 import { withCharts } from './ui/chartsLazy';
 import { SWEEP_KS } from './ui/constants';
-import { renderInsights, renderSweepTable, setTableTimeMode, showResultsTable } from './ui/results';
+import { mountLinkedHover, renderInsights, renderSweepTable, setTableTimeMode, showResultsTable } from './ui/results';
+import { mountPresentation } from './ui/present';
 import { connectBatch, mountExplorer, refreshExplorer } from './ui/explorer';
 import { getStability, mountPrecisionToggle, updateStability } from './ui/stability';
 import type { Counts } from './core/batch';
-import type { MethodId } from './core/types';
 import { copyMarkdown, downloadChart, downloadCsv } from './ui/export';
 import { $, $$ } from './util/dom';
-import { L, applyStatic, getLang, onLangChange, setLang } from './i18n';
+import { L, applyStatic, onLangChange } from './i18n';
+import { mountLangToggle, mountThemeToggle } from './ui/chrome';
 import { mountGlossary } from './ui/glossary';
 import { mountQuiz, showQuizResults } from './ui/quiz';
 import { mountLevelFilter, refreshLevelFilter, upgradeStaticExtras } from './ui/extra';
@@ -200,28 +200,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-/* ---------------- results: linked hover between the table and the shares chart ---------------- */
-
-{
-  const table = $('#results-table');
-  let lastKey = '';
-  const hover = (set: number | null, method: MethodId | null) => {
-    const key = `${set}-${method}`;
-    if (key === lastKey) return;
-    lastKey = key;
-    withCharts((c) => c.highlightShares(set, method));
-  };
-  table.addEventListener('pointerover', (e) => {
-    const t = e.target as HTMLElement;
-    const td = t.closest<HTMLElement>('td[data-set]');
-    const row = t.closest<HTMLElement>('tr[data-set-row]');
-    if (td) hover(Number(td.dataset.set), td.dataset.method as MethodId);
-    else if (row) hover(Number(row.dataset.setRow), null);
-    else hover(null, null);
-  });
-  table.addEventListener('pointerleave', () => hover(null, null));
-}
-
 /* ---------------- results: time toggle & export ---------------- */
 
 $$('[data-time]').forEach((btn) =>
@@ -266,89 +244,16 @@ document.addEventListener('click', async (e) => {
 
 /* ---------------- theme ---------------- */
 
-$('#theme-toggle').addEventListener('click', () => {
-  const root = document.documentElement;
-  const isDark = root.dataset.theme
-    ? root.dataset.theme === 'dark'
-    : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.theme = isDark ? 'light' : 'dark';
-  try {
-    localStorage.setItem('qcl-theme', root.dataset.theme);
-  } catch {
-    /* private mode */
-  }
-  withCharts((c) => c.redrawAll());
-});
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => withCharts((c) => c.redrawAll()));
+mountThemeToggle(() => withCharts((c) => c.redrawAll()));
 
 /* ---------------- presentation mode ---------------- */
 
-const sections = () => $$('main > section.slide');
-
-function togglePresent(force?: boolean): void {
-  const on = document.body.classList.toggle('present', force);
-  $('#present-toggle').setAttribute('aria-pressed', String(on));
-  // Each slide fills exactly the space below the top bar, and scrolling to a slide lands just under the bar.
-  const root = document.documentElement;
-  const bar = Math.ceil($('.topbar').getBoundingClientRect().height);
-  root.style.setProperty('--topbar-h', `${bar}px`);
-  root.style.scrollPaddingTop = on ? `${bar}px` : '';
-  requestAnimationFrame(() => withCharts((c) => c.redrawAll()));
-}
-
-function currentSectionIndex(): number {
-  const list = sections();
-  const mid = window.innerHeight * 0.35;
-  let idx = 0;
-  list.forEach((s, i) => {
-    if (s.getBoundingClientRect().top <= mid) idx = i;
-  });
-  return idx;
-}
-
-$('#present-toggle').addEventListener('click', () => togglePresent());
-
-document.addEventListener('keydown', (e) => {
-  const tag = (e.target as HTMLElement).tagName;
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'p' || e.key === 'P') {
-    togglePresent();
-    return;
-  }
-  if (!document.body.classList.contains('present')) return;
-  const list = sections();
-  const i = currentSectionIndex();
-  const rect = list[i].getBoundingClientRect();
-  const header = $('.topbar').getBoundingClientRect().height;
-  const page = window.innerHeight - header - 48; // one screen, with a little overlap for context
-  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
-    e.preventDefault();
-    // A section taller than the screen is paged through before moving to the next one.
-    const below = rect.bottom - window.innerHeight;
-    if (below > 8) window.scrollBy({ top: Math.min(page, below) });
-    else list[Math.min(list.length - 1, i + 1)].scrollIntoView({ block: 'start' });
-  } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
-    e.preventDefault();
-    const above = header - rect.top;
-    if (above > 8) window.scrollBy({ top: -Math.min(page, above) });
-    else list[Math.max(0, i - 1)].scrollIntoView({ block: 'start' });
-  } else if (e.key === 'Escape') {
-    togglePresent(false);
-  }
-});
+mountPresentation();
 
 /* ---------------- language ---------------- */
 
-function renderLangButton(): void {
-  const bg = getLang() === 'bg';
-  $$('[data-lang-opt]').forEach((el) => el.classList.toggle('is-current', el.dataset.langOpt === getLang()));
-  $('#lang-sr').textContent = bg ? 'Switch to English' : 'Превключи на български';
-  $('#lang-toggle').setAttribute('lang', bg ? 'en' : 'bg');
-}
-
-$('#lang-toggle').addEventListener('click', () => setLang(getLang() === 'bg' ? 'en' : 'bg'));
+mountLangToggle();
 onLangChange(() => {
-  renderLangButton();
   if (progressLabel && !$('#progress').hidden) $('#progress-label').textContent = progressLabel();
   refreshLevelFilter();
   checkStale();
@@ -359,7 +264,6 @@ onLangChange(() => {
 
 upgradeStaticExtras();
 applyStatic();
-renderLangButton();
 mountGlossary();
 mountQuiz();
 mountTheory();
@@ -374,6 +278,7 @@ mountFindings(currentK);
 mountNav();
 mountCopy();
 mountSortable();
+mountLinkedHover();
 {
   const link = buildLink();
   const stamp = () =>

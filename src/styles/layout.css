@@ -1,3 +1,5 @@
+/* Page frame: top bar, sections, hero, grids, contents, phone menu, footer, presentation mode. */
+
 /* ---------- top bar ---------- */
 .topbar {
   position: sticky;
@@ -57,6 +59,125 @@
 .topbar__actions {
   display: flex;
   gap: 0.35rem;
+}
+
+/* ---------- top links ---------- */
+.topnav {
+  overflow: visible;
+  align-items: center;
+}
+.topnav > a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.topnav > a:hover {
+  color: var(--text-primary);
+  background: var(--surface-2);
+}
+.topnav > a.is-active {
+  color: var(--text-primary);
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* ---------- reading-level menu in the top bar ---------- */
+.level-menu {
+  position: relative;
+}
+.level-menu > summary {
+  list-style: none;
+}
+.level-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.level-menu[open] > summary {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.guide {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 60;
+  width: min(24rem, calc(100vw - 1.5rem));
+  padding: 0.9rem 1rem 1rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.guide__title {
+  margin: 0 0 0.25rem;
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+.guide:empty {
+  display: none;
+}
+.guide__text {
+  margin: 0 0 0.6rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+.guide__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.guide__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.guide__chip:hover {
+  border-color: var(--border-strong);
+}
+.guide__chip[aria-pressed='false'] {
+  background: transparent;
+  border-style: dashed;
+}
+.guide__chip[aria-pressed='false'] .lvl {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.guide__chip[aria-pressed='false'] .guide__count {
+  text-decoration: line-through;
+}
+.guide__count {
+  font-variant-numeric: tabular-nums;
+  min-width: 1ch;
+}
+.guide__sep {
+  width: 1px;
+  height: 1.2rem;
+  background: var(--border-strong);
+  margin: 0 0.3rem;
+}
+.guide__link {
+  border: 0;
+  background: none;
+  padding: 0.2rem 0.35rem;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.guide__link:hover {
+  background: var(--surface-2);
 }
 
 /* ---------- sections ---------- */
@@ -124,29 +245,25 @@ main {
   flex-wrap: wrap;
   margin: 2rem 0 2.25rem;
 }
-.hero__methods {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
+/* ---------- hero ---------- */
+.hero h1 {
+  margin-bottom: 0.6rem;
 }
-.hero__methods li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.hero__sub {
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  color: var(--text-secondary);
+  max-width: 52ch;
+  margin-bottom: 1.6rem;
+}
+.hero__actions {
+  margin: 1.5rem 0 1.25rem;
+}
+/* ---------- hero introduction ---------- */
+.hero__intro .lede + .lede {
+  color: var(--text-secondary);
 }
 
 /* ---------- grids ---------- */
-.grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-top: 1.25rem;
-}
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -166,7 +283,6 @@ main {
   }
 }
 @media (max-width: 760px) {
-  .grid-2,
   .grid-4 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -185,6 +301,177 @@ main {
   .slide {
     padding: 3rem 0 2rem;
   }
+}
+
+/* ---------- phone section menu ---------- */
+.mobile-nav {
+  display: none;
+  position: relative;
+  margin-left: auto;
+}
+.mobile-nav > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: var(--surface-1);
+}
+.mobile-nav > summary::-webkit-details-marker {
+  display: none;
+}
+.mobile-nav > summary::after {
+  content: '';
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-3px);
+}
+.mobile-nav nav {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  min-width: 14rem;
+  max-height: calc(100vh - 5rem);
+  overflow-y: auto;
+  display: grid;
+  padding: 0.35rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.mobile-nav a {
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.mobile-nav a:hover {
+  background: var(--surface-2);
+}
+.mobile-nav a.is-active {
+  background: var(--accent-soft);
+}
+@media (max-width: 760px) {
+  .mobile-nav {
+    display: block;
+  }
+  .mobile-nav ~ .topbar__actions {
+    margin-left: 0.5rem;
+  }
+}
+body.present .mobile-nav,
+body.present .level-menu {
+  display: none;
+}
+
+/* ---------- phone: run button on the first screen, formulas that fit ---------- */
+.mobile-nav > summary {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .hero {
+    padding: 1.75rem 0 2.5rem;
+  }
+  .eyebrow {
+    font-size: 0.72rem;
+    margin-bottom: 0.6rem;
+  }
+  .hero h1 {
+    font-size: 2.05rem;
+  }
+  .hero .lede {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .katex-display {
+    font-size: 0.86em;
+  }
+}
+
+/* ---------- floating contents ---------- */
+.toc {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+}
+.toc__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.toc__btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.toc__panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: min(70vh, 34rem);
+  overflow-y: auto;
+  padding: 0.5rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.toc__panel[hidden] {
+  display: none;
+}
+.toc__panel ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc__panel a {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.toc__l1 a {
+  font-weight: 650;
+  margin-top: 0.25rem;
+}
+.toc__l2 a {
+  padding-left: 1.4rem;
+  color: var(--text-secondary);
+}
+.toc__panel a:hover {
+  background: var(--surface-2);
+}
+.toc__panel a.is-active {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+body.present .toc {
+  display: none;
 }
 
 /* ---------- footer ---------- */
@@ -219,6 +506,7 @@ body.present .slide,
 body.present .hero {
   padding: 1.25rem 0;
 }
+
 /* Tighter spacing so a slide fits 1280×720 also with wider fonts (e.g. Noto Sans on Linux). */
 body.present .section-head {
   margin-bottom: 1rem;
@@ -227,6 +515,7 @@ body.present .slide .prose,
 body.present .slide .card {
   line-height: 1.55;
 }
+
 /* Projector heights (720–800 px): slightly smaller text, so a slide fits one screen even with a wide
    fallback font such as DejaVu Sans, the Linux default. */
 @media (max-height: 800px) {
@@ -255,4 +544,27 @@ body.present .slide {
 }
 body.present .footer {
   display: none;
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 440px) {
+  /* presentation mode is for projectors; on a phone its button only crowds the bar */
+  #present-toggle {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .toc__btn span {
+    display: none;
+  }
+  .toc__btn {
+    padding: 0.55rem;
+  }
+}
+
+/* Narrow phones: the GitHub link stays in the footer so the top bar fits. */
+@media (max-width: 440px) {
+  .icon-btn.topbar__github {
+    display: none;
+  }
 }

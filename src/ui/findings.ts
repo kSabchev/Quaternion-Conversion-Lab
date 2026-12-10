@@ -6,8 +6,7 @@ import { L, onLangChange } from '../i18n';
 import { fmtNum, fmtPct } from '../util/format';
 import { methodLabel } from './results';
 
-/**
- * The comparison table at the end of section 02 and the whole of section 05. Both start from theory and fill in
+/** * The comparison table at the end of Conversion algorithms, and the whole of Conclusions. Both start from theory and fill in
  * the simulated and measured values after a run.
  */
 
@@ -137,8 +136,8 @@ function findingsHtml(): string {
     );
   } else {
     speed = L(
-      '<strong>Speed depends on the machine.</strong> Run the experiment in section 04 to time the three rules on this device.',
-      '<strong>Скоростта зависи от машината.</strong> Пуснете експеримента в раздел 04, за да измерите трите правила на това устройство.',
+      '<strong>Speed depends on the machine.</strong> <a href="#x-run">Run the experiment</a> to time the three rules on this device.',
+      '<strong>Скоростта зависи от машината.</strong> <a href="#x-run">Пуснете експеримента</a>, за да измерите трите правила на това устройство.',
     );
   }
   const n1 = r ? r.methods.norm.counts[1] / r.n : null;
