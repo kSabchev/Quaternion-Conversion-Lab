@@ -23,7 +23,7 @@ import { L, applyStatic, onLangChange } from './i18n';
 import { mountLangToggle, mountThemeToggle } from './ui/chrome';
 import { mountGlossary } from './ui/glossary';
 import { mountQuiz, showQuizResults } from './ui/quiz';
-import { mountLevelFilter, refreshLevelFilter, upgradeStaticExtras } from './ui/extra';
+import { mountLevelFilter, mountPanelLinks, refreshLevelFilter, upgradeStaticExtras } from './ui/extra';
 import { mountSlew } from './ui/slew';
 import { mountNoisy, refreshNoisy } from './ui/noisy';
 import { BUILD, buildLink } from './build-info';
@@ -292,6 +292,7 @@ mountLinkedHover();
 }
 mountSlew();
 mountLevelFilter();
+mountPanelLinks();
 
 // A chart inside a panel that was closed has no size yet: redraw when a panel opens.
 document.addEventListener(

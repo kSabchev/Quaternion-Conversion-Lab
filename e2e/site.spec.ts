@@ -91,8 +91,8 @@ test('converter presets show the documented tie-breaking', async ({ page }) => {
   expect(await sets()).toEqual(['1', '2', '1']); // max, Shepperd, norm
   await page.locator('[data-preset="diag120"]').click();
   expect(await sets()).toEqual(['1', '4', '1']);
-  await page.locator('[data-preset="z180"]').click();
-  expect(await sets()).toEqual(['4', '4', '4']);
+  await page.locator('[data-preset="x180"]').click();
+  expect(await sets()).toEqual(['2', '2', '2']);
   await page.locator('[data-preset="weak"]').click();
   expect(await sets()).toEqual(['2', '2', '1']);
 });
@@ -206,10 +206,10 @@ test('language switch keeps the reader in place', async ({ page }) => {
   // a heading in the middle of a section that is re-rendered on a switch, with text of different length above it
   // dispatched, not clicked: Playwright's click scrolls the sticky top bar "into view" first, which a reader's click does not
   const toggle = page.locator('#lang-toggle');
-  const y = async () => (await page.locator('#a-same').boundingBox())!.y;
+  const y = async () => (await page.locator('#a-rules').boundingBox())!.y;
   // wait until the page has settled (charts and studies below fill in after load), then measure
   await page.waitForLoadState('networkidle');
-  await page.locator('#a-same').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.locator('#a-rules').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   let before = await y();
   await expect
     .poll(async () => {
@@ -220,11 +220,11 @@ test('language switch keeps the reader in place', async ({ page }) => {
     })
     .toBe(true);
   await toggle.dispatchEvent('click');
-  await expect(page.locator('#a-same')).toContainText('опорен компонент');
-  await expect.poll(async () => Math.abs((await page.locator('#a-same').boundingBox())!.y - before)).toBeLessThan(2);
+  await expect(page.locator('#a-rules')).toContainText('Три правила');
+  await expect.poll(async () => Math.abs((await page.locator('#a-rules').boundingBox())!.y - before)).toBeLessThan(2);
   await toggle.dispatchEvent('click');
-  await expect(page.locator('#a-same')).toContainText('choose the same pivot');
-  await expect.poll(async () => Math.abs((await page.locator('#a-same').boundingBox())!.y - before)).toBeLessThan(2);
+  await expect(page.locator('#a-rules')).toContainText('Three rules');
+  await expect.poll(async () => Math.abs((await page.locator('#a-rules').boundingBox())!.y - before)).toBeLessThan(2);
 });
 
 test('predict-then-run: answers are marked, and the run fills in measured values', async ({ page }) => {
@@ -243,8 +243,8 @@ test('predict-then-run: answers are marked, and the run fills in measured values
 test('the 180° preset: the 3D view explains why set 1 fails', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  await page.locator('[data-preset="z180"]').click();
-  await expect(page.locator('[data-preset="z180"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-preset="x180"]').click();
+  await expect(page.locator('[data-preset="x180"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#attitude-caption')).toContainText('θ = 180.0°');
   await expect(page.locator('#attitude-caption')).toContainText('would divide by (almost) zero');
   // the canvas was drawn
@@ -456,12 +456,18 @@ test('navigation: one top link per section, contents panel and the comparison ta
   await expect(page).toHaveURL(/#x-stability$/);
 
   const comparison = page.locator('#comparison');
-  await expect(comparison).toContainText('Running the experiment adds the measured rows');
+  await expect(comparison).toContainText('Running the experiment adds the measured time');
   await expect(comparison).not.toContainText('fastest here');
   await quickRun(page);
   await expect(comparison).not.toContainText('Running the experiment adds');
   await expect(comparison).toContainText('fastest here');
   expect(errors).toEqual([]);
+  // "→ Why" in the findings opens the folded derivation it points to
+  const why = page.locator('#a-same');
+  await expect(why).not.toHaveAttribute('open', '');
+  await page.locator('.findings__see[href="#a-same"]').click();
+  await expect(why).toHaveAttribute('open', '');
+  await expect(why).toBeInViewport();
 });
 
 test('noisy-matrix table sorts by column and equations copy their LaTeX', async ({ page, context, browserName }) => {
@@ -488,7 +494,7 @@ test('converter: always starting from q4 fails at 180° and drifts near it; the 
   const errors = watchErrors(page);
   await page.goto('/');
   // exactly half a turn: set 1 divides by zero, and the right-hand view has nothing to draw
-  await page.locator('[data-preset="z180"]').click();
+  await page.locator('[data-preset="x180"]').click();
   await page.locator('[data-conv-method="naive"]').click();
   await expect(page.locator('#conv-result')).toContainText('divide by zero');
   await expect(page.locator('#attitude-q')).toBeHidden();
@@ -587,8 +593,17 @@ test('hero demo: near half a turn the obvious method loses accuracy, at 180° it
 
 test('converter: opens on half a turn and states the error in plain words', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('[data-preset="z180"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#steps-body .chip')).toContainText('Equation set 4');
+  await expect(page.locator('[data-preset="x180"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#steps-body .chip')).toContainText('Equation set 2');
+  // the axis-and-angle control shows the same rotation as the matrix
+  await expect(page.locator('#axang-axis')).toHaveValue('x');
+  await expect(page.locator('#axang-out')).toHaveText('180°');
+  await page.locator('[data-preset="diag120"]').click();
+  await expect(page.locator('#axang-axis')).toHaveValue('diag');
+  await expect(page.locator('#axang-out')).toHaveText('120°');
+  await page.locator('[data-preset="spacecraft"]').click();
+  await expect(page.locator('#axang-axis')).toHaveValue('random');
+  await page.locator('[data-preset="x180"]').click();
   await expect(page.locator('.conv-plain')).toContainText('In plain words: the converted attitude is');
   await page.locator('[data-conv-method="naive"]').click();
   await expect(page.locator('#conv-result .bad')).toContainText('divide by zero');

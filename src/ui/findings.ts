@@ -33,7 +33,6 @@ const row = (label: string, src: Source[], cells: string[]) =>
 function comparisonTable(): string {
   const r = lastRun;
   const k = r?.k ?? getK();
-  const p1 = normConstraintShares(Math.min(k, 1))[0];
   const times = r ? METHODS.map((m) => nsPer(r, m)) : null;
   const fastest = times ? Math.min(...times) : 0;
 
@@ -41,23 +40,14 @@ function comparisonTable(): string {
   <div class="table-wrap">
   <table class="data data--text comparison">
     <caption>${L(
-      'The three rules side by side. Each row says where its numbers come from: derived (theory), counted on random rotations (simulation) or timed on this device (measured).',
-      'Трите правила едно до друго. Всеки ред казва откъде идват числата му: изведени (теория), преброени върху случайни завъртания (симулация) или измерени на това устройство (измерено).',
-    )}${r ? '' : L(' Running the experiment adds the measured rows.', ' Пускането на експеримента добавя измерените редове.')}</caption>
+      'What the findings above do not already say: the cost of each rule, its weakest pivot, its speed here and where it fits. The Source column says where each row comes from.',
+      'Това, което изводите по-горе не казват: цената на всяко правило, най-слабият му опорен компонент, скоростта му тук и къде е подходящо. Колоната „Източник“ казва откъде идва всеки ред.',
+    )}${r ? '' : L(' Running the experiment adds the measured time.', ' Пускането на експеримента добавя измереното време.')}</caption>
     <thead><tr><th scope="col">${L('Criterion', 'Критерий')}</th><th scope="col">${L('Source', 'Източник')}</th>${METHODS.map(
       (m) =>
         `<th scope="col"><span class="th-inner"><span class="swatch" data-method="${m}"></span>${methodLabel(m)}${m === 'norm' ? `, k = ${k}` : ''}</span></th>`,
     ).join('')}</tr></thead>
     <tbody>
-      ${row(
-        L('How it decides', 'Как решава'),
-        ['theory'],
-        [
-          L('largest of the four terms 4q²', 'най-големият от четирите члена 4q²'),
-          L('comparisons of diagonal elements', 'сравнения на диагонални елементи'),
-          L('first term above k', 'първият член над k'),
-        ],
-      )}
       ${row(
         L('Tests per matrix', 'Проверки на матрица'),
         ['theory'],
@@ -74,29 +64,6 @@ function comparisonTable(): string {
         L('Smallest possible pivot', 'Най-малък възможен опорен компонент'),
         ['theory'],
         ['0.5', '0.5', `${fmtNum(Math.sqrt(k) / 2, 3)} (${tex('\\sqrt{k}/2')})`],
-      )}
-      ${row(
-        L(`Picks ${tex('q_4')} first`, `Избира първо ${tex('q_4')}`),
-        r ? ['theory', 'sim'] : ['theory'],
-        [0.25, 0.25, p1].map(
-          (p, i) =>
-            fmtPct(p) +
-            (r
-              ? ` <span class="muted">(${fmtPct(r.methods[METHODS[i]].counts[1] / r.n)} ${L('counted', 'преброено')})</span>`
-              : ''),
-        ),
-      )}
-      ${row(
-        L('Error on exact rotations', 'Грешка при точни завъртания'),
-        ['sim'],
-        [
-          L('machine precision', 'машинна точност'),
-          L('machine precision', 'машинна точност'),
-          L(
-            'machine precision, up to about 16× the best case',
-            'машинна точност, до около 16 пъти над най-добрия случай',
-          ),
-        ],
       )}
       ${row(
         L('Noisy matrices', 'Матрици с шум'),
@@ -221,7 +188,7 @@ function findingsHtml(): string {
     )}</li>
     <li>${L(
       'Everything runs in double precision except the single-precision curves of the accuracy chart, which emulate float32 with Math.fround.',
-      'Всичко се изчислява с двойна точност освен кривите с единична точност на графиката за точността, които емулират float32 с Math.fround.',
+      'Всичко се изчислява с двойна точност освен кривите с единична точност на графиката на точността, които емулират float32 с Math.fround.',
     )}</li>
   </ul>
 

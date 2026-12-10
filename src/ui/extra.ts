@@ -76,6 +76,31 @@ export function upgradeStaticExtras(root: ParentNode = document): void {
   });
 }
 
+/**
+ * Open the panels around a link's target, so "→ Why" and similar links land on readable text. A panel hidden by the
+ * reading-level filter is shown for that one visit (is-asked).
+ */
+function revealTarget(id: string): void {
+  const target = id ? document.getElementById(id) : null;
+  if (!target) return;
+  for (let d = target.closest('details.extra'); d; d = d.parentElement?.closest('details.extra') ?? null) {
+    (d as HTMLDetailsElement).open = true;
+    d.classList.add('is-asked');
+  }
+}
+
+/** Links within the page, and an address that names a panel, open it. */
+export function mountPanelLinks(): void {
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (a) revealTarget(decodeURIComponent(a.hash.slice(1)));
+  });
+  window.addEventListener('hashchange', revealFromHash);
+  revealFromHash();
+}
+
+const revealFromHash = () => revealTarget(decodeURIComponent(location.hash.slice(1)));
+
 /* ------------------------------ filter ------------------------------ */
 
 const KEY = 'qcl-levels2';

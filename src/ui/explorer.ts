@@ -71,15 +71,15 @@ const PRESETS: Preset[] = [
     },
   },
   {
-    id: 'z180',
-    label: () => L('180° about z', '180° около z'),
+    id: 'x180',
+    label: () => L('180° about x', '180° около x'),
     note: () =>
       L(
-        'q₄ = cos 90° = 0, so set 1 would divide by zero: choose “Always q₄ first” above to see it fail. All three rules avoid it and pick set 4 (q₃ = 1).',
-        'q₄ = cos 90° = 0, така че набор 1 би делил на нула: изберете „Винаги първо q₄“ по-горе, за да видите провала. И трите правила го избягват и избират набор 4 (q₃ = 1).',
+        'The running example of the algorithms section. q₄ = cos 90° = 0, so set 1 would divide by zero: choose “Always q₄ first” above to see it fail. All three rules avoid it and pick set 2 (q₁ = 1).',
+        'Примерът от раздела с алгоритмите. q₄ = cos 90° = 0, така че набор 1 би делил на нула: изберете „Винаги първо q₄“ по-горе, за да видите провала. И трите правила го избягват и избират набор 2 (q₁ = 1).',
       ),
     make: () => {
-      const q = axisAngleToQuat([0, 0, 1], 180 * deg);
+      const q = axisAngleToQuat([1, 0, 0], 180 * deg);
       return { dcm: snap(quatToDcm(q)), q };
     },
   },
@@ -154,7 +154,7 @@ let viewQ: AttitudeView | null = null;
 
 /** The converter opens on half a turn about z: q₄ = 0, the case the selection rules exist for. */
 let current: { dcm: Dcm; q: Quat | null } = PRESETS[2].make();
-let activePreset = 'z180';
+let activePreset = 'x180';
 let getK: () => number = () => 0.25;
 /** The converter also offers the naive approach, always equation set 1, to show what the rules prevent. */
 type ConvMethod = MethodId | 'naive';
@@ -680,6 +680,36 @@ function update(animate = false): void {
   renderSteps(m, k);
 }
 
+/**
+ * Show the current attitude in the axis-and-angle control, so it never contradicts the matrix: a named axis when the
+ * rotation axis is x, y, z or (1, 1, 1), otherwise the "random" entry set to that axis. The angle is in [0°, 180°].
+ */
+function syncAxisAngle(): void {
+  const q = current.q ?? solveSet(selectMax(current.dcm[0], current.dcm[4], current.dcm[8]), current.dcm);
+  const n = Math.hypot(q[0], q[1], q[2], q[3]);
+  const s = q[3] < 0 ? -1 / n : 1 / n; // q and -q are the same rotation; take q4 >= 0
+  const theta = (2 * Math.acos(Math.min(1, q[3] * s))) / deg;
+  const v: V3 = [q[0] * s, q[1] * s, q[2] * s];
+  const len = Math.hypot(...v);
+  const axisSelect = $('#axang-axis') as HTMLSelectElement;
+  if (len > 1e-12) {
+    const u = v.map((x) => x / len) as V3;
+    const named = AXES.slice(0, 4).find((a) => {
+      const w = a.v();
+      const wl = Math.hypot(...w);
+      return w.every((x, i) => Math.abs(x / wl - u[i]) < 1e-9);
+    });
+    if (named) axisSelect.value = named.id;
+    else {
+      randomAxis = u;
+      axisSelect.value = 'random';
+    }
+  }
+  ($('#axang-angle') as HTMLInputElement).value = String(Math.round(theta));
+  const shown = Math.abs(theta - Math.round(theta)) < 1e-6 ? String(Math.round(theta)) : theta.toFixed(6);
+  $('#axang-out').textContent = `${shown}°`;
+}
+
 function matchesCurrent(m: Dcm): boolean {
   return dcmDistance(m, current.dcm) < 5e-7;
 }
@@ -695,6 +725,7 @@ async function applyPreset(id: string): Promise<void> {
   $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === id)));
   setNote(p.note);
   writeMatrix(current.dcm);
+  syncAxisAngle();
   update(true);
 }
 

@@ -11,7 +11,7 @@ import { extra } from './extra';
 
 /** Keep the speed panel open across re-renders (language switch, new run). */
 const speedOpen = () => (document.getElementById('speed-panel') as HTMLDetailsElement | null)?.open ?? false;
-import { fmtInt, fmtMs, fmtPct, fmtSci, fmtSeconds } from '../util/format';
+import { fmtInt, fmtMs, fmtPct, fmtSci } from '../util/format';
 
 const SET_ROWS = [
   { set: 1, pivot: 'q_4' },
@@ -83,14 +83,14 @@ export function renderTable(r: RunResult): string {
       ${rows}
       ${errorRow}
       <tr class="row-time">
-        <th scope="row">${L('Calculation time [s]', 'Време за изчисление [s]')}<span class="sub">${
+        <th scope="row">${L('Calculation time [ms]', 'Време за изчисление [ms]')}<span class="sub">${
           timeMode === 'convert'
             ? L('choose the set and solve q', 'избор на набор и решаване за q')
             : L('choose the set and count it', 'избор на набор и преброяване')
         }, ${L(`all N matrices, ${term('median', 'median')} of ${r.reps}; excludes generating the matrices`, `всички N матрици, ${term('median', 'медиана')} от ${r.reps}; без генерирането на матриците`)}</span></th>
         ${METHODS.map((m) => {
           const s = r.methods[m][key];
-          return `<td>${fmtSeconds(s.median)}<span class="sub">${fmtMs(s.min)}–${fmtMs(s.max)} ms</span></td>`;
+          return `<td>${fmtMs(s.median)}<span class="sub">${fmtMs(s.min)}–${fmtMs(s.max)}</span></td>`;
         }).join('')}
       </tr>
     </tbody>
@@ -107,8 +107,8 @@ function renderFootnote(r: RunResult): string {
       `N = ${fmtInt(r.n)} случайни завъртания · начално число ${r.seed} · дял от 25 % е известен с точност ±${fmtPct(ci25, 3)} (95 %), така че малките разлики между колоните с 25 % са шум`,
     ),
     L(
-      `Times: median of ${r.reps} repetitions after a warm-up (range below) · generation ${fmtSeconds(r.generateMs)} s · ${ua} · ${new Date(r.finishedAt).toLocaleString()}`,
-      `Времена: медиана от ${r.reps} повторения след загряване (обхватът е под нея) · генериране ${fmtSeconds(r.generateMs)} s · ${ua} · ${new Date(r.finishedAt).toLocaleString('bg-BG')}`,
+      `Times: median of ${r.reps} repetitions after a warm-up (range below) · generation ${fmtMs(r.generateMs)} ms · ${ua} · ${new Date(r.finishedAt).toLocaleString()}`,
+      `Времена: медиана от ${r.reps} повторения след загряване (обхватът е под нея) · генериране ${fmtMs(r.generateMs)} ms · ${ua} · ${new Date(r.finishedAt).toLocaleString('bg-BG')}`,
     ),
   ]
     .map((line) => `<span>${escapeHtml(line)}</span>`)
@@ -207,10 +207,10 @@ function renderSummary(r: RunResult): string {
         `<strong>Norm constraint</strong> (k = ${r.k}) picks ${tex('q_4')} first for ${fmtPct(norm1)} of matrices${fastest.m === 'norm' ? ' ' : ''}${speed}`,
         `<strong>Ограничението по норма</strong> (k = ${r.k}) избира първо ${tex('q_4')} за ${fmtPct(norm1)} от матриците${fastest.m === 'norm' ? ' ' : ''}${speed}`,
       )}</span></li>
-    <li><span class="summary__sw"><span class="swatch swatch--naive"></span></span>
+    <li><span class="summary__sw"><span class="swatch" data-method="max"></span><span class="swatch" data-method="shepperd"></span><span class="swatch" data-method="norm"></span></span>
       <span>${L(
-        `<strong>All three</strong> keep the error at machine precision. Always starting from ${tex('q_4')} instead loses accuracy as ${tex('q_4 \\to 0')}: see the accuracy chart under Numerical stability below.`,
-        `<strong>И трите</strong> запазват грешката на нивото на машинната точност. Ако винаги се започва от ${tex('q_4')}, точността се губи при ${tex('q_4 \\to 0')}: вижте графиката за точността в „Числена устойчивост“ по-долу.`,
+        `<strong>All three</strong> keep the error at machine precision. Always starting from ${tex('q_4')} instead loses accuracy as ${tex('q_4 \\to 0')}: see the <a href="#x-stability">accuracy chart</a> below.`,
+        `<strong>И трите</strong> запазват грешката на нивото на машинната точност. Ако винаги се започва от ${tex('q_4')}, точността се губи при ${tex('q_4 \\to 0')}: вижте <a href="#x-stability">графиката на точността</a> по-долу.`,
       )}</span></li>
   </ol>`;
 }

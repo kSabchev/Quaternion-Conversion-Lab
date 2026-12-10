@@ -10,14 +10,6 @@ export const fmtInt = (n: number) => (getLang() === 'bg' ? intFmt.format(n).repl
 
 export const fmtPct = (x: number, digits = 2) => `${(x * 100).toFixed(digits)}\u00a0%`;
 
-/** Milliseconds → seconds with enough digits to be meaningful. */
-export function fmtSeconds(ms: number): string {
-  const s = ms / 1000;
-  if (s >= 1) return s.toFixed(3);
-  if (s >= 0.01) return s.toFixed(4);
-  return s.toFixed(5);
-}
-
 export function fmtMs(ms: number): string {
   if (ms >= 100) return ms.toFixed(0);
   if (ms >= 10) return ms.toFixed(1);

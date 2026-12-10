@@ -282,15 +282,23 @@ export function renderAlgorithms(): string {
   )}
   ${rulesCards()}
   ${colourKey()}
-  <div class="extras-stack">${codePanel()}</div>
+  <div class="extras-stack">${codePanel()}${samePivotPanel()}</div>`;
+}
 
-  ${sub('a-same', '', 'Max value and Shepperd choose the same pivot', 'Максималната стойност и Шепърд избират един и същ опорен компонент')}
-  ${prose(
-    `Shepperd's tests compare diagonal elements, but each comparison is a comparison of two candidates in disguise.
+/** Why Shepperd's comparisons find the largest candidate: a short derivation, folded away. */
+function samePivotPanel(): string {
+  return extra(
+    'advanced',
+    L(
+      'Why max value and Shepperd choose the same pivot',
+      'Защо максималната стойност и Шепърд избират един и същ опорен компонент',
+    ),
+    `${prose(
+      `Shepperd's tests compare diagonal elements, but each comparison is a comparison of two candidates in disguise.
     Subtracting eqs. (6)–(9):`,
-    `Проверките на Шепърд сравняват диагонални елементи, но всяко сравнение всъщност сравнява два кандидата.
+      `Проверките на Шепърд сравняват диагонални елементи, но всяко сравнение всъщност сравнява два кандидата.
     Изваждане на ур. (6)–(9):`,
-  )}
+    )}
   <div class="eq-block">${dtex('\\begin{aligned} 4q_4^2 - 4q_1^2 &= 2(c_{22} + c_{33}) = 2\\,(\\operatorname{Tr} C - c_{11}) \\\\ 4q_1^2 - 4q_2^2 &= 2\\,(c_{11} - c_{22}) \\\\ 4q_2^2 - 4q_3^2 &= 2\\,(c_{22} - c_{33}) \\end{aligned}')}</div>
   ${prose(
     `So "${tex('\\operatorname{Tr} C > c_{11}')}" is exactly "${tex('4q_4^2 > 4q_1^2')}", and so on: Shepperd finds the
@@ -307,7 +315,9 @@ export function renderAlgorithms(): string {
     След избора и трите правила в сайта използват едни и същи уравнения (стъпка 5), така че когато изберат един и същ
     набор, връщат един и същ кватернион. Правилата се различават само по работата, вложена в избора;
     <a href="#r-compare">„Изводи“</a> ги сравнява едно до друго.`,
-  )}`;
+  )}`,
+    { id: 'a-same', meta: `2 ${MIN()}` },
+  );
 }
 
 /** The three selection rules with pseudocode and the real code. */

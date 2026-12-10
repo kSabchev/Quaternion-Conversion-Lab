@@ -31,14 +31,14 @@ export const EXPERIMENT: Record<string, [en: string, bg: string]> = {
   'results.print': ['Print protocol', 'Отпечатай протокол'],
   'results.sharesTitle': ['Which equation set is picked first', 'Кой набор уравнения се избира първи'],
   'results.sharesSub': ['Share of samples, by method', 'Дял от извадката, по метод'],
-  'exp.hStability': ['Numerical stability', 'Числена устойчивост'],
+  'exp.hStability': ['Accuracy', 'Точност'],
   'exp.gStability': [
     'The pivot is half the square root of a sum of diagonal elements, each with a rounding error of about the unit roundoff u (1.1 × 10⁻¹⁶ in double, 6.0 × 10⁻⁸ in single precision). When the sum is small, that error is large compared with it, and the division by 4 × pivot passes it on to the other three components. The curve for "always start from q₄" follows the empirical fit error ≈ c · u / q₄².',
     'Опорният компонент е половината от квадратния корен на сбор от диагонални елементи, всеки с грешка от закръгляне от порядъка на единичната грешка u (1.1 × 10⁻¹⁶ при двойна, 6.0 × 10⁻⁸ при единична точност). Когато сборът е малък, тази грешка е голяма спрямо него, а деленето на 4 × опорния компонент я предава на другите три компонента. Кривата за „винаги започвай от q₄" следва емпиричното напасване грешка ≈ c · u / q₄².',
   ],
   'ins.stabTitle': [
-    'Why the first component matters: accuracy against pivot size',
-    'Защо първият компонент е важен: точност според големината на опорния компонент',
+    'Accuracy chart: error against the size of q₄',
+    'Графика на точността: грешка според големината на q₄',
   ],
   'ins.stabSub': [
     'Rotations with a chosen scalar part q4 and a random axis (400 per point), converted back with each strategy in <span id="stability-prec">double</span> precision',
