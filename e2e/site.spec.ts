@@ -410,7 +410,7 @@ test('navigation: four top links, contents panel and the comparison table after 
   const links = page.locator('.topnav a');
   await expect(links).toHaveText(['Learn', 'Convert', 'Experiment', 'Findings']);
   // the algorithms section belongs to Learn
-  await page.locator('.hero a[href="#algorithms"]').click();
+  await page.locator('#theory-body a[href="#algorithms"]').click();
   await expect(page).toHaveURL(/#algorithms$/);
   await expect(page.locator('.topnav a[data-group="learn"]')).toHaveClass(/is-active/);
   await page.locator('.topnav a[data-group="convert"]').click();
@@ -517,4 +517,37 @@ test('results table and shares chart share the hover', async ({ page }) => {
   await page.locator('#theory-title').hover();
   await expect(page.locator('#results-table td.is-linked')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('hero demo: near half a turn the obvious method loses accuracy, at 180° it divides by zero', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const demo = page.locator('#hero-demo');
+  await expect(demo.locator('#demo-out')).toHaveText('170.0°');
+  await expect(demo.locator('.hero-demo__bar.is-first .hero-demo__name')).toHaveText('q₁');
+  await demo.locator('[data-demo-angle="179.9"]').click();
+  await expect(demo.locator('#demo-verdict')).toContainText(/times/);
+  await expect(demo.locator('#demo-naive')).toHaveClass(/bad/);
+  await demo.locator('[data-demo-angle="180"]').click();
+  await expect(demo.locator('#demo-naive')).toContainText('divides by zero');
+  await expect(demo.locator('#demo-safe')).toContainText('off by less than');
+  await demo.locator('[data-demo-angle="90"]').click();
+  await expect(demo.locator('#demo-verdict')).toContainText('at least as large');
+  // the language switch keeps the angle
+  await page.locator('#lang-toggle').click();
+  await expect(demo.locator('#demo-out')).toHaveText('90.0°');
+  await expect(demo.locator('h3')).toContainText('завъртете');
+  expect(errors).toEqual([]);
+});
+
+test('converter: opens on half a turn and states the error in plain words', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-preset="z180"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#steps-body .chip')).toContainText('Equation set 4');
+  await expect(page.locator('.conv-plain')).toContainText('In plain words: the converted attitude is');
+  await page.locator('[data-conv-method="naive"]').click();
+  await expect(page.locator('#conv-result .bad')).toContainText('divide by zero');
+  await page.locator('[data-preset="near180"]').click();
+  await page.locator('#conv-normalize').uncheck();
+  await expect(page.locator('.conv-plain')).toContainText('not a rotation');
 });

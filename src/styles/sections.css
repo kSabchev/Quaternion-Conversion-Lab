@@ -1,5 +1,127 @@
 /* Styles for one part of the page: theory, converter, explorer, experiment, findings, math page. */
 
+/* ---------- hero: the demo ---------- */
+.hero-demo {
+  margin: 0;
+  padding: 1rem 1.25rem 0.9rem;
+}
+.hero-demo h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  margin: 0;
+}
+.hero-demo__view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 1rem;
+  align-items: center;
+}
+.hero-demo__canvas {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+.hero-demo__bar {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) 2.8rem;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+}
+.hero-demo__track {
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.hero-demo__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sw);
+  transition: width 0.08s linear;
+}
+.hero-demo__tag {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--good-ink);
+}
+.hero-demo__bar.is-first .hero-demo__name {
+  font-weight: 700;
+}
+.hero-demo__hint,
+.hero-demo__foot {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin: 0.35rem 0 0;
+}
+.hero-demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.hero-demo__row output {
+  font-family: var(--font-mono);
+  font-weight: 650;
+}
+.hero-demo__jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.hero-demo__jumps .btn {
+  padding: 0.2rem 0.55rem;
+}
+.hero-demo__range {
+  width: 100%;
+  margin: 0.4rem 0 0.6rem;
+}
+/* on a projector the hero keeps the demo's readouts and drops the small print, the slide label and some height */
+body.present .hero-demo__hint,
+body.present .hero-demo__foot,
+body.present .hero .eyebrow {
+  display: none;
+}
+body.present .hero-demo__canvas {
+  height: 120px;
+}
+body.present .hero__sub {
+  margin-bottom: 1rem;
+}
+.hero-demo__out {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.2rem 0.9rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.hero-demo__out dt {
+  color: var(--text-secondary);
+}
+.hero-demo__out dd {
+  margin: 0;
+  font-weight: 650;
+}
+.hero-demo__verdict {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+@media (max-width: 440px) {
+  .hero-demo__view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-demo__fill {
+    transition: none;
+  }
+}
+
 /* ---------- theory ---------- */
 /* Background and algorithms read as one column: text, equation boxes and panels share its width.
    Only the grids of equation sets and rule cards use the full width. */
@@ -352,8 +474,12 @@ pre.code {
   gap: 1.25rem;
   margin-top: 1.25rem;
 }
-.converter .attitude {
-  grid-column: 1 / -1;
+.conv-plain {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+}
+.conv-set {
+  margin: 0 0 0.5rem;
 }
 .converter .card + .card {
   margin-top: 0;
@@ -475,10 +601,10 @@ pre.code {
 
 /* ---------- converter: how the selected rule chose ---------- */
 .conv-steps {
-  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
+  align-content: start;
 }
 .conv-steps h3 {
   margin-bottom: 0.5rem;
@@ -488,11 +614,6 @@ pre.code {
 }
 .conv-steps .steps {
   margin-top: 0;
-}
-@media (max-width: 760px) {
-  .conv-steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* one 3D view while the converted attitude matches; the second appears when they differ */

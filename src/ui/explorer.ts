@@ -20,6 +20,7 @@ import { L, onLangChange } from '../i18n';
 import { methodLabel } from './results';
 import { fmtNum, fmtSci } from '../util/format';
 import { COPY_ICON, conventionChip } from './theory';
+import { plainAngle } from './plain';
 
 /**
  * Section 03: the converter. One matrix, converted with the selected rule; the steps card shows how that rule chose
@@ -151,8 +152,9 @@ const PRESETS: Preset[] = [
 let view: AttitudeView | null = null;
 let viewQ: AttitudeView | null = null;
 
-let current: { dcm: Dcm; q: Quat | null } = PRESETS[0].make();
-let activePreset = 'identity';
+/** The converter opens on half a turn about z: q₄ = 0, the case the selection rules exist for. */
+let current: { dcm: Dcm; q: Quat | null } = PRESETS[2].make();
+let activePreset = 'z180';
 let getK: () => number = () => 0.25;
 /** The converter also offers the naive approach, always equation set 1, to show what the rules prevent. */
 type ConvMethod = MethodId | 'naive';
@@ -268,6 +270,27 @@ function converterShell(): string {
       <div class="validity" id="matrix-meta" aria-live="polite"></div>
       <div class="note preset-note"><span class="note__icon">i</span><p id="preset-note"></p></div>
     </div>
+    <figure class="card attitude">
+      <div class="card__head">
+        <figcaption><h3 data-ex="view3d"></h3></figcaption>
+        <button type="button" class="btn btn--small btn--ghost" id="attitude-replay" data-ex="replay"></button>
+      </div>
+      <div class="attitude__pair" id="attitude-pair">
+        <div class="attitude__pane">
+          <p class="attitude__title" data-ex="viewC"></p>
+          <canvas id="attitude" class="attitude__canvas" role="img" data-ex-label="canvas"></canvas>
+          <p class="attitude__caption" id="attitude-caption"></p>
+        </div>
+        <div class="attitude__pane" id="attitude-q-pane">
+          <p class="attitude__title" data-ex="viewQ"></p>
+          <canvas id="attitude-q" class="attitude__canvas" role="img" data-ex-label="canvasQ"></canvas>
+          <div class="attitude__empty" id="attitude-q-empty" hidden></div>
+          <p class="attitude__caption" id="attitude-q-caption"></p>
+        </div>
+      </div>
+      <p class="attitude__agree" id="attitude-agree" hidden></p>
+      <p class="muted attitude__legend" data-ex="legend"></p>
+    </figure>
     <div class="card conv-output">
       <div class="card__head">
         <h3 data-ex="outTitle"></h3>
@@ -293,27 +316,6 @@ function converterShell(): string {
         <div id="steps-body"></div>
       </div>
     </div>
-    <figure class="card attitude">
-      <div class="card__head">
-        <figcaption><h3 data-ex="view3d"></h3></figcaption>
-        <button type="button" class="btn btn--small btn--ghost" id="attitude-replay" data-ex="replay"></button>
-      </div>
-      <div class="attitude__pair" id="attitude-pair">
-        <div class="attitude__pane">
-          <p class="attitude__title" data-ex="viewC"></p>
-          <canvas id="attitude" class="attitude__canvas" role="img" data-ex-label="canvas"></canvas>
-          <p class="attitude__caption" id="attitude-caption"></p>
-        </div>
-        <div class="attitude__pane" id="attitude-q-pane">
-          <p class="attitude__title" data-ex="viewQ"></p>
-          <canvas id="attitude-q" class="attitude__canvas" role="img" data-ex-label="canvasQ"></canvas>
-          <div class="attitude__empty" id="attitude-q-empty" hidden></div>
-          <p class="attitude__caption" id="attitude-q-caption"></p>
-        </div>
-      </div>
-      <p class="attitude__agree" id="attitude-agree" hidden></p>
-      <p class="muted attitude__legend" data-ex="legend"></p>
-    </figure>
   </div>`;
 }
 
@@ -545,6 +547,19 @@ function renderConversion(m: Dcm): Quat | null {
   const q = (normalise ? raw.map((v) => v / n) : raw) as unknown as Quat;
   const back = quatToDcm(q);
   const names = ['q₁ (x)', 'q₂ (y)', 'q₃ (z)', 'q₄ (w)'];
+  // The error in words: against the true q when the matrix came from one, else against the max-value result.
+  const ref = current.q && m === current.dcm ? current.q : solveSet(selectMax(m[0], m[4], m[8]), m);
+  const err = attitudeAngle(q, ref);
+  const plainBad = Math.abs(n - 1) > 1e-6 && !normalise;
+  const plain = plainBad
+    ? L(
+        `|q| = ${fmtNum(n, 4)}, not 1: this is not a rotation, so the rebuilt matrix stretches or shrinks the body.`,
+        `|q| = ${fmtNum(n, 4)}, а не 1: това не е завъртане, така че възстановената матрица разтяга или свива тялото.`,
+      )
+    : L(
+        `In plain words: the converted attitude is ${plainAngle(err)}.`,
+        `С прости думи: преобразуваната ориентация е с ${plainAngle(err)}.`,
+      );
   const pivot = 0.5 * Math.sqrt(Math.max(t1, 0));
   const kNote =
     convMethod === 'norm'
@@ -557,7 +572,8 @@ function renderConversion(m: Dcm): Quat | null {
         : '';
   $('#conv-result').innerHTML = `
     ${kNote}
-    <p style="margin:0 0 .5rem"><span class="chip"><span class="swatch" data-set="${sel}"></span>${L('Equation set', 'Набор уравнения')} ${sel} · ${L(`${tex(PIVOT[sel])} first`, `първо ${tex(PIVOT[sel])}`)}</span></p>
+    <p class="conv-plain${plainBad ? ' bad' : ''}">${plain}</p>
+    <p class="conv-set"><span class="chip"><span class="swatch" data-set="${sel}"></span>${L('Equation set', 'Набор уравнения')} ${sel} · ${L(`${tex(PIVOT[sel])} first`, `първо ${tex(PIVOT[sel])}`)}</span></p>
     <div class="qvec">
       <table class="qvec__table" id="conv-q" data-copy-text="${q.map((v) => v.toPrecision(17)).join(', ')}">
         <tbody>${q.map((v, i) => `<tr><th scope="row">${names[i]}</th><td>${fmtNum(v, 9)}</td></tr>`).join('')}</tbody>

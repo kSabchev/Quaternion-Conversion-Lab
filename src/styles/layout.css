@@ -254,7 +254,7 @@ main {
 
 /* ---------- hero ---------- */
 .hero {
-  padding: 6rem 0 5rem;
+  padding: 3rem 0 4rem;
 }
 .eyebrow {
   font-size: 0.85rem;
@@ -266,7 +266,7 @@ main {
 }
 .hero h1 {
   font-size: clamp(2.4rem, 6vw, 4.2rem);
-  margin-bottom: 1.4rem;
+  margin-bottom: 0.6rem;
 }
 .lede {
   font-size: 1.2rem;
@@ -281,11 +281,7 @@ main {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin: 2rem 0 2.25rem;
-}
-/* ---------- hero ---------- */
-.hero h1 {
-  margin-bottom: 0.6rem;
+  margin: 1.5rem 0 1.25rem;
 }
 .hero__sub {
   font-size: clamp(1.1rem, 2vw, 1.35rem);
@@ -293,12 +289,21 @@ main {
   max-width: 52ch;
   margin-bottom: 1.6rem;
 }
-.hero__actions {
-  margin: 1.5rem 0 1.25rem;
-}
-/* ---------- hero introduction ---------- */
 .hero__intro .lede + .lede {
   color: var(--text-secondary);
+}
+/* the text on the left, the demo on the right; stacked on narrow screens, text first */
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
 }
 
 /* ---------- grids ---------- */
