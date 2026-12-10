@@ -19,7 +19,7 @@ import { $, $$, escapeHtml, tex } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 import { methodLabel } from './results';
 import { fmtNum, fmtSci } from '../util/format';
-import { COPY_ICON, conventionChip } from './theory';
+import { COPY_ICON, conventionChip } from '../prose/markup';
 import { plainAngle } from './plain';
 
 /**
@@ -408,7 +408,7 @@ function renderBars(m: Dcm, k: number): void {
     <div class="tbar" title="${SET_NAMES[i].replace(/[_^]/g, '')} = ${t.toFixed(6)}">
       <span class="tbar__label"><span class="swatch" data-set="${i + 1}"></span>${tex(SET_NAMES[i])}<span class="eq-num">(${6 + i})</span></span>
       <span class="tbar__track">
-        <span class="tbar__fill" style="display:block;--sw:var(--s${i + 1});width:${Math.max(0, Math.min(100, (t / 4) * 100))}%"></span>
+        <span class="tbar__fill" data-set="${i + 1}" style="width:${Math.max(0, Math.min(100, (t / 4) * 100))}%"></span>
         <span class="tbar__k" style="left:${kPct}%" aria-hidden="true"></span>
       </span>
       <span class="tbar__value">${fmtNum(t, 3)}</span>
@@ -499,7 +499,7 @@ function renderSteps(m: Dcm, k: number): void {
         : `<p class="bad">${L(`No term exceeds k = ${k}. No quaternion is produced.`, `Нито един член не надхвърля k = ${k}. Не се получава кватернион.`)}</p>`;
   } else {
     result = `
-      <p style="margin:0"><span class="chip"><span class="swatch" data-set="${set}"></span>${L('Equation set', 'Набор уравнения')} ${set} · ${L(`${tex(PIVOT[set])} first`, `първо ${tex(PIVOT[set])}`)}</span></p>
+      <p class="trace-set"><span class="chip"><span class="swatch" data-set="${set}"></span>${L('Equation set', 'Набор уравнения')} ${set} · ${L(`${tex(PIVOT[set])} first`, `първо ${tex(PIVOT[set])}`)}</span></p>
       <p class="trace-why">${whyText}</p>
       <div class="trace-solve">${solveSteps(set, m, solveSet(set, m))}</div>`;
   }

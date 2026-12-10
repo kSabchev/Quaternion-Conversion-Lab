@@ -57,13 +57,13 @@ export function renderTable(r: RunResult): string {
   const rows = SET_ROWS.map(
     ({ set, pivot }) => `
     <tr data-set-row="${set}">
-      <th scope="row"><span class="th-inner" style="justify-content:flex-start"><span class="swatch" data-set="${set}"></span><span>${setLabel(set)} (${tex(pivot)})</span></span></th>
+      <th scope="row"><span class="th-inner th-inner--start"><span class="swatch" data-set="${set}"></span><span>${setLabel(set)} (${tex(pivot)})</span></span></th>
       ${METHODS.map((m) => {
         const p = pct(m, set);
         const ci = 1.96 * Math.sqrt((p * (1 - p)) / r.n);
         return `<td data-set="${set}" data-method="${m}" title="${fmtPct(p)} ± ${fmtPct(ci, 3)} (${L(`95 % confidence, ${fmtInt(r.methods[m].counts[set])} of ${fmtInt(r.n)}`, `95 % доверителен интервал, ${fmtInt(r.methods[m].counts[set])} от ${fmtInt(r.n)}`)})" class="${top(m) === set && m === 'norm' ? 'is-top' : ''}">
           <span class="cell-bar"><span>${fmtPct(p)}</span>
-            <span class="cell-bar__track" aria-hidden="true"><span class="cell-bar__fill" style="--sw:var(--m-${m});width:${(p * 100).toFixed(1)}%;display:block"></span></span>
+            <span class="cell-bar__track" aria-hidden="true"><span class="cell-bar__fill" data-method="${m}" style="width:${(p * 100).toFixed(1)}%"></span></span>
           </span></td>`;
       }).join('')}
     </tr>`,
@@ -452,7 +452,7 @@ function renderSpeed(r: RunResult, pSet1: number): string {
       <thead><tr><th>${L('Selection only', 'Само избор')}</th><th>${L('random order [ms]', 'случаен ред [ms]')}</th><th>${L('sorted by set [ms]', 'подредени по набор [ms]')}</th><th>${L('speed-up', 'ускорение')}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
-    <p style="margin:.75rem 0 0">${verdict}
+    <p class="branch-verdict">${verdict}
     ${L(
       `Timings also depend on the implementation: in the vectorised NumPy/SciPy reference (see the README), which evaluates
       every branch for every matrix, Shepperd's selection is the fastest. Compare methods within one run and one

@@ -191,18 +191,6 @@ body.present .hero__sub {
   margin: 0.35em 0;
   font-size: 0.92em;
 }
-.set-card[data-set='1'] {
-  --sw: var(--s1);
-}
-.set-card[data-set='2'] {
-  --sw: var(--s2);
-}
-.set-card[data-set='3'] {
-  --sw: var(--s3);
-}
-.set-card[data-set='4'] {
-  --sw: var(--s4);
-}
 
 .algo {
   border-top: 4px solid var(--sw);
@@ -230,14 +218,15 @@ body.present .hero__sub {
   flex-shrink: 0;
   min-width: 4.5rem;
 }
-.algo[data-method='max'] {
-  --sw: var(--m-max);
+.algo__note {
+  font-size: 0.85rem;
+  margin-top: 0.75rem;
 }
-.algo[data-method='shepperd'] {
-  --sw: var(--m-shepperd);
+.trace-set {
+  margin: 0;
 }
-.algo[data-method='norm'] {
-  --sw: var(--m-norm);
+.branch-verdict {
+  margin: 0.75rem 0 0;
 }
 .algo h4 {
   font-size: 1rem;
@@ -755,6 +744,7 @@ pre.code {
   border-radius: 0 4px 4px 0;
 }
 .tbar__fill {
+  display: block;
   height: 100%;
   max-width: 100%;
   background: var(--sw);

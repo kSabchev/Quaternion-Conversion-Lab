@@ -145,30 +145,31 @@ figure.card {
   flex-shrink: 0;
   background: var(--sw, var(--text-muted));
 }
-/* Two colour systems, told apart by shape: squares are equation sets, circles are selection rules (see #colour-key). */
+/* Two colour systems, told apart by shape: squares are equation sets, circles are selection rules (see #colour-key).
+   Any element with data-set or data-method gets its colour as --sw. */
 .swatch[data-method],
 .swatch--naive {
   border-radius: 50%;
 }
-.swatch[data-method='max'] {
+[data-method='max'] {
   --sw: var(--m-max);
 }
-.swatch[data-method='shepperd'] {
+[data-method='shepperd'] {
   --sw: var(--m-shepperd);
 }
-.swatch[data-method='norm'] {
+[data-method='norm'] {
   --sw: var(--m-norm);
 }
-.swatch[data-set='1'] {
+[data-set='1'] {
   --sw: var(--s1);
 }
-.swatch[data-set='2'] {
+[data-set='2'] {
   --sw: var(--s2);
 }
-.swatch[data-set='3'] {
+[data-set='3'] {
   --sw: var(--s3);
 }
-.swatch[data-set='4'] {
+[data-set='4'] {
   --sw: var(--s4);
 }
 
@@ -336,6 +337,9 @@ table.data thead th {
   gap: 0.45rem;
   justify-content: flex-end;
 }
+.th-inner--start {
+  justify-content: flex-start;
+}
 table.data tbody tr:hover {
   background: var(--surface-2);
 }
@@ -370,6 +374,7 @@ table.data .sub {
   flex-shrink: 0;
 }
 .cell-bar__fill {
+  display: block;
   height: 100%;
   background: var(--sw);
   border-radius: 999px;

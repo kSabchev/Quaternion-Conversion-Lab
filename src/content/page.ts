@@ -1,6 +1,6 @@
 /**
  * Static text of the page frame, in English and Bulgarian: top bar, hero, section titles, contents, footer, and the
- * further-mathematics page. index.html and math.html name each string by key (data-i18n); the build writes the
+ * further-mathematics page. The pages name each string by key (data-i18n); the build writes the
  * English into the HTML and the language switch swaps in the Bulgarian.
  */
 

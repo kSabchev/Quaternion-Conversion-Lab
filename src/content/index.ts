@@ -1,7 +1,7 @@
 import { PAGE } from './page';
 import { EXPERIMENT } from './experiment';
 
-/** Every static string of index.html and math.html, keyed as the HTML names it: [English, Bulgarian]. */
+/** Every static string of the three pages, keyed as the HTML names it: [English, Bulgarian]. */
 export const STATIC: Record<string, [en: string, bg: string]> = { ...PAGE, ...EXPERIMENT };
 
 const attr = (s: string) => s.replace(/&(?![a-z#\d]+;)/gi, '&amp;').replace(/"/g, '&quot;');

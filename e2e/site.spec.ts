@@ -201,6 +201,32 @@ test('glossary terms explain themselves on focus', async ({ page }) => {
   await expect(page.locator('#term-tip')).toBeHidden();
 });
 
+test('language switch keeps the reader in place', async ({ page }) => {
+  await page.goto('/');
+  // a heading in the middle of a section that is re-rendered on a switch, with text of different length above it
+  // dispatched, not clicked: Playwright's click scrolls the sticky top bar "into view" first, which a reader's click does not
+  const toggle = page.locator('#lang-toggle');
+  const y = async () => (await page.locator('#a-same').boundingBox())!.y;
+  // wait until the page has settled (charts and studies below fill in after load), then measure
+  await page.waitForLoadState('networkidle');
+  await page.locator('#a-same').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  let before = await y();
+  await expect
+    .poll(async () => {
+      const now = await y();
+      const still = Math.abs(now - before) < 0.5;
+      before = now;
+      return still;
+    })
+    .toBe(true);
+  await toggle.dispatchEvent('click');
+  await expect(page.locator('#a-same')).toContainText('опорен компонент');
+  await expect.poll(async () => Math.abs((await page.locator('#a-same').boundingBox())!.y - before)).toBeLessThan(2);
+  await toggle.dispatchEvent('click');
+  await expect(page.locator('#a-same')).toContainText('choose the same pivot');
+  await expect.poll(async () => Math.abs((await page.locator('#a-same').boundingBox())!.y - before)).toBeLessThan(2);
+});
+
 test('predict-then-run: answers are marked, and the run fills in measured values', async ({ page }) => {
   await page.goto('/');
   // the quiz is open at the start of the experiment

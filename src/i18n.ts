@@ -1,9 +1,9 @@
 /**
  * English / Bulgarian. Every visible text on the site exists in both languages.
  *
- * Static text: index.html and math.html name each string by key (data-i18n); its English and Bulgarian sit side by
- * side in src/content, and the build writes the English into the HTML. Dynamic text: render functions call
- * L(english, bulgarian).
+ * Static text: the three pages name each string by key (data-i18n); its English and Bulgarian sit side by side in
+ * src/content, and the build writes the English into the HTML. Prose with equations and computed values lives in
+ * src/prose and calls L(english, bulgarian); so does every other render function. A switch keeps the reader's place.
  */
 
 import { STATIC } from './content';
@@ -41,8 +41,43 @@ export function setLang(next: Lang): void {
   } catch {
     /* private mode */
   }
+  const place = readingPlace();
   applyStatic();
   listeners.forEach((fn) => fn());
+  restorePlace(place);
+  // Some views finish on the next frame (the contents list, the charts): settle once more.
+  requestAnimationFrame(() => restorePlace(place, false));
+}
+
+interface Place {
+  id: string;
+  top: number;
+  focus: string | null;
+}
+
+/**
+ * Where the reader is: the first element with an id whose top is visible below the top bar (a heading, a figure, a
+ * panel), and its distance from the top of the window. A language switch re-renders whole sections, and the other language is longer or shorter,
+ * so without this the page would jump.
+ */
+function readingPlace(): Place | null {
+  const line = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+  const focusId = document.activeElement instanceof HTMLElement ? document.activeElement.id || null : null;
+  for (const el of document.querySelectorAll<HTMLElement>('main [id]')) {
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.top >= line) return { id: el.id, top: r.top, focus: focusId };
+  }
+  return null;
+}
+
+/** Scroll so the same element is back at the same height, and give focus back if the focused element was replaced. */
+function restorePlace(place: Place | null, refocus = true): void {
+  if (!place) return;
+  const el = document.getElementById(place.id);
+  // instant, not the page's smooth scrolling: the reader should not see the correction
+  if (el) window.scrollBy({ top: el.getBoundingClientRect().top - place.top, behavior: 'instant' });
+  if (refocus && place.focus && document.activeElement === document.body)
+    document.getElementById(place.focus)?.focus({ preventScroll: true });
 }
 
 /** Swap every data-i18n element to the current language. */

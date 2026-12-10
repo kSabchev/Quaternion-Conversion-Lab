@@ -89,7 +89,7 @@ function update(): void {
     const v = Math.abs(q[i]);
     return `<div class="hero-demo__bar${set === big ? ' is-first' : ''}">
       <span class="hero-demo__name">${name}</span>
-      <span class="hero-demo__track"><span class="hero-demo__fill" style="--sw:var(--s${set});width:${(v * 100).toFixed(1)}%"></span></span>
+      <span class="hero-demo__track"><span class="hero-demo__fill" data-set="${set}" style="width:${(v * 100).toFixed(1)}%"></span></span>
       <span class="hero-demo__tag">${set === big ? L('first', 'първо') : ''}</span>
     </div>`;
   }).join('');
