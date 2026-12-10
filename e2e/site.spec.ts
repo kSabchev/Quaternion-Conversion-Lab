@@ -203,10 +203,9 @@ test('glossary terms explain themselves on focus', async ({ page }) => {
 
 test('predict-then-run: answers are marked, and the run fills in measured values', async ({ page }) => {
   await page.goto('/');
-  // the quiz is an optional panel: closed until opened
+  // the quiz is open at the start of the experiment
   const q1 = page.locator('#quiz li[data-q="shepperd4"]');
-  await expect(q1).toBeHidden();
-  await page.locator('#quiz .extra__summary').click();
+  await expect(q1).toBeVisible();
   await q1.locator('[data-opt="0"]').click();
   await expect(q1.locator('.is-wrong')).toHaveText(/0 %/);
   await expect(q1.locator('.is-correct')).toHaveText(/25 %/);
@@ -504,6 +503,22 @@ test('further mathematics page: gimbal lock merges yaw and roll; the quaternion 
   await expect(page.locator('#euler-title')).toHaveText('Ойлерови ъгли и блокиране на кардана');
   await page.goto('/');
   await expect(page.locator('#theory-title')).toHaveText('Математически основи');
+  expect(errors).toEqual([]);
+});
+
+test('for everyone: the plain page tells the Apollo story and has the same demo', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.locator('.hero__everyone a').click();
+  await expect(page).toHaveURL(/everyone\.html$/);
+  await expect(page.locator('#everyone-title')).toHaveText('Which way is the satellite pointing?');
+  await expect(page.locator('.everyone__quote')).toContainText('fourth gimbal for Christmas');
+  await page.locator('[data-demo-angle="180"]').click();
+  await expect(page.locator('#demo-naive')).toHaveClass(/bad/);
+  await page.locator('#lang-toggle').click();
+  await expect(page.locator('#everyone-title')).toHaveText('Накъде гледа спътникът?');
+  // the demo keeps its angle across the language switch
+  await expect(page.locator('#demo-angle')).toHaveValue('180');
   expect(errors).toEqual([]);
 });
 

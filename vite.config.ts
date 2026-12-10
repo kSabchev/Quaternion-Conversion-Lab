@@ -20,8 +20,8 @@ export default defineConfig({
   worker: { format: 'es' },
   // The English static text lives in src/content next to its Bulgarian; it is written into the HTML here.
   plugins: [{ name: 'static-text', transformIndexHtml: (html: string) => injectStatic(html) }],
-  // Two pages: the lab and the further-mathematics page (Euler angles and gimbal lock).
-  build: { rollupOptions: { input: { main: 'index.html', math: 'math.html' } } },
+  // Three pages: the lab, the further-mathematics page (Euler angles and gimbal lock) and the plain-language page.
+  build: { rollupOptions: { input: { main: 'index.html', math: 'math.html', everyone: 'everyone.html' } } },
   define: {
     __BUILD_SHA__: JSON.stringify(buildSha()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),

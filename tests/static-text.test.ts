@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { STATIC, injectStatic } from '../src/content';
 
-const PAGES = ['index.html', 'math.html'].map((f) => readFileSync(f, 'utf8'));
+const PAGES = ['index.html', 'math.html', 'everyone.html'].map((f) => readFileSync(f, 'utf8'));
 const keysIn = (html: string) => [...html.matchAll(/data-i18n(?:-label|-title|-meta)?="([^"]+)"/g)].map((m) => m[1]);
 
 describe('static text', () => {

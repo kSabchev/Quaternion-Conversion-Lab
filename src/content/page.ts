@@ -39,6 +39,10 @@ export const PAGE: Record<string, [en: string, bg: string]> = {
   'hero.how': ['Start with the mathematics', 'Започнете с математиката'],
   'hero.convert': ['Try the converter', 'Опитайте преобразувателя'],
   'hero.run': ['Run the experiment', 'Пуснете експеримента'],
+  'hero.everyone': [
+    'New to this? The five-minute version, without formulas →',
+    'Нови сте в темата? Петминутната версия, без формули →',
+  ],
   'section.theory': ['Mathematical background', 'Математически основи'],
   'section.algorithms': ['Conversion algorithms', 'Алгоритми за преобразуване'],
   'section.converter': ['Converter: a matrix, step by step', 'Преобразувател: матрица стъпка по стъпка'],

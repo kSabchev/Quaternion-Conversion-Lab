@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Which way is the satellite pointing? Gimbal lock, Apollo's fourth gimbal and the one hard step in turning a rotation matrix into a quaternion, explained without formulas."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Which way is the satellite pointing? · Quaternion Conversion Lab</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('qcl-theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="math-page everyone-page">
+    <a class="skip-link" href="#main" data-i18n="a11y.skip"></a>
+
+    <header class="topbar" role="banner">
+      <div class="topbar__inner">
+        <a class="brand" href="./" data-i18n-label="a11y.home">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo" /></svg>
+          <span>Quaternion Conversion Lab</span>
+        </a>
+        <nav class="topnav" data-i18n-label="nav.pages">
+          <a href="./#theory" data-i18n="nav.theory"></a>
+          <a href="./#algorithms" data-i18n="nav.algorithms"></a>
+          <a href="./#converter" data-i18n="nav.convert"></a>
+          <a href="./#experiment" data-i18n="nav.experiment"></a>
+          <a href="./#findings" data-i18n="nav.findings"></a>
+        </nav>
+        <details class="mobile-nav">
+          <summary data-i18n="nav.label"></summary>
+          <nav data-i18n-label="nav.pages">
+            <a href="./#theory" data-i18n="nav.theory"></a>
+            <a href="./#algorithms" data-i18n="nav.algorithms"></a>
+            <a href="./#converter" data-i18n="nav.convert"></a>
+            <a href="./#experiment" data-i18n="nav.experiment"></a>
+            <a href="./#findings" data-i18n="nav.findings"></a>
+          </nav>
+        </details>
+        <div class="topbar__actions">
+          <button class="lang-btn" id="lang-toggle" type="button" title="Български / English">
+            <span aria-hidden="true" class="lang-btn__opt" data-lang-opt="en">EN</span>
+            <span aria-hidden="true" class="lang-btn__opt" data-lang-opt="bg">БГ</span>
+            <span class="visually-hidden" id="lang-sr">Превключи на български</span>
+          </button>
+          <button class="icon-btn" id="theme-toggle" type="button" data-i18n-title="a11y.theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
+            <span class="visually-hidden" data-i18n="a11y.theme2"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="slide" id="everyone" aria-labelledby="everyone-title">
+        <div id="everyone-top"></div>
+        <figure class="card hero-demo everyone__demo" id="hero-demo" aria-labelledby="demo-title"></figure>
+        <div id="everyone-bottom"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <p class="muted" data-i18n="math.foot"></p>
+      </div>
+    </footer>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="logo" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2" />
+        <ellipse
+          cx="16"
+          cy="16"
+          rx="13"
+          ry="5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          transform="rotate(-30 16 16)"
+        />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </symbol>
+    </svg>
+
+    <script type="module" src="/src/everyone.ts"></script>
+  </body>
+</html>

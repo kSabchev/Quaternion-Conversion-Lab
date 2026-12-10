@@ -2,10 +2,9 @@ import { L, onLangChange } from '../i18n';
 import type { RunResult } from '../worker/protocol';
 import { $ } from '../util/dom';
 import { fmtPct } from '../util/format';
-import { extra } from './extra';
 
 /**
- * "Predict, then run": short self-checks before the experiment. Picking an option reveals whether it
+ * "Predict, then run": four short questions, open at the start of the experiment. Picking an option reveals whether it
  * was right and why; after a run, each question also shows the measured value.
  */
 
@@ -100,8 +99,8 @@ let lastRun: RunResult | null = null;
 function render(): void {
   $('#quiz-body').innerHTML = `
     <p class="muted">${L(
-      'Commit to an answer before running the experiment. The run below shows the measured values.',
-      'Изберете отговор, преди да пуснете експеримента. След пускането тук се показват измерените стойности.',
+      'Guess first, then press Run below: each answer shows here next to what was measured.',
+      'Първо познайте, после натиснете „Пуснете“ по-долу: всеки отговор се показва тук до измереното.',
     )}</p>
     <ol class="quiz__list">
       ${QUESTIONS.map((q) => {
@@ -135,14 +134,12 @@ function render(): void {
     </ol>`;
 }
 
+/** Shown open at the start of the experiment: guessing first is what makes the run worth watching. */
 function renderPanel(): void {
-  const open = (document.querySelector('#quiz details') as HTMLDetailsElement | null)?.open ?? false;
-  $('#quiz').innerHTML = extra(
-    'basic',
-    L('Predict, then run: four quick questions', 'Предскажете, после пуснете: четири кратки въпроса'),
-    '<div id="quiz-body" class="quiz"></div>',
-    { meta: L('2 min', '2 мин.'), open },
-  );
+  $('#quiz').innerHTML = `<section class="card quiz-card" aria-labelledby="quiz-title">
+    <h3 id="quiz-title">${L('Predict, then run: four quick questions', 'Предскажете, после пуснете: четири кратки въпроса')}</h3>
+    <div id="quiz-body" class="quiz"></div>
+  </section>`;
   render();
 }
 

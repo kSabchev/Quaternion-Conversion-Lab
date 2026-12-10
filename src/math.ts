@@ -23,6 +23,9 @@ import { fmtNum, fmtSci } from './util/format';
  */
 
 const deg = Math.PI / 180;
+const HOAG_1963 = 'https://www.nasa.gov/wp-content/uploads/static/history/alsj/e-1344.htm';
+/** Apollo Lunar Surface Journal: "Gimbal Angles, Gimbal Lock, and a Fourth Gimbal for Christmas". */
+const ALSJ_GIMBALS = 'https://www.nasa.gov/history/alsj/sd.html';
 const PIVOT: Record<EquationSet, [string, number]> = { 1: ['q_4', 3], 2: ['q_1', 0], 3: ['q_2', 1], 4: ['q_3', 2] };
 
 const angles = { psi: 30, theta: 20, phi: 10 };
@@ -102,6 +105,25 @@ function page(): string {
     <div class="card" id="euler-quat"></div>
   </div>
   <div class="callout" id="euler-status" aria-live="polite"></div>
+
+  <h2 class="subhead" id="e-apollo">${L('Apollo flew with the lock', '„Аполо“ лети с блокирането')}</h2>
+  <div class="prose"><p>${L(
+    `Apollo's inertial platform had exactly these three gimbals. A fourth, redundant gimbal would have kept the middle one
+    away from 90°; the MIT designers judged three simpler, smaller and more reliable
+    (<a href="${HOAG_1963}">Hoag 1963, E-1344</a>). The lunar module's computer warned at a middle-gimbal angle of 70° and
+    froze the platform at 85°, and the crews flew around those attitudes. Two hours after the Apollo 11 landing Michael
+    Collins radioed, joking: “How about sending me a fourth gimbal for Christmas?”
+    (<a href="${ALSJ_GIMBALS}">Apollo Lunar Surface Journal</a>). A quaternion needs no fourth gimbal: its only
+    weak spot is a small pivot in the conversion, and choosing the largest component removes it.`,
+    `Инерциалната платформа на „Аполо“ има точно тези три кардана. Четвърти, излишен кардан би държал средния далеч от
+    90°; проектантите от MIT преценяват, че три са по-прости, по-малки и по-надеждни
+    (<a href="${HOAG_1963}">Хоуг 1963, E-1344</a>). Компютърът на лунния модул предупреждава при ъгъл на средния кардан
+    70° и замразява платформата при 85°, а екипажите заобикалят тези ориентации. Два часа след кацането на „Аполо 11“
+    Майкъл Колинс казва по радиото на шега: „Какво ще кажете да ми пратите четвърти кардан за Коледа?“
+    (<a href="${ALSJ_GIMBALS}">Apollo Lunar Surface Journal</a>). Кватернионът не се нуждае от четвърти кардан:
+    единственото му слабо място е малък опорен компонент при преобразуването, а изборът на най-големия компонент го
+    премахва.`,
+  )}</p></div>
 
   <h2 class="subhead" id="e-compare">${L('Two different difficulties', 'Две различни трудности')}</h2>
   <div class="table-wrap"><table class="data data--text">
