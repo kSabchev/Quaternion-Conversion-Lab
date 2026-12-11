@@ -1,5 +1,6 @@
 import { fitSet1Model, logspace, stabilityStudy, type Precision, type StabilityPoint } from '../core/stability';
-import { $, $$, tex } from '../util/dom';
+import { $, $$ } from '../util/dom';
+import { tex } from '../util/tex';
 import { L, onLangChange } from '../i18n';
 import { withCharts } from './chartsLazy';
 

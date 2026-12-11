@@ -326,9 +326,11 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
 test('phone: the demo is on the first screen; the section menu jumps and closes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  // the demo comes straight after the title, and its slider is on the first screen
+  // the demo comes straight after the title; its slider and its result are on the first screen
   const slider = await page.locator('#demo-angle').boundingBox();
   expect(slider!.y + slider!.height).toBeLessThan(844);
+  const result = await page.locator('#demo-safe').boundingBox();
+  expect(result!.y + result!.height).toBeLessThan(844);
   const menu = page.locator('.mobile-nav');
   await expect(menu).toBeVisible();
   await menu.locator('summary').click();
@@ -474,6 +476,12 @@ test('navigation: one top link per section, contents panel and the comparison ta
   await toc.locator('a[href="#x-stability"]').click();
   await expect(toc).toBeHidden();
   await expect(page).toHaveURL(/#x-stability$/);
+  // reading down, the button steps aside so it covers nothing; scrolling up brings it back
+  const tocBox = page.locator('#toc');
+  await page.mouse.wheel(0, 300);
+  await expect(tocBox).toHaveClass(/is-tucked/);
+  await page.mouse.wheel(0, -150);
+  await expect(tocBox).not.toHaveClass(/is-tucked/);
   await page.setViewportSize({ width: 1280, height: 720 });
 
   const comparison = page.locator('#comparison');
@@ -489,6 +497,20 @@ test('navigation: one top link per section, contents panel and the comparison ta
   await page.locator('.findings__see[href="#a-same"]').click();
   await expect(why).toHaveAttribute('open', '');
   await expect(why).toBeInViewport();
+});
+
+test('the charts are downloaded only when the experiment comes near', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => /charts|chart\.js/i.test(r.url()) && asked.push(r.url()));
+  await page.goto('/');
+  await expect(page.locator('#demo-safe')).not.toBeEmpty();
+  await page.waitForTimeout(500);
+  expect(asked).toEqual([]);
+  await page.locator('#chart-stability').scrollIntoViewIfNeeded();
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+  await expect
+    .poll(() => page.locator('#chart-stability').evaluate((c: HTMLCanvasElement) => c.clientHeight))
+    .toBeGreaterThan(0);
 });
 
 test('noisy-matrix table sorts by column and equations copy their LaTeX', async ({ page, context, browserName }) => {

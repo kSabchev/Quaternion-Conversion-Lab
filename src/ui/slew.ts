@@ -1,6 +1,7 @@
 import { slewSeries, type SlewPoint } from '../core/continuity';
 import { L, onLangChange } from '../i18n';
-import { $, $$, tex } from '../util/dom';
+import { $, $$ } from '../util/dom';
+import { tex } from '../util/tex';
 import { withCharts } from './chartsLazy';
 
 let points: SlewPoint[] = [];

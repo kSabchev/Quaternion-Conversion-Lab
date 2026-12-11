@@ -19,7 +19,19 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   worker: { format: 'es' },
   // The English static text lives in src/content next to its Bulgarian; it is written into the HTML here.
-  plugins: [{ name: 'static-text', transformIndexHtml: (html: string) => injectStatic(html) }],
+  plugins: [
+    { name: 'static-text', transformIndexHtml: (html: string) => injectStatic(html) },
+    // Every browser the site supports reads woff2, so KaTeX's .woff and .ttf fallbacks are dropped from its CSS
+    // and never copied into the build.
+    {
+      name: 'katex-woff2-only',
+      enforce: 'pre',
+      transform: (code: string, id: string) =>
+        id.includes('katex') && id.endsWith('.css')
+          ? code.replace(/,url\([^)]*\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g, '')
+          : undefined,
+    },
+  ],
   // Three pages: the lab, the further-mathematics page (Euler angles and gimbal lock) and the plain-language page.
   build: { rollupOptions: { input: { main: 'index.html', math: 'math.html', everyone: 'everyone.html' } } },
   define: {

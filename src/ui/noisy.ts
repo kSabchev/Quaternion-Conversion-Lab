@@ -1,6 +1,7 @@
 import { noisyStudy, type NoisyPoint } from '../core/noisy';
 import { logspace } from '../core/stability';
-import { $, tex } from '../util/dom';
+import { $ } from '../util/dom';
+import { tex } from '../util/tex';
 import { fmtSci } from '../util/format';
 import { sortTh } from './sortable';
 import { L, onLangChange } from '../i18n';

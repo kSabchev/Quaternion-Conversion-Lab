@@ -517,6 +517,17 @@ body.present .mobile-nav {
     display: block;
   }
 }
+.toc {
+  transition: transform 0.2s ease;
+}
+.toc.is-tucked {
+  transform: translateY(calc(100% + 1.5rem));
+}
+@media (prefers-reduced-motion: reduce) {
+  .toc {
+    transition: none;
+  }
+}
 body.present .toc {
   display: none;
 }

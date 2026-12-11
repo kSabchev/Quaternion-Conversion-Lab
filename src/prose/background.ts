@@ -1,4 +1,4 @@
-import { dtex, tex } from '../util/dom';
+import { dtex, tex } from '../util/tex';
 import { L } from '../i18n';
 import { term } from '../ui/glossary';
 import { extra } from '../ui/extra';

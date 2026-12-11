@@ -1,4 +1,5 @@
-import { dtex, escapeHtml } from '../util/dom';
+import { escapeHtml } from '../util/dom';
+import { dtex } from '../util/tex';
 import { L } from '../i18n';
 
 /** Markup shared by the prose modules: numbered equations, subsection headings, paragraphs and small labels. */

@@ -117,9 +117,14 @@ body.present .hero__sub {
   margin: 0.5rem 0 0;
   font-size: 0.9rem;
 }
+/* phones: the satellite and the bars stay side by side, smaller, so the result is on the first screen */
 @media (max-width: 440px) {
   .hero-demo__view {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .hero-demo__canvas {
+    height: 120px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

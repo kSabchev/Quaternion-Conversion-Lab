@@ -1,7 +1,8 @@
 import type { RunResult } from '../worker/protocol';
 import { METHODS, type MethodId } from '../core/types';
 import { expectedTests, normConstraintShares } from '../core/theory';
-import { $, tex } from '../util/dom';
+import { $ } from '../util/dom';
+import { tex } from '../util/tex';
 import { L, onLangChange } from '../i18n';
 import { fmtNum, fmtPct } from '../util/format';
 import { methodLabel } from './results';

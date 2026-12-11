@@ -1,13 +1,3 @@
-import { renderToString } from 'katex';
-
-/** Render LaTeX to an HTML string. Inline by default. */
-export function tex(src: string, display = false): string {
-  return renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore' });
-}
-
-/** Display-mode LaTeX. */
-export const dtex = (src: string) => tex(src, true);
-
 export function $(selector: string, root: ParentNode = document): HTMLElement {
   const el = root.querySelector<HTMLElement>(selector);
   if (!el) throw new Error(`Missing element: ${selector}`);

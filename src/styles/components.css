@@ -80,6 +80,17 @@ figure.card {
 .btn--ghost:hover {
   background: var(--surface-2);
 }
+/* a button that reads as a link: the third, quieter action in a row */
+.btn--text {
+  background: transparent;
+  color: var(--accent);
+  padding-inline: 0.4rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.btn--text:hover {
+  text-decoration-thickness: 2px;
+}
 .btn--small {
   font-size: 0.82rem;
   padding: 0.35rem 0.8rem;

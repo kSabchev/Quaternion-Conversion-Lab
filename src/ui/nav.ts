@@ -71,6 +71,11 @@ function spy(): void {
   }
 }
 
+/** Move the contents button aside (reading down) or back; never while its panel is open. */
+function tuck(down: boolean): void {
+  if ($('#toc-panel').hidden) $('#toc').classList.toggle('is-tucked', down);
+}
+
 function setTocOpen(open: boolean): void {
   $('#toc-panel').hidden = !open;
   $('#toc-toggle').setAttribute('aria-expanded', String(open));
@@ -94,6 +99,24 @@ export function mountNav(): void {
     { passive: true },
   );
   spy();
+
+  // While the reader scrolls down, the contents button steps aside so it covers nothing; scrolling up
+  // or following a link brings it back. Driven by the reader's wheel and finger, not by scroll events,
+  // so a smooth jump to a link (many small steps down) does not count as reading.
+  let touchY = 0;
+  window.addEventListener('wheel', (e) => e.deltaY !== 0 && tuck(e.deltaY > 0), { passive: true });
+  window.addEventListener('touchstart', (e) => (touchY = e.touches[0]!.clientY), { passive: true });
+  window.addEventListener(
+    'touchmove',
+    (e) => {
+      const y = e.touches[0]!.clientY;
+      if (Math.abs(y - touchY) < 8) return;
+      tuck(y < touchY);
+      touchY = y;
+    },
+    { passive: true },
+  );
+  window.addEventListener('hashchange', () => tuck(false));
 
   $('#toc-toggle').addEventListener('click', () => setTocOpen(($('#toc-panel') as HTMLElement).hidden === true));
   $('#toc-panel').addEventListener('click', (e) => {
