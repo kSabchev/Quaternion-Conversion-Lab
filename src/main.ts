@@ -13,7 +13,7 @@ import { withCharts } from './ui/chartsLazy';
 import { SWEEP_KS } from './ui/constants';
 import { mountLinkedHover, renderInsights, renderSweepTable, setTableTimeMode, showResultsTable } from './ui/results';
 import { mountPresentation } from './ui/present';
-import { connectBatch, mountExplorer, refreshExplorer } from './ui/explorer';
+import { mountExplorer, refreshExplorer } from './ui/explorer';
 import { mountHeroDemo } from './ui/hero';
 import { getStability, mountPrecisionToggle, updateStability } from './ui/stability';
 import type { Counts } from './core/batch';
@@ -163,7 +163,6 @@ async function run(): Promise<void> {
     refreshLevelFilter();
     withCharts((c) => c.showResults(result));
     checkStale();
-    connectBatch((i) => client.sample(i), result.n, result.seed);
     const sweep = await client.sweep(SWEEP_KS);
     lastSweep = sweep;
     withCharts((c) => c.showSweep(sweep));

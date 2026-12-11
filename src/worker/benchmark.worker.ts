@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { benchmark, generateBatch, sweepNorm, type Batch, type BranchTest } from '../core/batch';
-import { METHODS, type Dcm, type MethodId, type Quat } from '../core/types';
+import { METHODS, type MethodId } from '../core/types';
 import type { BranchRequest, BranchResponse, WorkerRequest, WorkerResponse } from './protocol';
 
 /**
@@ -70,16 +70,6 @@ async function handle(req: WorkerRequest): Promise<void> {
     case 'sweep': {
       if (!batch) throw new Error('Run the experiment first');
       post({ type: 'sweep', id: req.id, n: batch.n, points: sweepNorm(batch, req.ks) });
-      return;
-    }
-    case 'sample': {
-      if (!batch) throw new Error('Run the experiment first');
-      const i = Math.max(0, Math.min(batch.n - 1, req.index | 0));
-      const b = batch;
-      const dcm: Dcm = [b.c11[i], b.c12[i], b.c13[i], b.c21[i], b.c22[i], b.c23[i], b.c31[i], b.c32[i], b.c33[i]];
-      const q: Quat | null =
-        i < b.verifyCount ? [b.qTrue[4 * i], b.qTrue[4 * i + 1], b.qTrue[4 * i + 2], b.qTrue[4 * i + 3]] : null;
-      post({ type: 'sample', id: req.id, dcm, q });
       return;
     }
   }

@@ -8,7 +8,7 @@ import selectorsSource from '../core/selectors.ts?raw';
 import { MIN, REPO, eqRow, prose, sub } from './markup';
 
 /**
- * Section 02, Conversion algorithms: the six steps of the conversion, the four equation sets and the three rules that
+ * Section 02, Conversion algorithms: the four steps of the conversion, the four equation sets and the three rules that
  * choose one. Equations are numbered (1)-(15) in the order sections 01 and 02 show them.
  */
 
@@ -128,9 +128,6 @@ function derivationPanel(): string {
 const step = (n: number, en: string, bg: string) =>
   `<h4 class="algo-step"><span class="algo-step__n">${L('Step', 'Стъпка')} ${n}</span>${L(en, bg)}</h4>`;
 
-const example = (en: string, bg: string) =>
-  `<div class="example"><span class="example__tag">${L('Example', 'Пример')}</span><div>${L(en, bg)}</div></div>`;
-
 export function renderAlgorithms(): string {
   const setCards = SETS.map(
     (s) => `
@@ -144,25 +141,21 @@ export function renderAlgorithms(): string {
   return `
   <p class="section-lede">${L(
     `The formulas for the conversion are standard. The hard part is deciding which of the four components to compute
-    first, because the other three are divided by it. This section follows one rotation through the six steps of the
-    conversion, then compares the three rules that make the decision.`,
+    first, because the other three are divided by it. This section gives the four steps of the conversion, then compares
+    the three rules that make the decision.`,
     `Формулите за преобразуването са стандартни. Трудната част е решението кой от четирите компонента да се изчисли
-    първи, защото другите три се делят на него. Разделът проследява едно завъртане през шестте стъпки на
-    преобразуването и след това сравнява трите правила, които вземат решението.`,
+    първи, защото другите три се делят на него. Разделът дава четирите стъпки на преобразуването и след това
+    сравнява трите правила, които вземат решението.`,
   )}</p>
 
-  <div class="card running-example">
-    <p class="running-example__title">${L('Running example: half a turn about x', 'Пример през целия раздел: половин оборот около x')}</p>
-    ${dtex('\\theta = 180^\\circ,\\ \\mathbf{r} = (1, 0, 0): \\qquad q = (q_1, q_2, q_3, q_4) = (1, 0, 0, 0), \\qquad C = \\begin{bmatrix} 1 & 0 & 0 \\\\ 0 & -1 & 0 \\\\ 0 & 0 & -1 \\end{bmatrix}')}
-    <p class="muted">${L(
-      `Here ${tex('q_4 = \\cos 90^\\circ = 0')}: the rotation that breaks the obvious approach of always starting from
-      ${tex('q_4')}.`,
-      `Тук ${tex('q_4 = \\cos 90^\\circ = 0')}: завъртането, което проваля очевидния подход винаги да се започва от
-      ${tex('q_4')}.`,
-    )}</p>
-  </div>
-
-  ${sub('a-steps', '', 'The conversion in six steps', 'Преобразуването в шест стъпки')}
+  ${sub('a-steps', '', 'The conversion in four steps', 'Преобразуването в четири стъпки')}
+  <p class="worked-link">${L(
+    `<a href="#converter">The converter</a> works these four steps on any matrix, live. It opens on half a turn about x,
+    ${tex('q = (1, 0, 0, 0)')}, where ${tex('q_4 = 0')} and always starting from ${tex('q_4')} divides by zero.`,
+    `<a href="#converter">Преобразувателят</a> изпълнява тези четири стъпки за всяка матрица, на живо. Отваря се на
+    половин оборот около x, ${tex('q = (1, 0, 0, 0)')}, където ${tex('q_4 = 0')} и постоянното започване от
+    ${tex('q_4')} дели на нула.`,
+  )}</p>
 
   ${step(1, 'Calculate the four candidates', 'Изчислете четирите кандидата')}
   ${prose(
@@ -178,14 +171,6 @@ export function renderAlgorithms(): string {
     ${eqRow('4q_2^2 = 1 - c_{11} + c_{22} - c_{33}', '8')}
     ${eqRow('4q_3^2 = 1 - c_{11} - c_{22} + c_{33}', '9')}
   </div>
-  ${example(
-    `${tex('4q_4^2 = 1 + 1 - 1 - 1 = 0')}, ${tex('4q_1^2 = 1 + 1 + 1 + 1 = 4')}, ${tex('4q_2^2 = 1 - 1 - 1 + 1 = 0')},
-    ${tex('4q_3^2 = 1 - 1 + 1 - 1 = 0')}.`,
-    `${tex('4q_4^2 = 1 + 1 - 1 - 1 = 0')}, ${tex('4q_1^2 = 1 + 1 + 1 + 1 = 4')}, ${tex('4q_2^2 = 1 - 1 - 1 + 1 = 0')},
-    ${tex('4q_3^2 = 1 - 1 + 1 - 1 = 0')}.`,
-  )}
-
-  ${step(2, 'Read what each candidate says', 'Разчетете какво казва всеки кандидат')}
   ${prose(
     `Each candidate is four times the square of one component: it says how <em>large</em> that component is, not its sign.
     By eq. (3) the four candidates always sum to 4, so the largest is at least 1 and its component is at least ½ in size.
@@ -194,37 +179,22 @@ export function renderAlgorithms(): string {
     знака му. Според ур. (3) сборът на четирите кандидата винаги е 4, така че най-големият е поне 1, а неговият
     компонент е поне ½ по големина. Кандидат близо до 0 означава компонент близо до 0.`,
   )}
-  ${example(
-    `All of the rotation is in ${tex('q_1')}: the candidates are ${tex('(0, 4, 0, 0)')} for ${tex('(q_4, q_1, q_2, q_3)')}.`,
-    `Цялото завъртане е в ${tex('q_1')}: кандидатите са ${tex('(0, 4, 0, 0)')} за ${tex('(q_4, q_1, q_2, q_3)')}.`,
-  )}
 
-  ${step(3, 'Select the pivot', 'Изберете опорния компонент')}
+  ${step(2, 'Select the pivot and calculate it', 'Изберете опорния компонент и го изчислете')}
   ${prose(
     `The component computed first is the ${term('pivot', 'pivot')}. The other three will be divided by ${tex('4\\times')}
-    the pivot, so a pivot near zero divides by almost nothing and magnifies every ${term('roundoff', 'rounding error')}; a pivot of exactly zero
-    divides by zero. Choosing the pivot is the whole difference between the methods compared on this site.`,
+    the pivot, so a pivot near zero divides by almost nothing and magnifies every ${term('roundoff', 'rounding error')}; a
+    pivot of exactly zero divides by zero. Choosing the pivot is the whole difference between the methods compared on this
+    site. The pivot is then half the square root of its candidate; the sign of the root is free
+    (<a href="#f-ambiguity">sign ambiguity</a>), so it is taken positive.`,
     `Компонентът, изчислен първи, е ${term('pivot', 'опорният')}. Другите три ще се делят на ${tex('4\\times')} опорния
-    компонент, така че опорен компонент близо до нула дели на почти нищо и усилва всяка ${term('roundoff', 'грешка от закръгляне')}, а точно
-    нула означава делене на нула. Изборът на опорния компонент е цялата разлика между методите, сравнявани в сайта.`,
-  )}
-  ${example(
-    `Starting from ${tex('q_4')} would give ${tex('q_4 = \\tfrac12\\sqrt{0} = 0')} and then divide by ${tex('4q_4 = 0')}.
-    Taking the largest candidate, ${tex('4q_1^2 = 4')}, avoids the division by zero: the pivot is ${tex('q_1')}.`,
-    `Започването от ${tex('q_4')} би дало ${tex('q_4 = \\tfrac12\\sqrt{0} = 0')} и после делене на ${tex('4q_4 = 0')}.
-    Изборът на най-големия кандидат, ${tex('4q_1^2 = 4')}, избягва деленето на нула: опорният компонент е ${tex('q_1')}.`,
+    компонент, така че опорен компонент близо до нула дели на почти нищо и усилва всяка
+    ${term('roundoff', 'грешка от закръгляне')}, а точно нула означава делене на нула. Изборът на опорния компонент е
+    цялата разлика между методите, сравнявани в сайта. След това опорният компонент е половината от корена на неговия
+    кандидат; знакът на корена е свободен (<a href="#f-ambiguity">нееднозначност на знака</a>), затова се взема положителен.`,
   )}
 
-  ${step(4, 'Calculate the pivot', 'Изчислете опорния компонент')}
-  ${prose(
-    `The pivot is half the square root of its candidate. The sign of the root is free (<a href="#f-ambiguity">sign ambiguity</a>), so it is taken
-    positive.`,
-    `Опорният компонент е половината от корена на неговия кандидат. Знакът на корена е свободен (<a href="#f-ambiguity">нееднозначност на знака</a>), затова се
-    взема положителен.`,
-  )}
-  ${example(`${tex('q_1 = \\tfrac12\\sqrt{4} = 1')}.`, `${tex('q_1 = \\tfrac12\\sqrt{4} = 1')}.`)}
-
-  ${step(5, 'Calculate the other three components', 'Изчислете другите три компонента')}
+  ${step(3, 'Calculate the other three components', 'Изчислете другите три компонента')}
   ${prose(
     `The off-diagonal elements come in pairs ${tex('c_{mn}, c_{nm}')}. Their difference isolates a product with
     ${tex('q_4')}, their sum a product without it:`,
@@ -247,27 +217,17 @@ export function renderAlgorithms(): string {
     целия сайт:`,
   )}
   <div class="grid-4">${setCards}</div>
-  ${example(
-    `Set 2: ${tex('q_4 = \\frac{c_{23} - c_{32}}{4q_1} = \\frac{0 - 0}{4} = 0')},
-    ${tex('q_2 = \\frac{c_{12} + c_{21}}{4q_1} = 0')}, ${tex('q_3 = \\frac{c_{31} + c_{13}}{4q_1} = 0')}.`,
-    `Набор 2: ${tex('q_4 = \\frac{c_{23} - c_{32}}{4q_1} = \\frac{0 - 0}{4} = 0')},
-    ${tex('q_2 = \\frac{c_{12} + c_{21}}{4q_1} = 0')}, ${tex('q_3 = \\frac{c_{31} + c_{13}}{4q_1} = 0')}.`,
-  )}
 
-  ${step(6, 'Normalise and verify', 'Нормализирайте и проверете')}
+  ${step(4, 'Normalise and verify', 'Нормализирайте и проверете')}
   ${prose(
     `For an exact rotation the result already has ${tex('|q| = 1')} up to rounding; dividing by ${tex('|q|')} removes the
-    rounding, and for a matrix that is not quite a rotation it gives Markley's estimate, close to but not exactly the nearest rotation (<a href="#x-imperfect">Imperfect rotation matrices</a>). The check is to put
-    ${tex('q')} back into eq. (4) and compare with ${tex('C')}.`,
+    rounding, and for a matrix that is not quite a rotation it gives Markley's estimate, close to but not exactly the
+    nearest rotation (<a href="#x-imperfect">Imperfect rotation matrices</a>). The check is to put ${tex('q')} back into
+    eq. (4) and compare with ${tex('C')}.`,
     `За точно завъртане резултатът вече има ${tex('|q| = 1')} до закръгляне; делението на ${tex('|q|')} премахва
-    закръглянето, а за матрица, която не е съвсем завъртане, дава оценката на Маркли, близка до най-близкото завъртане, но не точно него (<a href="#x-imperfect">„Неточни матрици на завъртане“</a>). Проверката е
-    ${tex('q')} да се постави обратно в ур. (4) и да се сравни с ${tex('C')}.`,
-  )}
-  ${example(
-    `${tex('q = (1, 0, 0, 0)')}, ${tex('|q| = 1')}. Eq. (4): ${tex('c_{11} = q_4^2 + q_1^2 - q_2^2 - q_3^2 = 1')},
-    ${tex('c_{22} = c_{33} = -1')}, all off-diagonal elements 0: the original ${tex('C')}.`,
-    `${tex('q = (1, 0, 0, 0)')}, ${tex('|q| = 1')}. Ур. (4): ${tex('c_{11} = q_4^2 + q_1^2 - q_2^2 - q_3^2 = 1')},
-    ${tex('c_{22} = c_{33} = -1')}, всички извъндиагонални елементи са 0: първоначалната ${tex('C')}.`,
+    закръглянето, а за матрица, която не е съвсем завъртане, дава оценката на Маркли, близка до най-близкото завъртане,
+    но не точно него (<a href="#x-imperfect">„Неточни матрици на завъртане“</a>). Проверката е ${tex('q')} да се постави
+    обратно в ур. (4) и да се сравни с ${tex('C')}.`,
   )}
   <div class="extras-stack">
     ${derivationPanel()}
@@ -275,9 +235,9 @@ export function renderAlgorithms(): string {
 
   ${sub('a-rules', '', 'Three rules for choosing the pivot', 'Три правила за избор на опорния компонент')}
   ${prose(
-    `Step 3 needs a rule. In the running example all three rules below pick ${tex('q_1')}; they differ on other
+    `Step 2 needs a rule. On half a turn about x all three rules below pick ${tex('q_1')}; they differ on other
     rotations, in how much they check and in how small a pivot they accept.`,
-    `Стъпка 3 има нужда от правило. В примера и трите правила по-долу избират ${tex('q_1')}; те се различават при други
+    `Стъпка 2 има нужда от правило. При половин оборот около x и трите правила по-долу избират ${tex('q_1')}; те се различават при други
     завъртания — по това колко проверяват и колко малък опорен компонент приемат.`,
   )}
   ${rulesCards()}
@@ -305,14 +265,14 @@ function samePivotPanel(): string {
     largest candidate with comparisons only, without computing the candidates. This holds for any matrix, since both
     rules read only the diagonal. The two differ only on exact ties: max value keeps the first of equal candidates, while
     Shepperd's strict tests move on to a later set. Both choices are equally good pivots. After the selection, all three
-    rules on this site use the same equations (step 5), so whenever they pick the same set they return the same
+    rules on this site use the same equations (step 3), so whenever they pick the same set they return the same
     quaternion. The rules differ only in the work spent choosing; <a href="#r-compare">Findings</a> compares them
     side by side.`,
     `Така „${tex('\\operatorname{Tr} C > c_{11}')}“ е точно „${tex('4q_4^2 > 4q_1^2')}“ и т.н.: Шепърд намира
     най-големия кандидат само със сравнения, без да изчислява кандидатите. Това важи за всяка матрица, защото и двете
     правила четат само диагонала. Двете се различават само при точно равенство: максималната стойност запазва първия от
     равните кандидати, а строгите проверки на Шепърд преминават към по-късен набор. И двата избора са еднакво добри.
-    След избора и трите правила в сайта използват едни и същи уравнения (стъпка 5), така че когато изберат един и същ
+    След избора и трите правила в сайта използват едни и същи уравнения (стъпка 3), така че когато изберат един и същ
     набор, връщат един и същ кватернион. Правилата се различават само по работата, вложена в избора;
     <a href="#r-compare">„Изводи“</a> ги сравнява едно до друго.`,
   )}`,

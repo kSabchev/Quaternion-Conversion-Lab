@@ -302,7 +302,11 @@ main {
 @media (max-width: 900px) {
   .hero__grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
+    gap: 1rem;
+  }
+  /* one column: the demo comes straight after the title, before the reading */
+  .hero-demo {
+    order: -1;
   }
 }
 

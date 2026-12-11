@@ -14,10 +14,47 @@ interface Question {
   options: () => string[];
   correct: number;
   why: () => string;
-  measured: (r: RunResult) => string;
+  /** The value a run measures; absent for the plain questions, which need no run. */
+  measured?: (r: RunResult) => string;
 }
 
 const QUESTIONS: Question[] = [
+  // Two questions anyone can answer, before the four that need the algorithms section.
+  {
+    id: 'divide',
+    ask: () =>
+      L(
+        'To finish a calculation you must divide by one of four numbers. Which one is the safest to divide by?',
+        'За да завършите сметка, трябва да разделите на едно от четири числа. На кое е най-безопасно да се дели?',
+      ),
+    options: () =>
+      L(
+        'Whichever comes first|The biggest|The smallest|It makes no difference',
+        'Което е първо|Най-голямото|Най-малкото|Няма значение',
+      ).split('|'),
+    correct: 1,
+    why: () =>
+      L(
+        'Dividing by a tiny number turns tiny rounding errors into big ones. Of the four numbers in a quaternion, the biggest is never below one half.',
+        'Делението на много малко число превръща малките грешки от закръгляне в големи. От четирите числа в кватерниона най-голямото никога не е под половина.',
+      ),
+  },
+  {
+    id: 'half',
+    ask: () =>
+      L(
+        'A satellite turns exactly half a turn. What happens if the computer always works out q₄ first?',
+        'Спътник се завърта точно на половин оборот. Какво става, ако компютърът винаги изчислява първо q₄?',
+      ),
+    options: () =>
+      L('Nothing special|A tiny error|It divides by zero', 'Нищо особено|Малка грешка|Дели на нула').split('|'),
+    correct: 2,
+    why: () =>
+      L(
+        'At half a turn q₄ = cos 90° = 0, and the other three are divided by it. Press 180° in the demo at the top of the page.',
+        'При половин оборот q₄ = cos 90° = 0, а другите три се делят на него. Натиснете 180° в демонстрацията в началото на страницата.',
+      ),
+  },
   {
     id: 'shepperd4',
     ask: () =>
@@ -99,8 +136,8 @@ let lastRun: RunResult | null = null;
 function render(): void {
   $('#quiz-body').innerHTML = `
     <p class="muted">${L(
-      'Guess first, then press Run below: each answer shows here next to what was measured.',
-      'Първо познайте, после натиснете „Пуснете“ по-долу: всеки отговор се показва тук до измереното.',
+      'Guess first. The first two need no mathematics; for the other four, press Run below and each answer shows here next to what was measured.',
+      'Първо познайте. Първите два не изискват математика; за другите четири натиснете „Пуснете“ по-долу и всеки отговор се показва тук до измереното.',
     )}</p>
     <ol class="quiz__list">
       ${QUESTIONS.map((q) => {
@@ -123,7 +160,7 @@ function render(): void {
               : ''
           }
           ${
-            lastRun
+            lastRun && q.measured
               ? `<p class="quiz__measured">${L('Measured on the last run', 'Измерено при последното пускане')}: <strong>${q.measured(lastRun)}</strong>${
                   q.id !== 'shepperd4' && q.id !== 'agree' && lastRun.k !== 0.25 ? ` (k = ${lastRun.k})` : ''
                 }</p>`
@@ -137,7 +174,7 @@ function render(): void {
 /** Shown open at the start of the experiment: guessing first is what makes the run worth watching. */
 function renderPanel(): void {
   $('#quiz').innerHTML = `<section class="card quiz-card" aria-labelledby="quiz-title">
-    <h3 id="quiz-title">${L('Predict, then run: four quick questions', 'Предскажете, после пуснете: четири кратки въпроса')}</h3>
+    <h3 id="quiz-title">${L('Predict, then run: six quick questions', 'Предскажете, после пуснете: шест кратки въпроса')}</h3>
     <div id="quiz-body" class="quiz"></div>
   </section>`;
   render();

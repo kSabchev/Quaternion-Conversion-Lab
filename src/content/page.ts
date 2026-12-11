@@ -36,12 +36,12 @@ export const PAGE: Record<string, [en: string, bg: string]> = {
     'Getting those four numbers from a 3×3 rotation matrix means computing one of them first and dividing by it, so that first number must not be close to zero. This lab compares three rules that choose it.',
     'За да се получат тези четири числа от матрица на завъртане 3×3, едно от тях се изчислява първо и останалите се делят на него, затова то не бива да е близо до нула. Лабораторията сравнява три правила, които го избират.',
   ],
-  'hero.how': ['Start with the mathematics', 'Започнете с математиката'],
   'hero.convert': ['Try the converter', 'Опитайте преобразувателя'],
   'hero.run': ['Run the experiment', 'Пуснете експеримента'],
-  'hero.everyone': [
-    'New to this? The five-minute version, without formulas →',
-    'Нови сте в темата? Петминутната версия, без формули →',
+  'hero.everyone': ['For everyone: 5 minutes, no formulas', 'За всеки: 5 минути, без формули'],
+  'hero.apollo': [
+    'Apollo 11 flew with a cousin of this problem: “How about sending me a fourth gimbal for Christmas?” <a href="everyone.html#p-apollo">The story →</a>',
+    '„Аполо 11“ лети с братовчед на този проблем: „Какво ще кажете да ми пратите четвърти кардан за Коледа?“ <a href="everyone.html#p-apollo">Историята →</a>',
   ],
   'section.theory': ['Mathematical background', 'Математически основи'],
   'section.algorithms': ['Conversion algorithms', 'Алгоритми за преобразуване'],

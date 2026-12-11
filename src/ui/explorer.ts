@@ -7,7 +7,6 @@ import {
   orthogonalityErrorF,
   quatNorm,
   quatToDcm,
-  randomQuaternion,
   yawPitchRoll,
 } from '../core/rotation';
 import { select, selectMax, trace, type Trace } from '../core/selectors';
@@ -40,43 +39,18 @@ const fromQ = (q: Quat) => ({ dcm: quatToDcm(q), q });
 const snap = (m: Dcm): Dcm => m.map((v) => (Math.abs(v - Math.round(v)) < 1e-15 ? Math.round(v) : v)) as unknown as Dcm;
 
 let localRng = new Rng(Date.now() >>> 0);
-let sampleFromBatch: ((index: number) => Promise<{ dcm: Dcm; q: Quat | null }>) | null = null;
-let batchSize = 0;
 
 const NOISE = 0.01;
 const spacecraft = () => yawPitchRoll(30 * deg, 20 * deg, 10 * deg);
 
 const PRESETS: Preset[] = [
   {
-    id: 'identity',
-    label: () => L('Identity', 'Без завъртане'),
-    note: () =>
-      L(
-        'No rotation: q = (0, 0, 0, 1). 4q₄² = 4 and the other terms are 0, so every method picks set 1.',
-        'Без завъртане: q = (0, 0, 0, 1). 4q₄² = 4, а другите членове са 0, затова всеки метод избира набор 1.',
-      ),
-    make: () => ({ dcm: [1, 0, 0, 0, 1, 0, 0, 0, 1], q: [0, 0, 0, 1] }),
-  },
-  {
-    id: 'x90',
-    label: () => L('90° about x', '90° около x'),
-    note: () =>
-      L(
-        "q₄ = q₁ = 0.707, so 4q₄² = 4q₁² = 2: an exact tie. Max value keeps the first, set 1. Shepperd's first test is strict (Tr = 1 is not > c₁₁ = 1), so it picks set 2. Both pivots are equally good.",
-        'q₄ = q₁ = 0.707, така че 4q₄² = 4q₁² = 2: точно равенство. Максималната стойност запазва първия, набор 1. Първата проверка на Шепърд е строга (Tr = 1 не е > c₁₁ = 1), затова той избира набор 2. Двата опорни компонента са еднакво добри.',
-      ),
-    make: () => {
-      const q = axisAngleToQuat([1, 0, 0], 90 * deg);
-      return { dcm: snap(quatToDcm(q)), q };
-    },
-  },
-  {
     id: 'x180',
     label: () => L('180° about x', '180° около x'),
     note: () =>
       L(
-        'The running example of the algorithms section. q₄ = cos 90° = 0, so set 1 would divide by zero: choose “Always q₄ first” above to see it fail. All three rules avoid it and pick set 2 (q₁ = 1).',
-        'Примерът от раздела с алгоритмите. q₄ = cos 90° = 0, така че набор 1 би делил на нула: изберете „Винаги първо q₄“ по-горе, за да видите провала. И трите правила го избягват и избират набор 2 (q₁ = 1).',
+        'Half a turn about x, as in the hero and the algorithms section. q₄ = cos 90° = 0, so set 1 would divide by zero: choose “Always q₄ first” above to see it fail. All three rules avoid it and pick set 2 (q₁ = 1).',
+        'Половин оборот около x, както в началото и в раздела с алгоритмите. q₄ = cos 90° = 0, така че набор 1 би делил на нула: изберете „Винаги първо q₄“ по-горе, за да видите провала. И трите правила го избягват и избират набор 2 (q₁ = 1).',
       ),
     make: () => {
       const q = axisAngleToQuat([1, 0, 0], 180 * deg);
@@ -92,26 +66,6 @@ const PRESETS: Preset[] = [
         'Почти половин оборот: q₄ = cos 89.9999995° ≈ 8.7 × 10⁻⁹. Трите правила избират набор 2 (q₁ ≈ 1) и са точни. Изберете „Винаги първо q₄“ по-горе: без нормализиране |q| ≈ 1.66 и C(q) е далеч от C; нормализирането скрива по-голямата част, но грешката пак е около 50 милиона пъти закръглянето при двойна точност.',
       ),
     make: () => fromQ(axisAngleToQuat([1, 0, 0], 179.999999 * deg)),
-  },
-  {
-    id: 'diag120',
-    label: () => L('120° about (1,1,1)', '120° около (1,1,1)'),
-    note: () =>
-      L(
-        'q = (½, ½, ½, ½): all four terms equal 1, a four-way tie. Max value picks set 1, Shepperd falls through every test to set 4, norm constraint picks set 1. Every pivot is 0.5, so all are fine.',
-        'q = (½, ½, ½, ½): и четирите члена са равни на 1, четворно равенство. Максималната стойност избира набор 1, Шепърд минава през всички проверки до набор 4, ограничението по норма избира набор 1. Всеки опорен компонент е 0.5, така че всички са наред.',
-      ),
-    make: () => ({ dcm: [0, 1, 0, 0, 0, 1, 1, 0, 0], q: [0.5, 0.5, 0.5, 0.5] }),
-  },
-  {
-    id: 'weak',
-    label: () => L('Weak pivot', 'Слаб опорен компонент'),
-    note: () =>
-      L(
-        'q₄ = 0.3, so 4q₄² = 0.36, just above k = 0.25. Norm constraint accepts the small pivot q₄ = 0.3. Max value and Shepperd pick q₁ ≈ 0.95. With k above 0.36, norm constraint skips set 1 too.',
-        'q₄ = 0.3, така че 4q₄² = 0.36, малко над k = 0.25. Ограничението по норма приема малкия опорен компонент q₄ = 0.3. Максималната стойност и Шепърд избират q₁ ≈ 0.95. При k над 0.36 ограничението по норма също пропуска набор 1.',
-      ),
-    make: () => fromQ(axisAngleToQuat([1, 0, 0], 2 * Math.acos(0.3))),
   },
   {
     id: 'spacecraft',
@@ -137,23 +91,13 @@ const PRESETS: Preset[] = [
       return { dcm: dcm.map((v) => v + NOISE * rng.gaussian()) as unknown as Dcm, q };
     },
   },
-  {
-    id: 'random',
-    label: () => L('Random', 'Случайно'),
-    note: () =>
-      L(
-        'A uniformly random rotation. After a run, it is drawn from the current batch.',
-        'Равномерно случайно завъртане. След пускане се взема от текущата извадка.',
-      ),
-    make: () => fromQ(randomQuaternion(localRng)),
-  },
 ];
 
 let view: AttitudeView | null = null;
 let viewQ: AttitudeView | null = null;
 
 /** The converter opens on half a turn about z: q₄ = 0, the case the selection rules exist for. */
-let current: { dcm: Dcm; q: Quat | null } = PRESETS[2].make();
+let current: { dcm: Dcm; q: Quat | null } = PRESETS[0].make();
 let activePreset = 'x180';
 let getK: () => number = () => 0.25;
 /** The converter also offers the naive approach, always equation set 1, to show what the rules prevent. */
@@ -291,20 +235,13 @@ function converterShell(): string {
       <p class="attitude__agree" id="attitude-agree" hidden></p>
       <p class="muted attitude__legend" data-ex="legend"></p>
     </figure>
-    <div class="card conv-output">
-      <div class="card__head">
-        <h3 data-ex="outTitle"></h3>
-        <span id="conv-chip"></span>
-      </div>
+    <div class="card conv-steps">
       <div class="conv-options">
+        <span class="conv-options__label" data-ex="rule"></span>
         <div class="seg" role="radiogroup" data-ex-label="method">
           ${[...METHODS, 'naive' as const].map((m) => `<button type="button" role="radio" data-conv-method="${m}" aria-checked="${m === convMethod}"></button>`).join('')}
         </div>
-        <label class="check"><input type="checkbox" id="conv-normalize" checked /> <span data-ex="normalize"></span></label>
       </div>
-      <div id="conv-result" aria-live="polite"></div>
-    </div>
-    <div class="card conv-steps">
       <div class="conv-steps__bars">
         <h3 data-ex="diagTitle"></h3>
         <p class="muted conv-steps__text" data-ex="diagText"></p>
@@ -316,8 +253,22 @@ function converterShell(): string {
         <div id="steps-body"></div>
       </div>
     </div>
+    <div class="card conv-output">
+      <div class="card__head">
+        <h3 data-ex="outTitle"></h3>
+        <span id="conv-chip"></span>
+      </div>
+      <div class="conv-options">
+        <label class="check"><input type="checkbox" id="conv-normalize" checked /> <span data-ex="normalize"></span></label>
+      </div>
+      <div id="conv-result" aria-live="polite"></div>
+    </div>
   </div>`;
 }
+
+/** The step numbers of the algorithms section, so the converter reads as their worked example. */
+const stepTag = (n: string) => `<span class="algo-step__n">${L('Step', 'Стъпка')} ${n}</span>`;
+const stepsTag = (n: string) => `<span class="algo-step__n">${L('Steps', 'Стъпки')} ${n}</span>`;
 
 const SHELL: Record<string, () => string> = {
   convLede: () =>
@@ -326,7 +277,9 @@ const SHELL: Record<string, () => string> = {
       'Въведете матрица на завъртане или я получете от пример или от ос и ъгъл. Преобразувайте я с някое от трите правила; кватернионът се превръща обратно в матрица за проверка.',
     ),
   inTitle: () => L('Rotation matrix C', 'Матрица на завъртане C'),
-  outTitle: () => L('Quaternion q', 'Кватернион q'),
+  outTitle: () =>
+    `${stepTag('4')}${L('The quaternion q, normalised and checked', 'Кватернионът q, нормализиран и проверен')}`,
+  rule: () => L('Rule', 'Правило'),
   normalize: () =>
     L(`${term('normalization', 'Normalise')} q to length 1`, `${term('normalization', 'Нормализирай')} q до дължина 1`),
   view3d: () => L('Original and converted attitude', 'Изходна и преобразувана ориентация'),
@@ -341,7 +294,7 @@ const SHELL: Record<string, () => string> = {
   axis: () => L('Axis', 'Ос'),
   angle: () => L('Angle', 'Ъгъл'),
   randomAxis: () => L('random', 'случайна'),
-  diagTitle: () => L('The four candidates: 4q²', 'Четирите кандидата: 4q²'),
+  diagTitle: () => `${stepTag('1')}${L('The four candidates: 4q²', 'Четирите кандидата: 4q²')}`,
   diagText: () =>
     L(
       `Each diagonal term is 4 × the square of one component, eqs. (6)–(9); the largest gives the safest ${term('pivot', 'pivot')}. The four always sum to 4.`,
@@ -462,8 +415,8 @@ function stepClass(tr: Trace, i: number): string {
 /** How the selected rule chose its equation set, and the three components that follow from the pivot. */
 function renderSteps(m: Dcm, k: number): void {
   const T = diagonalTerms(m[0], m[4], m[8]);
-  $('#steps-title').textContent =
-    `${L('How it chose', 'Как избра')}: ${convLabel(convMethod)}${convMethod === 'norm' ? `, k = ${k}` : ''}`;
+  $('#steps-title').innerHTML =
+    `${stepsTag('2–3')}${L('How it chose', 'Как избра')}: ${convLabel(convMethod)}${convMethod === 'norm' ? `, k = ${k}` : ''}`;
   let steps: string;
   let set: EquationSet | 0;
   let whyText: string;
@@ -706,7 +659,7 @@ function syncAxisAngle(): void {
     }
   }
   ($('#axang-angle') as HTMLInputElement).value = String(Math.round(theta));
-  const shown = Math.abs(theta - Math.round(theta)) < 1e-6 ? String(Math.round(theta)) : theta.toFixed(6);
+  const shown = Math.abs(theta - Math.round(theta)) < 1e-9 ? String(Math.round(theta)) : theta.toFixed(6);
   $('#axang-out').textContent = `${shown}°`;
 }
 
@@ -717,11 +670,7 @@ function matchesCurrent(m: Dcm): boolean {
 async function applyPreset(id: string): Promise<void> {
   const p = PRESETS.find((x) => x.id === id)!;
   activePreset = id;
-  if (id === 'random' && sampleFromBatch && batchSize > 0) {
-    current = await sampleFromBatch(Math.floor(Math.random() * batchSize));
-  } else {
-    current = p.make();
-  }
+  current = p.make();
   $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === id)));
   setNote(p.note);
   writeMatrix(current.dcm);
@@ -784,15 +733,4 @@ export function mountExplorer(kGetter: () => number): void {
 /** Re-render with the current k (called when the k slider moves). */
 export function refreshExplorer(): void {
   if (readMatrix()) update();
-}
-
-/** After a run, "Random" draws from the generated batch. */
-export function connectBatch(
-  sampler: (index: number) => Promise<{ dcm: Dcm; q: Quat | null }>,
-  n: number,
-  seed: number,
-): void {
-  sampleFromBatch = sampler;
-  batchSize = n;
-  localRng = new Rng(seed ^ 0x5bd1e995);
 }

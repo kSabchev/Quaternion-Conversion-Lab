@@ -15,6 +15,16 @@ async function quickRun(page: Page): Promise<void> {
   await expect(page.locator('#sweep-table')).not.toContainText('—');
 }
 
+/** Build a rotation in the converter from its axis-and-angle control. */
+async function axisAngle(page: Page, axis: string, deg: number): Promise<void> {
+  await page.locator('#axang-axis').selectOption(axis);
+  await page.locator('#axang-angle').evaluate((el: HTMLInputElement, v) => {
+    el.value = String(v);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, deg);
+  await expect(page.locator('#axang-out')).toHaveText(`${deg}°`);
+}
+
 async function setK(page: Page, k: string): Promise<void> {
   await page.locator('#ctl-k').evaluate((el: HTMLInputElement, v) => {
     el.value = v;
@@ -76,7 +86,7 @@ test('the hero run resets k to 0.25 and updates the converter', async ({ page })
   await expect(page.locator('#stale-banner')).toBeHidden();
 });
 
-test('converter presets show the documented tie-breaking', async ({ page }) => {
+test('converter: the rules break ties as documented', async ({ page }) => {
   await page.goto('/');
   const sets = async () => {
     const out: (string | undefined)[] = [];
@@ -87,13 +97,13 @@ test('converter presets show the documented tie-breaking', async ({ page }) => {
     return out;
   };
 
-  await page.locator('[data-preset="x90"]').click();
+  await axisAngle(page, 'x', 90); // q4 = q1: a two-way tie
   expect(await sets()).toEqual(['1', '2', '1']); // max, Shepperd, norm
-  await page.locator('[data-preset="diag120"]').click();
+  await axisAngle(page, 'diag', 120); // all four equal
   expect(await sets()).toEqual(['1', '4', '1']);
   await page.locator('[data-preset="x180"]').click();
   expect(await sets()).toEqual(['2', '2', '2']);
-  await page.locator('[data-preset="weak"]').click();
+  await axisAngle(page, 'x', 145); // q4 = 0.30: accepted by the norm constraint only
   expect(await sets()).toEqual(['2', '2', '1']);
 });
 
@@ -175,7 +185,7 @@ test('Bulgarian: the foundations, the rules, the results and the language choice
   await expect(page.locator('#theory-title')).toHaveText('Математически основи');
   await expect(page.locator('#algorithms-title')).toHaveText('Алгоритми за преобразуване');
   await expect(page.locator('#algorithms-body')).toContainText('Три правила за избор на опорния компонент');
-  await expect(page.locator('#algorithms-body')).toContainText('Преобразуването в шест стъпки');
+  await expect(page.locator('#algorithms-body')).toContainText('Преобразуването в четири стъпки');
   await expect(page.locator('#conventions')).toContainText('Ред на компонентите');
   await quickRun(page);
   await expect(page.locator('#results-summary')).toContainText('Отговорът в три реда');
@@ -186,7 +196,7 @@ test('Bulgarian: the foundations, the rules, the results and the language choice
   await expect(page.locator('#theory-title')).toHaveText('Математически основи');
   await page.locator('#lang-toggle').click();
   await expect(page.locator('#theory-title')).toHaveText('Mathematical background');
-  await expect(page.locator('#algorithms-body')).toContainText('The conversion in six steps');
+  await expect(page.locator('#algorithms-body')).toContainText('The conversion in four steps');
   expect(errors).toEqual([]);
 });
 
@@ -235,6 +245,10 @@ test('predict-then-run: answers are marked, and the run fills in measured values
   await q1.locator('[data-opt="0"]').click();
   await expect(q1.locator('.is-wrong')).toHaveText(/0 %/);
   await expect(q1.locator('.is-correct')).toHaveText(/25 %/);
+  // a plain question first: no run needed, so no measured value
+  const plain = page.locator('#quiz li[data-q="divide"]');
+  await plain.locator('[data-opt="1"]').click();
+  await expect(plain.locator('.is-correct')).toHaveText('The biggest');
   await expect(page.locator('#quiz .quiz__measured')).toHaveCount(0);
   await quickRun(page);
   await expect(page.locator('#quiz .quiz__measured')).toHaveCount(4);
@@ -309,12 +323,12 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
   expect(errors).toEqual([]);
 });
 
-test('phone: the first step is on the first screen; the section menu jumps and closes', async ({ page }) => {
+test('phone: the demo is on the first screen; the section menu jumps and closes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  // the primary call to action is on the first screen
-  const run = await page.locator('.hero .btn--primary').boundingBox();
-  expect(run!.y + run!.height).toBeLessThan(844);
+  // the demo comes straight after the title, and its slider is on the first screen
+  const slider = await page.locator('#demo-angle').boundingBox();
+  expect(slider!.y + slider!.height).toBeLessThan(844);
   const menu = page.locator('.mobile-nav');
   await expect(menu).toBeVisible();
   await menu.locator('summary').click();
@@ -410,7 +424,7 @@ test('converter: a spacecraft attitude converts with every rule; bad matrices ar
   await expect(page.locator('#conv-result')).toContainText('|q| before normalising');
   // a reflection has no quaternion
   const cells = page.locator('#matrix input');
-  await page.locator('[data-preset="identity"]').click();
+  await axisAngle(page, 'x', 0);
   await cells.nth(8).fill('-1');
   await expect(page.locator('#matrix-meta')).toContainText('det C ≤ 0');
   expect(errors).toEqual([]);
@@ -418,7 +432,7 @@ test('converter: a spacecraft attitude converts with every rule; bad matrices ar
 
 test('converter steps: how the selected rule chose, the pivot and the other three components', async ({ page }) => {
   await page.goto('/');
-  await page.locator('[data-preset="weak"]').click();
+  await axisAngle(page, 'x', 145);
   await page.locator('[data-conv-method="norm"]').click();
   const steps = page.locator('#steps-body');
   await expect(steps.locator('.trace-why')).toContainText('first term above k = 0.25');
@@ -541,7 +555,12 @@ test('further mathematics page: gimbal lock merges yaw and roll; the quaternion 
 test('for everyone: the plain page tells the Apollo story and has the same demo', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  await page.locator('.hero__everyone a').click();
+  // the Apollo line lands on the story
+  await page.locator('.hero__apollo a').click();
+  await expect(page).toHaveURL(/everyone\.html#p-apollo$/);
+  await expect(page.locator('#p-apollo')).toBeInViewport();
+  await page.goto('/');
+  await page.locator('.hero a[href="everyone.html"]').click();
   await expect(page).toHaveURL(/everyone\.html$/);
   await expect(page.locator('#everyone-title')).toHaveText('Which way is the satellite pointing?');
   await expect(page.locator('.everyone__quote')).toContainText('fourth gimbal for Christmas');
@@ -598,9 +617,9 @@ test('converter: opens on half a turn and states the error in plain words', asyn
   // the axis-and-angle control shows the same rotation as the matrix
   await expect(page.locator('#axang-axis')).toHaveValue('x');
   await expect(page.locator('#axang-out')).toHaveText('180°');
-  await page.locator('[data-preset="diag120"]').click();
-  await expect(page.locator('#axang-axis')).toHaveValue('diag');
-  await expect(page.locator('#axang-out')).toHaveText('120°');
+  await page.locator('[data-preset="near180"]').click();
+  await expect(page.locator('#axang-axis')).toHaveValue('x');
+  await expect(page.locator('#axang-out')).toHaveText('179.999999°');
   await page.locator('[data-preset="spacecraft"]').click();
   await expect(page.locator('#axang-axis')).toHaveValue('random');
   await page.locator('[data-preset="x180"]').click();

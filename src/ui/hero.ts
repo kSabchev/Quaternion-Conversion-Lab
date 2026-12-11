@@ -6,7 +6,7 @@ import type { Dcm, EquationSet, Quat } from '../core/types';
 import { $ } from '../util/dom';
 import { L, getLang, onLangChange } from '../i18n';
 import { AttitudeView } from './attitude3d';
-import { plainAngle } from './plain';
+import { plainAngle, plainScale } from './plain';
 
 /**
  * The hero's demo: one angle slider turns the satellite about x. Two readouts compare the obvious method (always
@@ -66,8 +66,10 @@ function shell(): string {
     </div>
     <input id="demo-angle" class="hero-demo__range" type="range" min="0" max="360" step="0.1" value="${START}" />
     <dl class="hero-demo__out" aria-live="polite">
-      <dt>${L('Always start from q₄', 'Винаги първо q₄')}</dt><dd id="demo-naive"></dd>
-      <dt>${L('Start from the largest', 'Първо най-голямото')}</dt><dd id="demo-safe"></dd>
+      <dt>${L('The obvious way', 'Очевидният начин')}<small>${L('always q₄ first', 'винаги първо q₄')}</small></dt>
+      <dd><span id="demo-naive"></span><small class="hero-demo__scale" id="demo-naive-scale"></small></dd>
+      <dt>${L('The safe way', 'Сигурният начин')}<small>${L('the biggest number first', 'първо най-голямото число')}</small></dt>
+      <dd><span id="demo-safe"></span><small class="hero-demo__scale" id="demo-safe-scale"></small></dd>
     </dl>
     <p class="hero-demo__verdict" id="demo-verdict"></p>
     <p class="hero-demo__foot">${L(
@@ -102,6 +104,8 @@ function update(): void {
   naiveEl.textContent = failed ? L('fails: divides by zero', 'проваля се: дели на нула') : plainAngle(eNaive);
   naiveEl.classList.toggle('bad', failed || eNaive > 1e3 * Math.max(eSafe, 1e-12));
   $('#demo-safe').textContent = plainAngle(eSafe);
+  $('#demo-naive-scale').textContent = failed ? '' : plainScale(eNaive);
+  $('#demo-safe-scale').textContent = plainScale(eSafe);
 
   const ratio = eNaive / Math.max(eSafe, 1e-15);
   $('#demo-verdict').innerHTML = failed

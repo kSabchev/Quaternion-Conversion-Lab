@@ -1,5 +1,4 @@
 import type { Counts } from '../core/batch';
-import type { Dcm, Quat } from '../core/types';
 import type { RunResult, WorkerRequest, WorkerResponse } from './protocol';
 
 type Progress = (phase: 'generate' | 'benchmark' | 'branch', done: number, total: number) => void;
@@ -52,11 +51,5 @@ export class BenchmarkClient {
     const msg = await this.request({ type: 'sweep', ks });
     if (msg.type !== 'sweep') throw new Error('Unexpected worker reply');
     return { n: msg.n, points: msg.points };
-  }
-
-  async sample(index: number): Promise<{ dcm: Dcm; q: Quat | null }> {
-    const msg = await this.request({ type: 'sample', index });
-    if (msg.type !== 'sample') throw new Error('Unexpected worker reply');
-    return { dcm: msg.dcm, q: msg.q };
   }
 }
