@@ -7,10 +7,11 @@ import { extra } from '../ui/extra';
 // oxlint-disable-next-line import/default
 import selectorsSource from '../core/selectors.ts?raw';
 import { MIN, REPO, eqRow, prose, sub } from './markup';
+import { renderBasics } from './background';
 
 /**
- * Section 02, Conversion algorithms: the four steps of the conversion, the four equation sets and the three rules that
- * choose one. Equations are numbered (1)-(15) in the order sections 01 and 02 show them.
+ * The rules section: the quaternion and its matrix, the four steps of the conversion, the four equation sets and the
+ * three rules that choose one. Equations are numbered (1)-(15) in the order the section shows them.
  */
 
 const pivotOf = { 1: 'q_4', 2: 'q_1', 3: 'q_2', 4: 'q_3' } as const;
@@ -141,13 +142,12 @@ export function renderAlgorithms(): string {
 
   return `
   <p class="section-lede">${L(
-    `The formulas for the conversion are standard. The hard part is deciding which of the four components to compute
-    first, because the other three are divided by it. This section gives the four steps of the conversion, then compares
-    the three rules that make the decision.`,
-    `Формулите за преобразуването са стандартни. Трудната част е решението кой от четирите компонента да се изчисли
-    първи, защото другите три се делят на него. Разделът дава четирите стъпки на преобразуването и след това
-    сравнява трите правила, които вземат решението.`,
+    `The quaternion and its matrix, the four steps that undo the matrix, and the three rules for step 2, where the first
+    component is chosen.`,
+    `Кватернионът и матрицата му, четирите стъпки, които я „развиват“, и трите правила за стъпка 2, в която се избира
+    първият компонент.`,
   )}</p>
+  ${renderBasics()}
 
   ${sub('a-steps', '', 'The conversion in four steps', 'Преобразуването в четири стъпки')}
   <p class="worked-link">${L(

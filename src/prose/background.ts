@@ -4,7 +4,11 @@ import { term } from '../ui/glossary';
 import { extra } from '../ui/extra';
 import { MIN, eqRow, prose, row, sub } from './markup';
 
-/** Section 01, Mathematical background: quaternions, the rotation matrix, the conventions and their pitfalls. */
+/**
+ * The mathematics of the conversion, in two parts: the basics the rules need (the quaternion and its matrix, eqs. (1)-(4)),
+ * shown at the top of the rules section, and the rest (properties of the matrix, the sign, the conventions), shown
+ * under Beyond the main question.
+ */
 
 function plainWordsPanel(): string {
   return extra(
@@ -175,14 +179,10 @@ const DCM_TEX = `C = \\begin{bmatrix}
     2(q_1q_3 + q_4q_2) & 2(q_2q_3 - q_4q_1) & q_4^2 - q_1^2 - q_2^2 + q_3^2
   \\end{bmatrix}`;
 
-export function renderBackground(): string {
+/** The quaternion and its matrix: eqs. (1)-(4), all the rules need. */
+export function renderBasics(): string {
   return `
-  <p class="section-lede">${L(
-    'Only what the conversion needs: the quaternion, its matrix, the properties of that matrix, the sign ambiguity and the conventions. Equations are numbered (1)–(15) across this section and the next.',
-    'Само необходимото за преобразуването: кватернионът, матрицата му, свойствата на тази матрица, нееднозначността на знака и конвенциите. Уравненията са номерирани (1)–(15) в този и в следващия раздел.',
-  )}</p>
-
-  ${sub('f-quaternions', '1', 'Quaternions and the unit constraint', 'Кватерниони и условието за единична дължина')}
+  ${sub('f-quaternions', '', 'The quaternion and the unit constraint', 'Кватернионът и условието за единична дължина')}
   ${prose(
     `A rotation by angle ${tex('\\theta')} about the unit axis ${tex('\\mathbf{r} = (x_0, y_0, z_0)')} is the unit
     ${term('quaternion', 'quaternion')}`,
@@ -203,7 +203,7 @@ export function renderBackground(): string {
   )}
   <div class="extras-stack">${plainWordsPanel()}</div>
 
-  ${sub('f-dcm', '2', 'From quaternion to rotation matrix', 'От кватерниона към матрицата на завъртане')}
+  ${sub('f-dcm', '', 'From quaternion to rotation matrix', 'От кватерниона към матрицата на завъртане')}
   ${prose(
     `The quaternion gives the ${term('dcm', 'direction cosine matrix (DCM)')} directly:`,
     `Кватернионът дава ${term('dcm', 'матрицата на направляващите косинуси (DCM)')} директно:`,
@@ -212,13 +212,18 @@ export function renderBackground(): string {
   ${prose(
     `Every element is a sum of products of two components. The diagonal contains only <em>squares</em>; the off-diagonal
     elements contain <em>products of pairs</em>. Going from ${tex('q')} to ${tex('C')} is this one formula. Going back
-    means undoing it, which is the subject of <a href="#algorithms">Conversion algorithms</a>.`,
+    means undoing it, in the four steps below.`,
     `Всеки елемент е сбор от произведения на два компонента. Диагоналът съдържа само <em>квадрати</em>, а
     извъндиагоналните елементи — <em>произведения на двойки</em>. Преходът от ${tex('q')} към ${tex('C')} е тази една
-    формула. Обратният преход означава тя да се „развие“, което е темата на <a href="#algorithms">„Алгоритми за преобразуване“</a>.`,
-  )}
+    формула. Обратният преход означава тя да се „развие“, в четирите стъпки по-долу.`,
+  )}`;
+}
 
-  ${sub('f-matrices', '3', 'Properties of a rotation matrix', 'Свойства на матрицата на завъртане')}
+/** The rest of the mathematics: not needed for the main question, shown under Beyond the main question. */
+export function renderMoreMath(): string {
+  return `
+
+  ${sub('f-matrices', '', 'Properties of a rotation matrix', 'Свойства на матрицата на завъртане')}
   ${prose(
     `The columns of ${tex('C')} are unit vectors at right angles to each other, and ${tex('C')} does not mirror space:`,
     `Стълбовете на ${tex('C')} са единични вектори, перпендикулярни един на друг, и ${tex('C')} не отразява
@@ -237,7 +242,7 @@ export function renderBackground(): string {
   )}
   <div class="eq-block">${dtex('\\varepsilon_\\text{orth} = \\lVert C^{\\mathsf T} C - I \\rVert_F, \\qquad \\varepsilon_\\text{det} = |\\det C - 1|')}</div>
 
-  ${sub('f-ambiguity', '4', 'Sign ambiguity: q and −q', 'Нееднозначност на знака: q и −q')}
+  ${sub('f-ambiguity', '', 'Sign ambiguity: q and −q', 'Нееднозначност на знака: q и −q')}
   ${prose(
     `Every element of eq. (4) is a product of two components, so changing the sign of all four changes nothing:
     ${tex('q')} and ${tex('-q')} describe the same rotation. Every rotation matrix has exactly two quaternions. This is why
@@ -250,7 +255,7 @@ export function renderBackground(): string {
     отново има значение: вижте <a href="#x-continuity">„Непрекъснатост на кватерниона“</a>.`,
   )}
 
-  ${sub('f-conventions', '5', 'Conventions', 'Конвенции')}
+  ${sub('f-conventions', '', 'Conventions', 'Конвенции')}
   ${prose(
     'Formulas for rotations come in several conventions. This site uses one set throughout:',
     'Формулите за завъртания съществуват в няколко конвенции. Сайтът използва навсякъде една и съща:',
@@ -258,7 +263,7 @@ export function renderBackground(): string {
   ${conventionsCard()}
   <div class="extras-stack">${conventionsPanel()}</div>
   <p class="more-math"><a href="math.html">${L(
-    'Further mathematics, outside the main question: Euler angles and gimbal lock →',
-    'Допълнителна математика, извън основния въпрос: ъгли на Ойлер и „заключване на кардана“ →',
+    'Further mathematics on its own page: Euler angles and gimbal lock →',
+    'Още математика на отделна страница: ъгли на Ойлер и „заключване на кардана“ →',
   )}</a></p>`;
 }

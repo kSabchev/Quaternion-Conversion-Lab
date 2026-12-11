@@ -29,20 +29,22 @@
           <span>Quaternion Conversion Lab</span>
         </a>
         <nav class="topnav" data-i18n-label="nav.label">
-          <a href="#theory" data-group="theory" data-i18n="nav.theory"></a>
+          <a href="#problem" data-group="problem" data-i18n="nav.problem"></a>
           <a href="#algorithms" data-group="algorithms" data-i18n="nav.algorithms"></a>
           <a href="#converter" data-group="converter" data-i18n="nav.convert"></a>
           <a href="#experiment" data-group="experiment" data-i18n="nav.experiment"></a>
           <a href="#findings" data-group="findings" data-i18n="nav.findings"></a>
+          <a href="#beyond" data-group="beyond" data-i18n="nav.beyond"></a>
         </nav>
         <details class="mobile-nav">
           <summary data-i18n="nav.label"></summary>
           <nav data-i18n-label="nav.label">
-            <a href="#theory" data-group="theory" data-i18n="nav.theory"></a>
+            <a href="#problem" data-group="problem" data-i18n="nav.problem"></a>
             <a href="#algorithms" data-group="algorithms" data-i18n="nav.algorithms"></a>
             <a href="#converter" data-group="converter" data-i18n="nav.convert"></a>
             <a href="#experiment" data-group="experiment" data-i18n="nav.experiment"></a>
             <a href="#findings" data-group="findings" data-i18n="nav.findings"></a>
+            <a href="#beyond" data-group="beyond" data-i18n="nav.beyond"></a>
           </nav>
         </details>
         <div class="topbar__actions">
@@ -109,15 +111,15 @@
         </div>
       </section>
 
-      <!-- 01 MATHEMATICAL BACKGROUND -->
-      <section class="slide" id="theory" aria-labelledby="theory-title">
+      <!-- THE PROBLEM: the one question, why it matters, what the sections after it answer -->
+      <section class="slide" id="problem" aria-labelledby="problem-title">
         <header class="section-head">
-          <h2 id="theory-title" data-i18n="section.theory"></h2>
+          <h2 id="problem-title" data-i18n="section.problem"></h2>
         </header>
-        <div id="theory-body"></div>
+        <div id="problem-body"></div>
       </section>
 
-      <!-- 02 CONVERSION ALGORITHMS -->
+      <!-- THE CONVERSION AND THE THREE RULES -->
       <section class="slide" id="algorithms" aria-labelledby="algorithms-title">
         <header class="section-head">
           <h2 id="algorithms-title" data-i18n="section.algorithms"></h2>
@@ -125,7 +127,7 @@
         <div id="algorithms-body"></div>
       </section>
 
-      <!-- 03 CONVERT A MATRIX -->
+      <!-- CONVERTER -->
       <section class="slide" id="converter" aria-labelledby="converter-title">
         <header class="section-head">
           <h2 id="converter-title" data-i18n="section.converter"></h2>
@@ -133,7 +135,7 @@
         <div id="converter-body"></div>
       </section>
 
-      <!-- 04 NUMERICAL EXPERIMENT -->
+      <!-- EXPERIMENT: the counts, times and accuracy that answer the question -->
       <section class="slide" id="experiment" aria-labelledby="experiment-title">
         <header class="section-head">
           <h2 id="experiment-title" data-i18n="section.experiment"></h2>
@@ -336,7 +338,23 @@
             <div class="table-wrap" id="stability-table"></div>
           </details>
         </figure>
+      </section>
 
+      <!-- FINDINGS: the answer first -->
+      <section class="slide" id="findings" aria-labelledby="findings-title">
+        <header class="section-head">
+          <h2 id="findings-title" data-i18n="section.findings"></h2>
+        </header>
+        <div id="findings-body"></div>
+      </section>
+
+      <!-- BEYOND THE MAIN QUESTION: everything here is extra -->
+      <section class="slide slide--beyond" id="beyond" aria-labelledby="beyond-title">
+        <header class="section-head">
+          <h2 id="beyond-title" data-i18n="section.beyond"></h2>
+        </header>
+        <p class="section-lede" data-i18n="beyond.lede"></p>
+        <div id="beyond-math"></div>
         <h3 class="subhead" id="x-imperfect" data-i18n="exp.hImperfect"></h3>
         <div class="callout" data-i18n="exp.cImperfect"></div>
         <figure class="card chart-card" id="noisy-card">
@@ -418,14 +436,6 @@ if (q[0]*prev[0] + q[1]*prev[1] + q[2]*prev[2] + q[3]*prev[3] &lt; 0) q = q.map(
           </div>
         </div>
         <div id="insights-body"></div>
-      </section>
-
-      <!-- 05 CONCLUSIONS -->
-      <section class="slide" id="findings" aria-labelledby="findings-title">
-        <header class="section-head">
-          <h2 id="findings-title" data-i18n="section.findings"></h2>
-        </header>
-        <div id="findings-body"></div>
       </section>
     </main>
 

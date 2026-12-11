@@ -1,12 +1,13 @@
 import { $ } from '../util/dom';
 import { onLangChange } from '../i18n';
-import { renderBackground } from '../prose/background';
+import { renderMoreMath } from '../prose/background';
+import { renderProblem } from '../prose/problem';
 import { renderAlgorithms } from '../prose/algorithms';
 import { calculatorHtml, methodPanel, sharesDerivation } from '../prose/experiment';
 
 /**
- * Mounts the prose of sections 01 and 02 and the theory parts of section 04 (the text lives in src/prose), and keeps
- * it in the current language.
+ * Mounts the prose of the problem and rules sections, the mathematics under Beyond the main question and the theory
+ * parts of the experiment (the text lives in src/prose), and keeps it in the current language.
  */
 
 /** Live share calculator in the shares panel. */
@@ -21,7 +22,7 @@ function wireCalculator(): void {
 }
 
 /* ------------------------------------------------------------------ */
-/* 04: the theory parts of the experiment                               */
+/* the theory parts of the experiment                                   */
 /* ------------------------------------------------------------------ */
 
 function renderMethodPanels(): string {
@@ -38,13 +39,14 @@ function rerender(el: HTMLElement, html: string): void {
 }
 
 const VIEWS: [string, () => string][] = [
-  ['#theory-body', renderBackground],
+  ['#problem-body', renderProblem],
   ['#algorithms-body', renderAlgorithms],
+  ['#beyond-math', renderMoreMath],
   ['#cost-derivation', sharesDerivation],
   ['#method-panels', renderMethodPanels],
 ];
 
-/** Fill the background and algorithm sections and the theory parts of the experiment. `afterRender` runs after every render. */
+/** Fill the problem and rules sections, the mathematics under Beyond and the theory parts of the experiment. `afterRender` runs after every render. */
 export function mountTheory(afterRender: () => void = () => {}): void {
   for (const [sel, fn] of VIEWS) $(sel).innerHTML = fn();
   wireCalculator();

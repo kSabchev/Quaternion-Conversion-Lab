@@ -323,18 +323,24 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 760px) {
-  .grid-4 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .topnav {
+/* The top bar needs about 1100 px with the site name (in Bulgarian): below that the name goes, and below 900 px the six
+   links fold into the Sections menu (and the floating contents button takes over). */
+@media (max-width: 1120px) {
+  .brand span {
     display: none;
   }
-  .brand span {
+}
+@media (max-width: 900px) {
+  .topnav {
     display: none;
   }
   .topbar__actions {
     margin-left: auto;
+  }
+}
+@media (max-width: 760px) {
+  .grid-4 {
+    grid-template-columns: minmax(0, 1fr);
   }
   main {
     padding: 0 1rem;
@@ -398,7 +404,7 @@ main {
 .mobile-nav a.is-active {
   background: var(--accent-soft);
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .mobile-nav {
     display: block;
   }
@@ -512,7 +518,7 @@ body.present .mobile-nav {
   background: var(--accent-soft);
   color: var(--text-primary);
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .toc.is-shown {
     display: block;
   }

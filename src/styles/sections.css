@@ -136,7 +136,7 @@ body.present .hero__sub {
 /* ---------- theory ---------- */
 /* Background and algorithms read as one column: text, equation boxes and panels share its width.
    Only the grids of equation sets and rule cards use the full width. */
-:is(#theory-body, #algorithms-body) > :not(.grid-3, .grid-4) {
+:is(#problem-body, #algorithms-body, #beyond-math) > :not(.grid-3, .grid-4) {
   max-width: var(--measure);
 }
 .prose {
@@ -378,7 +378,7 @@ pre.code {
   margin: 0;
 }
 
-/* ---------- background (#theory): conventions ---------- */
+/* ---------- mathematics under Beyond: conventions ---------- */
 .subhead__num {
   font-family: var(--font-mono);
   color: var(--accent);
@@ -1265,4 +1265,60 @@ body.present .hero__apollo {
 .everyone__demo {
   max-width: 34rem;
   margin: 1.5rem 0;
+}
+
+/* ---------- the problem: three cards, then the questions the sections after it answer ---------- */
+.problem {
+  margin: 1.5rem 0 0.5rem;
+}
+.problem-card {
+  padding: 1rem 1.15rem;
+}
+.problem-card__n {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+.problem-card h3 {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  margin: 0 0 0.4rem;
+}
+.problem-card p:last-child {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.questions {
+  max-width: var(--measure);
+  padding-left: 1.3rem;
+}
+.questions li {
+  margin: 0.55rem 0;
+}
+.problem__then {
+  max-width: var(--measure);
+  color: var(--text-secondary);
+}
+
+/* ---------- findings: the answer stands out from the details under it ---------- */
+.findings__answer {
+  max-width: var(--measure);
+  font-size: 1.15rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+.findings__then {
+  max-width: var(--measure);
+  margin-top: 1.25rem;
+}
+
+/* ---------- beyond the main question: set apart, quieter heading ---------- */
+.slide--beyond {
+  border-top: 2px dashed var(--border-strong);
+}
+.slide--beyond > .section-head h2 {
+  color: var(--text-secondary);
 }

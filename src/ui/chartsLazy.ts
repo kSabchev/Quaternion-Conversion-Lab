@@ -1,6 +1,6 @@
 /**
  * Chart.js is about a third of the JavaScript. It is loaded as a separate chunk, and only
- * once the Experiment section (where every chart lives) comes within reach of the screen,
+ * once a section with charts (Experiment, Beyond the main question) comes within reach of the screen,
  * so a reader who stays at the top never downloads it. Calls made before it arrives are
  * queued on the same promise and run in order. loadCharts() loads it at once (export, print).
  */
@@ -14,11 +14,11 @@ export function loadCharts(): Promise<ChartsModule> {
   return loading;
 }
 
-/** Resolves when the charts' section is within about two screens of the viewport. */
+/** Resolves when a section with charts is within about two screens of the viewport. */
 function chartsNear(): Promise<void> {
   near ??= new Promise<void>((resolve) => {
-    const section = document.getElementById('experiment');
-    if (!section || !('IntersectionObserver' in window)) return resolve();
+    const sections = document.querySelectorAll('#experiment, #beyond');
+    if (sections.length === 0 || !('IntersectionObserver' in window)) return resolve();
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -28,7 +28,7 @@ function chartsNear(): Promise<void> {
       },
       { rootMargin: '200% 0px' },
     );
-    io.observe(section);
+    sections.forEach((s) => io.observe(s));
     window.addEventListener('beforeprint', () => resolve(), { once: true });
   });
   return near;

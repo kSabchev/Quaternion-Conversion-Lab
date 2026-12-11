@@ -291,6 +291,11 @@ mountLinkedHover();
 }
 mountSlew();
 mountLevelFilter();
+// The background section is gone: its first half opens the rules, the rest is under Beyond the main question.
+if (location.hash === '#theory') {
+  history.replaceState(null, '', '#problem');
+  document.getElementById('problem')!.scrollIntoView();
+}
 mountPanelLinks();
 
 // A chart inside a panel that was closed has no size yet: redraw when a panel opens.

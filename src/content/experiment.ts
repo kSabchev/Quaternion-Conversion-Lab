@@ -5,8 +5,8 @@
 
 export const EXPERIMENT: Record<string, [en: string, bg: string]> = {
   'exp.intro': [
-    'The three rules run on the same uniformly random rotation matrices from a fixed seed, so every run can be repeated. A run counts how often each rule picks each equation set, checks the shares against theory (χ² test) and times each rule. Three studies follow: accuracy, noisy matrices and continuity along a slew.',
-    'Трите правила се прилагат върху едни и същи равномерно случайни матрици на завъртане от фиксирано начално число, така че всяко пускане може да се повтори. Пускането преброява колко често всяко правило избира всеки набор уравнения, сравнява дяловете с теорията (χ² тест) и измерва времето на всяко правило. Следват три изследвания: точност, матрици с шум и непрекъснатост при плавно завъртане.',
+    'The three rules run on the same uniformly random rotation matrices from a fixed seed, so every run can be repeated. A run counts how often each rule picks each equation set, checks the shares against theory (χ² test) and times each rule. The accuracy study after it shows what a small first component costs.',
+    'Трите правила се прилагат върху едни и същи равномерно случайни матрици на завъртане от фиксирано начално число, така че всяко пускане може да се повтори. Пускането преброява колко често всяко правило избира всеки набор уравнения, сравнява дяловете с теорията (χ² тест) и измерва времето на всяко правило. Изследването на точността след това показва колко струва малкият първи компонент.',
   ],
   'exp.hRun': ['Run and results', 'Пускане и резултати'],
   'exp.run': ['Run experiment', 'Пусни експеримента'],

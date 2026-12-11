@@ -161,14 +161,14 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
       )
       .join(', '),
   );
-  expect(await advanceTo('theory'), `the title slide fits one screen (${fit})`).toBe(1);
-  // the foundations are taller than a screen: they are paged through, then the converter comes up
+  expect(await advanceTo('problem'), `the title slide fits one screen (${fit})`).toBe(1);
+  // the problem and the rules are taller than a screen: they are paged through, then the converter comes up
   expect(await advanceTo('converter')).toBeGreaterThan(1);
-  // ← from the top of the converter pages back into the foundations
+  // ← from the top of the converter pages back into the rules
   await page.keyboard.press('ArrowLeft');
   await settle();
   expect(await top('converter')).toBeGreaterThan(80);
-  expect(await top('theory')).toBeLessThan(0);
+  expect(await top('algorithms')).toBeLessThan(0);
 
   // no horizontal overflow, and the hero heading is readable at projector size
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -176,14 +176,14 @@ test('presentation mode at 1280×720: sections fit and arrow keys step through t
   await expect(page.locator('body')).not.toHaveClass(/present/);
 });
 
-test('Bulgarian: the foundations, the rules, the results and the language choice', async ({ page }) => {
+test('Bulgarian: the problem, the rules, the results and the language choice', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
   await expect(page.locator('#lang-toggle [data-lang-opt="bg"]')).toHaveClass(/is-current/);
-  await expect(page.locator('#theory-title')).toHaveText('Математически основи');
-  await expect(page.locator('#algorithms-title')).toHaveText('Алгоритми за преобразуване');
+  await expect(page.locator('#problem-title')).toHaveText('Проблемът: кой компонент първи');
+  await expect(page.locator('#algorithms-title')).toHaveText('Преобразуването и три правила за първия компонент');
   await expect(page.locator('#algorithms-body')).toContainText('Три правила за избор на опорния компонент');
   await expect(page.locator('#algorithms-body')).toContainText('Преобразуването в четири стъпки');
   await expect(page.locator('#conventions')).toContainText('Ред на компонентите');
@@ -191,18 +191,36 @@ test('Bulgarian: the foundations, the rules, the results and the language choice
   await expect(page.locator('#results-summary')).toContainText('Отговорът в три реда');
   await expect(page.locator('#results-table')).toContainText('Набор 1');
   // the choice survives a reload, and switching back restores the English text
-  await expect(page.locator('#findings-body')).toContainText('Какво показва лабораторията');
+  await expect(page.locator('#findings-body')).toContainText('Изчислявайте първо най-големия компонент');
   await page.reload();
-  await expect(page.locator('#theory-title')).toHaveText('Математически основи');
+  await expect(page.locator('#problem-title')).toHaveText('Проблемът: кой компонент първи');
   await page.locator('#lang-toggle').click();
-  await expect(page.locator('#theory-title')).toHaveText('Mathematical background');
+  await expect(page.locator('#problem-title')).toHaveText('The problem: which component first');
   await expect(page.locator('#algorithms-body')).toContainText('The conversion in four steps');
   expect(errors).toEqual([]);
 });
 
+test('the top bar fits at every width, in both languages', async ({ page }) => {
+  await page.goto('/');
+  for (const lang of ['en', 'bg']) {
+    if (lang === 'bg') await page.locator('#lang-toggle').click();
+    for (const width of [800, 950, 1100, 1280]) {
+      await page.setViewportSize({ width, height: 700 });
+      const right = await page.locator('.topbar__actions').evaluate((el) => el.getBoundingClientRect().right);
+      expect(right, `${lang} at ${width} px`).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test('the old address of the background lands on the problem', async ({ page }) => {
+  await page.goto('/#theory');
+  await expect(page).toHaveURL(/#problem$/);
+  await expect(page.locator('#problem-title')).toBeInViewport();
+});
+
 test('glossary terms explain themselves on focus', async ({ page }) => {
   await page.goto('/');
-  const dcm = page.locator('#theory .term[data-term="dcm"]').first();
+  const dcm = page.locator('#algorithms .term[data-term="dcm"]').first();
   await dcm.focus();
   await expect(page.locator('#term-tip')).toBeVisible();
   await expect(page.locator('#term-tip')).toContainText('rotation matrix');
@@ -334,7 +352,7 @@ test('phone: the demo is on the first screen; the section menu jumps and closes'
   const menu = page.locator('.mobile-nav');
   await expect(menu).toBeVisible();
   await menu.locator('summary').click();
-  await expect(menu.locator('a')).toHaveCount(5);
+  await expect(menu.locator('a')).toHaveCount(6);
   await menu.locator('a[href="#experiment"]').click();
   await expect(menu).not.toHaveAttribute('open', '');
   await expect(page).toHaveURL(/#experiment$/);
@@ -449,13 +467,19 @@ test('navigation: one top link per section, contents panel and the comparison ta
   const errors = watchErrors(page);
   await page.goto('/');
   const links = page.locator('.topnav a');
-  await expect(links).toHaveText(['Background', 'Algorithms', 'Converter', 'Experiment', 'Findings']);
+  await expect(links).toHaveText(['Problem', 'Rules', 'Converter', 'Experiment', 'Findings', 'Beyond']);
   // each top link is a word of its section's heading
-  for (const id of ['theory', 'algorithms', 'converter', 'experiment', 'findings']) {
+  for (const id of ['problem', 'algorithms', 'converter', 'experiment', 'findings', 'beyond']) {
     const word = (await page.locator(`.topnav a[data-group="${id}"]`).textContent())!;
     await expect(page.locator(`#${id} h2`)).toContainText(new RegExp(word, 'i'));
   }
-  await page.locator('#theory-body a[href="#algorithms"]').click();
+  // the problem comes first, the extras last
+  const order = await page.locator('main > section').evaluateAll((s) => s.map((e) => e.id));
+  expect(order).toEqual(['top', 'problem', 'algorithms', 'converter', 'experiment', 'findings', 'beyond']);
+  await expect(page.locator('#findings-body > :first-child + .findings__answer')).toContainText(
+    'Compute the largest component first',
+  );
+  await page.locator('#problem-body a[href="#algorithms"]').click();
   await expect(page).toHaveURL(/#algorithms$/);
   await expect(page.locator('.topnav a[data-group="algorithms"]')).toHaveClass(/is-active/);
   await page.locator('.topnav a[data-group="converter"]').click();
@@ -528,7 +552,7 @@ test('noisy-matrix table sorts by column and equations copy their LaTeX', async 
   expect(Number(await first())).toBeGreaterThan(before);
 
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  const btn = page.locator('#theory .eq-row .copy-btn').first();
+  const btn = page.locator('#algorithms .eq-row .copy-btn').first();
   await btn.click();
   await expect(btn).toHaveClass(/is-copied/);
 });
@@ -577,7 +601,7 @@ test('further mathematics page: gimbal lock merges yaw and roll; the quaternion 
   await page.locator('#lang-toggle').click();
   await expect(page.locator('#euler-title')).toHaveText('Ойлерови ъгли и блокиране на кардана');
   await page.goto('/');
-  await expect(page.locator('#theory-title')).toHaveText('Математически основи');
+  await expect(page.locator('#problem-title')).toHaveText('Проблемът: кой компонент първи');
   expect(errors).toEqual([]);
 });
 
@@ -613,7 +637,7 @@ test('results table and shares chart share the hover', async ({ page }) => {
   // hovering the row heading marks the set for all three rules
   await page.locator('#results-table tr[data-set-row="3"] th').hover();
   await expect(page.locator('#results-table td.is-linked')).toHaveCount(3);
-  await page.locator('#theory-title').hover();
+  await page.locator('#problem-title').hover();
   await expect(page.locator('#results-table td.is-linked')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -8,8 +8,9 @@ import { fmtNum, fmtPct } from '../util/format';
 import { methodLabel } from './results';
 
 /**
- * Findings: the conclusions, the comparison table of the three rules, limitations, references and source. The table starts
- * from theory and fills in the simulated and measured values after a run.
+ * Findings: the answer to the main question first, then how the three rules differ, the comparison table, limitations,
+ * references and source. The side results (noisy matrices, continuity) are stated under Beyond the main question.
+ * The table starts from theory and fills in the simulated and measured values after a run.
  */
 
 const REPO = 'https://github.com/kSabchev/Quaternion-Conversion-Lab';
@@ -101,11 +102,10 @@ function comparisonTable(): string {
   </table>
   </div>
   <p class="table-note">${L(
-    `No rule is best on every row. For matrices from sensors or integration the estimator matters more than the rule
-    (Markley or the optimal quaternion); for a time series any rule needs the sign check.`,
-    `Нито едно правило не е най-добро на всеки ред. При матрици от сензори или интегриране методът за оценка има
-    по-голямо значение от правилото (Маркли или оптималният кватернион); при времева поредица всяко правило се нуждае от
-    проверката на знака.`,
+    `On the main question the three rules tie: none of them starts from a small component. The rows are the trade-offs
+    that remain. Noisy matrices and time series raise other questions: see <a href="#beyond">Beyond the main question</a>.`,
+    `По основния въпрос трите правила са равни: нито едно не започва от малък компонент. Редовете са компромисите, които
+    остават. Матриците с шум и времевите поредици повдигат други въпроси: вижте <a href="#beyond">„Отвъд основния въпрос“</a>.`,
   )}</p>`;
 }
 
@@ -138,7 +138,19 @@ function findingsHtml(): string {
   const n1 = r ? r.methods.norm.counts[1] / r.n : null;
 
   return `
-  ${sub('r-findings', 'What the lab shows', 'Какво показва лабораторията')}
+  ${sub('r-findings', 'The answer', 'Отговорът')}
+  <p class="findings__answer">${L(
+    `<strong>Compute the largest component first.</strong> Always starting from ${tex('q_4')} divides by zero at every
+    half turn and loses accuracy near one. All three rules avoid a small first component and are exact to machine
+    precision. ${see('#x-stability', 'Accuracy chart')}`,
+    `<strong>Изчислявайте първо най-големия компонент.</strong> Постоянното започване от ${tex('q_4')} дели на нула при
+    всеки половин оборот и губи точност близо до такъв. И трите правила избягват малък първи компонент и са точни до
+    машинната точност. ${see('#x-stability', 'Графика на точността')}`,
+  )}</p>
+  <p class="findings__then">${L(
+    'The three rules differ only in what they spend on the choice:',
+    'Трите правила се различават само по това колко изразходват за избора:',
+  )}</p>
   <ol class="findings">
     <li>${L(
       `<strong>Shepperd is max value without the arithmetic:</strong> the same set on every matrix but exact ties${r ? ` (${fmtPct(r.agreementShepperdMax, 4)} agreement in this run)` : ''}. ${see('#a-same', 'Why')}`,
@@ -148,26 +160,7 @@ function findingsHtml(): string {
       `<strong>The norm constraint saves tests by accepting a smaller pivot:</strong> ${tex('q_4')} first in ${fmtPct(p1)} of rotations${n1 !== null ? ` (${fmtPct(n1)} here)` : ''}, pivot down to ${fmtNum(Math.sqrt(k) / 2, 3)} instead of 0.5. ${see('#x-run', 'Counts')}`,
       `<strong>Ограничението по норма пести проверки, като приема по-малък опорен компонент:</strong> първо ${tex('q_4')} при ${fmtPct(p1)} от завъртанията${n1 !== null ? ` (${fmtPct(n1)} тук)` : ''}, опорен компонент до ${fmtNum(Math.sqrt(k) / 2, 3)} вместо 0.5. ${see('#x-run', 'Преброяване')}`,
     )}</li>
-    <li>${L(
-      `<strong>All three rules are exact to machine precision; always starting from ${tex('q_4')} is what fails,</strong> completely at 180°. ${see('#x-stability', 'Accuracy chart')}`,
-      `<strong>И трите правила са точни до машинната точност; провалът е постоянното започване от ${tex('q_4')},</strong> напълно при 180°. ${see('#x-stability', 'Графика на точността')}`,
-    )}</li>
     <li>${speed}</li>
-    <li>${L(
-      `<strong>On noisy matrices the rule matters less than the estimator.</strong> None of the three returns the rotation
-      closest to a noisy matrix. Normalising (Markley) fixes the length of ${tex('q')}, not its direction; the optimal
-      quaternion (Bar-Itzhack) uses all nine elements and gives the closest rotation.`,
-      `<strong>При матрици с шум правилото има по-малко значение от метода за оценка.</strong> Нито едно от трите не връща
-      завъртането, най-близко до матрицата с шум. Нормализирането (Маркли) поправя дължината на ${tex('q')}, но не и
-      посоката му; оптималният кватернион (Бар-Ицхак) използва и деветте елемента и дава най-близкото завъртане.`,
-    )}</li>
-    <li>${L(
-      `<strong>Continuity is a separate step.</strong> Any rule can switch equation sets between two samples and flip the
-      sign of ${tex('q')}. Keeping ${tex('q \\cdot q_\\text{prev} \\ge 0')} restores a continuous sequence.`,
-      `<strong>Непрекъснатостта е отделна стъпка.</strong> Всяко правило може да смени набора уравнения между две
-      извадки и да обърне знака на ${tex('q')}. Условието ${tex('q \\cdot q_\\text{prev} \\ge 0')} възстановява
-      непрекъсната поредица.`,
-    )}</li>
   </ol>
 
   ${sub('r-compare', 'The three rules side by side', 'Трите правила едно до друго')}
