@@ -237,12 +237,6 @@ main {
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
-.section-num {
-  font-family: var(--font-mono);
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
-  color: var(--accent);
-  font-weight: 600;
-}
 .section-head h2 {
   font-size: clamp(1.8rem, 3.2vw, 2.4rem);
 }
@@ -442,8 +436,10 @@ body.present .mobile-nav {
   }
 }
 
-/* ---------- floating contents ---------- */
+/* ---------- floating contents ----------
+   Only where the top links are hidden (phones), and only past the hero, so it never covers the demo. */
 .toc {
+  display: none;
   position: fixed;
   right: 1rem;
   bottom: 1rem;
@@ -515,6 +511,11 @@ body.present .mobile-nav {
 .toc__panel a.is-active {
   background: var(--accent-soft);
   color: var(--text-primary);
+}
+@media (max-width: 760px) {
+  .toc.is-shown {
+    display: block;
+  }
 }
 body.present .toc {
   display: none;

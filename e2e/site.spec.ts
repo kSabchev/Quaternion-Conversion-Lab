@@ -459,6 +459,12 @@ test('navigation: one top link per section, contents panel and the comparison ta
   await page.locator('.topnav a[data-group="converter"]').click();
   await expect(page.locator('.topnav a[data-group="converter"]')).toHaveClass(/is-active/);
 
+  // desktop: the top links are the navigation; the floating contents is for phones, past the hero
+  await expect(page.locator('#toc-toggle')).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(page.locator('#toc-toggle')).toBeHidden();
+  await page.locator('#algorithms').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await page.locator('#toc-toggle').click();
   const toc = page.locator('#toc-panel');
   await expect(toc).toBeVisible();
@@ -468,6 +474,7 @@ test('navigation: one top link per section, contents panel and the comparison ta
   await toc.locator('a[href="#x-stability"]').click();
   await expect(toc).toBeHidden();
   await expect(page).toHaveURL(/#x-stability$/);
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   const comparison = page.locator('#comparison');
   await expect(comparison).toContainText('Running the experiment adds the measured time');

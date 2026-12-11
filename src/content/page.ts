@@ -18,7 +18,6 @@ export const PAGE: Record<string, [en: string, bg: string]> = {
   'a11y.present': ['Presentation mode', 'Режим на презентация'],
   'a11y.theme': ['Switch light / dark theme', 'Светла / тъмна тема'],
   'a11y.theme2': ['Switch theme', 'Смяна на темата'],
-  'hero.eyebrow': ['00 · Introduction', '00 · Въведение'],
   'hero.print': [
     'Results of a numerical comparison of three rules for choosing the first quaternion component when converting a rotation matrix to a quaternion. Theory, converter and source code: see the website.',
     'Резултати от числено сравнение на три правила за избор на първия компонент на кватерниона при преобразуване на матрица на завъртане. Теорията, интерактивното преобразуване и изходният код са в уебсайта.',

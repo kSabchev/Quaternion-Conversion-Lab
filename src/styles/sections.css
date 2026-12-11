@@ -81,10 +81,9 @@
   width: 100%;
   margin: 0.4rem 0 0.6rem;
 }
-/* on a projector the hero keeps the demo's readouts and drops the small print, the slide label and some height */
+/* on a projector the hero keeps the demo's readouts and drops the small print and some height */
 body.present .hero-demo__hint,
-body.present .hero-demo__foot,
-body.present .hero .eyebrow {
+body.present .hero-demo__foot {
   display: none;
 }
 body.present .hero-demo__canvas {

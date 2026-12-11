@@ -2,8 +2,8 @@ import { $, $$, escapeHtml } from '../util/dom';
 import { L, onLangChange } from '../i18n';
 
 /**
- * Navigation: one top link per section, named after its heading, the floating table of contents with
- * every subsection and scroll-spy, and closing menus after a jump.
+ * Navigation: one top link per section, named after its heading; on phones, where those links fold into a menu, a
+ * floating table of contents with every subsection; scroll-spy; and closing menus after a jump.
  */
 
 const sections = () => $$('main > section.slide');
@@ -24,12 +24,7 @@ function tocEntries(): { id: string; text: string; level: 1 | 2 }[] {
   const out: { id: string; text: string; level: 1 | 2 }[] = [];
   for (const s of sections()) {
     const h = s.id === 'top' ? null : s.querySelector('h2');
-    const num = s.querySelector('.section-num')?.textContent ?? (s.id === 'top' ? '00' : '');
-    out.push({
-      id: s.id,
-      text: `${num} ${h ? h.textContent!.trim() : L('Introduction', 'Въведение')}`,
-      level: 1,
-    });
+    out.push({ id: s.id, text: h ? h.textContent!.trim() : L('Introduction', 'Въведение'), level: 1 });
     s.querySelectorAll<HTMLElement>('h3.subhead[id]').forEach((sub) =>
       out.push({ id: sub.id, text: subText(sub), level: 2 }),
     );
@@ -71,6 +66,8 @@ function spy(): void {
     activeId = id;
     activeSection = sec;
     markActive();
+    // the floating contents button (phones) appears once the hero is left behind
+    $('#toc').classList.toggle('is-shown', sec !== '' && sec !== 'top');
   }
 }
 
