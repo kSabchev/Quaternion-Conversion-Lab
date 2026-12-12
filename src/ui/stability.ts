@@ -35,10 +35,13 @@ function render(points: StabilityPoint[], k: number): void {
   const uTex = tex(`u = 2^{${precision === 'double' ? -53 : -24}}`);
   const modelLine = L(
     `The dashed line is the model ${tex(`\\text{error} \\approx c\\,u/q_4^2`)} with the unit roundoff ${uTex} and ${cTex}
-    fitted to the sloped part. The constant depends on how ${tex('C')} itself was rounded, so it differs between precisions.`,
+    fitted to the sloped part. The constant depends on how ${tex('C')} itself was rounded, so it differs between precisions.
+    The chart measures the four components before normalising; the error in the rotation angle is smaller and grows
+    only as ${tex('u/q_4')} (<a href="#a-small">why</a>).`,
     `Пунктирът е моделът ${tex(`\\text{грешка} \\approx c\\,u/q_4^2`)} с единицата за закръгляне ${uTex} и ${cTex},
     напасната към наклонената част. Константата зависи от това как е закръглена самата ${tex('C')}, затова е различна
-    за двете точности.`,
+    за двете точности. Графиката измерва четирите компонента преди нормализиране; грешката в ъгъла на завъртане е
+    по-малка и расте само като ${tex('u/q_4')} (<a href="#a-small">защо</a>).`,
   );
   if (precision === 'single') {
     const bad = [...points].reverse().find((p) => p.forced1 > 1e-4);
@@ -47,14 +50,21 @@ function render(points: StabilityPoint[], k: number): void {
     const q4w = tex('q_4 \\approx ' + (badW ? badW.q4.toPrecision(1) : '—'));
     const db = bad ? offDeg(bad.q4).toFixed(1) : '—';
     const dw = badW ? offDeg(badW.q4).toFixed(1) : '—';
+    // where the median result is a total loss: the shaded band on the chart
+    const lost = [...points].reverse().find((p) => p.forced1 >= 1);
+    // the band's edge lies between the last lost point and the next one: quote the next one (the grid is coarse)
+    const edge = lost ? (points[points.indexOf(lost) + 1] ?? lost) : null;
+    const lostDeg = edge ? offDeg(edge.q4).toPrecision(1) : '';
+    const lostAt = lost ? `; within about ${lostDeg}° (the shaded band) the rotation is lost altogether` : '';
+    const lostAtBg = lost ? `; на около ${lostDeg}° (защрихованата ивица) завъртането се губи напълно` : '';
     $('#stability-note').innerHTML = withMore(
       L(
         `In single precision (float32, as on many flight computers and GPUs) the same growth starts from
-        ${tex('u \\approx 6 \\times 10^{-8}')}: the median error of set 1 exceeds ${tex('10^{-4}')} (about 0.01°) below
-        ${q4b}, within ${db}° of a 180° turn. The other methods stay at float32 precision everywhere.`,
+        ${tex('u \\approx 6 \\times 10^{-8}')}: the median error of set 1 exceeds ${tex('10^{-4}')} below ${q4b},
+        within ${db}° of a 180° turn${lostAt}. The other methods stay at float32 precision everywhere.`,
         `С единична точност (float32, както в много бордови компютри и графични процесори) същият растеж започва от
-        ${tex('u \\approx 6 \\times 10^{-8}')}: медианната грешка на набор 1 надхвърля ${tex('10^{-4}')} (около 0.01°) под
-        ${q4b}, т.е. на ${db}° от завъртане на 180°. Другите методи остават на точността на float32 навсякъде.`,
+        ${tex('u \\approx 6 \\times 10^{-8}')}: медианната грешка на набор 1 надхвърля ${tex('10^{-4}')} под ${q4b},
+        т.е. на ${db}° от завъртане на 180°${lostAtBg}. Другите методи остават на точността на float32 навсякъде.`,
       ),
       L(
         `The worst of the 400 axes exceeds ${tex('10^{-4}')} already below ${q4w} (${dw}°). ${modelLine}`,

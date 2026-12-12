@@ -1322,3 +1322,28 @@ body.present .hero__apollo {
 .slide--beyond > .section-head h2 {
   color: var(--text-secondary);
 }
+
+/* ---------- problem: why it matters; rules: the worked example of a small pivot ---------- */
+.problem__why {
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+}
+table.data.worked-pivot {
+  width: 100%;
+}
+table.data.worked-pivot th,
+table.data.worked-pivot td {
+  vertical-align: top;
+  text-align: left;
+}
+table.data.worked-pivot th[scope='row'] {
+  white-space: nowrap;
+}
+table.data.worked-pivot .katex {
+  white-space: nowrap;
+}
+.worked-pivot .bad {
+  color: var(--critical);
+  font-weight: 600;
+  white-space: nowrap;
+}

@@ -39,10 +39,12 @@ export function renderProblem(): string {
       L(
         `The other three are divided by it. The textbook formula always starts from ${tex('q_4 = \\cos(\\theta/2)')},
         which is <strong>zero for every half turn</strong>, 180° about any axis, and small near one: the division then
-        fails or magnifies rounding errors.`,
+        fails or magnifies rounding errors. In single precision it loses the rotation entirely within about 0.01° of a
+        half turn. <a href="#a-small">Why</a>`,
         `Другите три се делят на него. Формулата от учебниците винаги започва от ${tex('q_4 = \\cos(\\theta/2)')}, а той
         е <strong>нула при всеки половин оборот</strong>, 180° около коя да е ос, и малък близо до такъв: тогава
-        деленето е невъзможно или усилва грешките от закръгляне.`,
+        деленето е невъзможно или усилва грешките от закръгляне. С единична точност завъртането се губи напълно на около
+        0.01° от половин оборот. <a href="#a-small">Защо</a>`,
       ),
     )}
     ${card(
@@ -56,6 +58,20 @@ export function renderProblem(): string {
       ),
     )}
   </div>
+
+  <p class="problem__why">${L(
+    `<strong>Why it matters.</strong> A satellite's flight computer converts attitudes inside a control loop that runs
+    several times a second, often in single precision, on a processor of a few hundred MHz shared with everything else.
+    A bad first component does not crash there: it returns a plausible, wrong attitude, or a NaN that flows on into the
+    controller. Half turns are not rare: about 1 in 90 random rotations lies within 1° of one, and a sensor mounted
+    upside down is exactly one. The same conversion runs in drones, VR headsets, game engines and robot arms.`,
+    `<strong>Защо е важно.</strong> Бордовият компютър на спътник преобразува ориентации в контур за управление, който
+    се изпълнява няколко пъти в секунда, често с единична точност, на процесор от няколкостотин MHz, споделен с всичко
+    останало. Лошият първи компонент не предизвиква срив там: той връща правдоподобна, но грешна ориентация или NaN,
+    който продължава към регулатора. Половин оборотите не са редки: около 1 от 90 случайни завъртания е на по-малко от
+    1° от такъв, а сензор, монтиран обърнат, е точно такъв. Същото преобразуване работи в дронове, VR очила, игрови
+    двигатели и роботизирани ръце.`,
+  )}</p>
 
   <h3 class="subhead" id="p-questions">${L('What the lab answers', 'На какво отговаря лабораторията')}</h3>
   <ol class="questions">

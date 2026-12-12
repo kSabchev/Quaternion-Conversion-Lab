@@ -141,11 +141,13 @@ function findingsHtml(): string {
   ${sub('r-findings', 'The answer', 'Отговорът')}
   <p class="findings__answer">${L(
     `<strong>Compute the largest component first.</strong> Always starting from ${tex('q_4')} divides by zero at every
-    half turn and loses accuracy near one. All three rules avoid a small first component and are exact to machine
-    precision. ${see('#x-stability', 'Accuracy chart')}`,
+    half turn and loses accuracy near one, although the conversion itself is well-conditioned there: the fault is the
+    algorithm's. All three rules avoid a small first component and are exact to machine precision.
+    ${see('#x-stability', 'Accuracy chart')} ${see('#a-small', 'Why')}`,
     `<strong>Изчислявайте първо най-големия компонент.</strong> Постоянното започване от ${tex('q_4')} дели на нула при
-    всеки половин оборот и губи точност близо до такъв. И трите правила избягват малък първи компонент и са точни до
-    машинната точност. ${see('#x-stability', 'Графика на точността')}`,
+    всеки половин оборот и губи точност близо до такъв, макар самото преобразуване да е добре обусловено там: вината е
+    на алгоритъма. И трите правила избягват малък първи компонент и са точни до машинната точност.
+    ${see('#x-stability', 'Графика на точността')} ${see('#a-small', 'Защо')}`,
   )}</p>
   <p class="findings__then">${L(
     'The three rules differ only in what they spend on the choice:',

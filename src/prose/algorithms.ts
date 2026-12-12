@@ -194,6 +194,7 @@ export function renderAlgorithms(): string {
     цялата разлика между методите, сравнявани в сайта. След това опорният компонент е половината от корена на неговия
     кандидат; знакът на корена е свободен (<a href="#f-ambiguity">нееднозначност на знака</a>), затова се взема положителен.`,
   )}
+  <div class="extras-stack">${smallPivotPanel()}</div>
 
   ${step(3, 'Calculate the other three components', 'Изчислете другите три компонента')}
   ${prose(
@@ -244,6 +245,108 @@ export function renderAlgorithms(): string {
   ${rulesCards()}
   ${colourKey()}
   <div class="extras-stack">${codePanel()}${samePivotPanel()}</div>`;
+}
+
+/** One row of the worked example: what each choice of pivot gives at the same step. */
+const pivotRow = (label: string, a: string, b: string) =>
+  `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`;
+
+/** Why the pivot must not be small: a worked example, the error chain, conditioning against stability, and the sign. */
+function smallPivotPanel(): string {
+  return extra(
+    'advanced',
+    L('Why the pivot must not be small', 'Защо опорният компонент не бива да е малък'),
+    `<h4>${L('A worked example: 179.9° about x on an 8-digit calculator', 'Пример: 179.9° около x с 8-цифрен калкулатор')}</h4>
+    <p>${L(
+      `For a turn about x, ${tex('c_{11} = 1')}, ${tex('c_{22} = c_{33} = \\cos\\theta = -0.99999848')} and
+      ${tex('c_{23} - c_{32} = 2\\sin\\theta = 0.0034906568')}, each to eight digits. The true answer is
+      ${tex('q_4 = 0.00087266452')}, ${tex('q_1 = 0.99999962')}.`,
+      `При завъртане около x ${tex('c_{11} = 1')}, ${tex('c_{22} = c_{33} = \\cos\\theta = -0.99999848')} и
+      ${tex('c_{23} - c_{32} = 2\\sin\\theta = 0.0034906568')}, всяко с осем цифри. Верният отговор е
+      ${tex('q_4 = 0.00087266452')}, ${tex('q_1 = 0.99999962')}.`,
+    )}</p>
+    <div class="table-wrap"><table class="data data--compact worked-pivot">
+      <thead><tr><th scope="col"></th><th scope="col">${L('q₄ first (set 1)', 'Първо q₄ (набор 1)')}</th><th scope="col">${L('Largest first (set 2, q₁)', 'Първо най-големият (набор 2, q₁)')}</th></tr></thead>
+      <tbody>
+        ${pivotRow(L('Candidate', 'Кандидат'), `${tex('1 + c_{11} + c_{22} + c_{33}')}<br>= 0.00000302 <span class="bad">${L('(true 0.0000030462)', '(вярно 0.0000030462)')}</span>`, `${tex('1 + c_{11} - c_{22} - c_{33}')}<br>= 3.9999970`)}
+        ${pivotRow(L('Pivot', 'Опорен'), `${tex('q_4')} = 0.00086891 <span class="bad">${L('(0.4 % off)', '(0.4 % грешка)')}</span>`, `${tex('q_1')} = 0.9999996`)}
+        ${pivotRow(L('Divided by 4 × pivot', 'Делено на 4 × опорния'), `${tex('q_1')} = 1.0043 <span class="bad">${L('(more than 1: impossible)', '(повече от 1: невъзможно)')}</span>`, `${tex('q_4')} = 0.00087266455`)}
+        ${pivotRow(L('Rotation angle', 'Ъгъл на завъртане'), `179.9009° <span class="bad">(0.0009°)</span>`, '179.9000000°')}
+      </tbody>
+    </table></div>
+    <p>${L(
+      `Eight digits go in. On the left the sum cancels down to its last three digits, and the division hands that loss to
+      everything else. On the right nothing cancels and all eight digits survive.`,
+      `Влизат осем цифри. Вляво сумата се съкращава до последните си три цифри, а делението предава загубата на всичко
+      останало. Вдясно нищо не се съкращава и всичките осем цифри оцеляват.`,
+    )}</p>
+
+    <h4>${L('Three stages of amplification', 'Три стъпки на усилване')}</h4>
+    <ol>
+      <li>${L(
+        `<strong>Cancellation.</strong> Each ${tex('c_{ii}')} carries a rounding error of about the unit roundoff
+        ${tex('u')}. The sum ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')} is tiny, but the errors stay about
+        ${tex('u')}, so its relative error is about ${tex('u/(4q_4^2)')}.`,
+        `<strong>Съкращаване.</strong> Всеки ${tex('c_{ii}')} носи грешка от закръгляне от порядъка на единицата
+        ${tex('u')}. Сумата ${tex('1 + c_{11} + c_{22} + c_{33} = 4q_4^2')} е много малка, но грешките остават около
+        ${tex('u')}, така че относителната ѝ грешка е около ${tex('u/(4q_4^2)')}.`,
+      )}</li>
+      <li>${L(
+        `<strong>Square root.</strong> It halves the relative error: ${tex('q_4')} is off by about ${tex('u/(8q_4^2)')} of itself.`,
+        `<strong>Корен квадратен.</strong> Той намалява относителната грешка наполовина: ${tex('q_4')} е отместен с около
+        ${tex('u/(8q_4^2)')} от себе си.`,
+      )}</li>
+      <li>${L(
+        `<strong>Division.</strong> ${tex('q_1, q_2, q_3')} are divided by ${tex('4q_4')} and inherit the same relative
+        error. They are close to 1, so their error is about ${tex('u/q_4^2')}: the dashed line on the
+        <a href="#x-stability">accuracy chart</a>. Normalising removes the part that only changes the length of
+        ${tex('q')}; the error left in the rotation angle is smaller, about ${tex('u/q_4')}.`,
+        `<strong>Деление.</strong> ${tex('q_1, q_2, q_3')} се делят на ${tex('4q_4')} и наследяват същата относителна
+        грешка. Те са близо до 1, така че грешката им е около ${tex('u/q_4^2')}: пунктирът на
+        <a href="#x-stability">графиката на точността</a>. Нормализирането премахва частта, която променя само дължината
+        на ${tex('q')}; грешката, която остава в ъгъла на завъртане, е по-малка, около ${tex('u/q_4')}.`,
+      )}</li>
+    </ol>
+    <p>${L(
+      `When ${tex('4q_4^2')} falls below about ${tex('u')}, the sum rounds to zero or below and the rotation is lost:
+      below ${tex('q_4 \\approx 10^{-4}')} in single precision (within about 0.01° of a half turn) and
+      ${tex('q_4 \\approx 10^{-8}')} in double.`,
+      `Когато ${tex('4q_4^2')} падне под около ${tex('u')}, сумата се закръгля до нула или под нея и завъртането се
+      губи: под ${tex('q_4 \\approx 10^{-4}')} с единична точност (на около 0.01° от половин оборот) и под
+      ${tex('q_4 \\approx 10^{-8}')} с двойна.`,
+    )}</p>
+
+    <h4>${L('The problem is well-conditioned; the algorithm is not', 'Задачата е добре обусловена; алгоритъмът — не')}</h4>
+    <p>${L(
+      `Is the conversion itself sensitive near a half turn? No. A small change in ${tex('C')} changes the true
+      ${tex('q')} by about as much everywhere, and the rules that start from the largest component show it: their error
+      stays at ${tex('u')} across the whole accuracy chart. The error of ${tex('q_4')} first comes from the order of
+      the operations, not from the question asked. In the terms of numerical analysis, the problem is well-conditioned
+      and always starting from ${tex('q_4')} is an unstable algorithm for it near half turns.`,
+      `Чувствително ли е самото преобразуване близо до половин оборот? Не. Малка промяна в ${tex('C')} променя верния
+      ${tex('q')} приблизително толкова навсякъде и правилата, които започват от най-големия компонент, го показват:
+      грешката им остава ${tex('u')} по цялата графика на точността. Грешката при започване от ${tex('q_4')} идва от реда
+      на действията, а не от поставения въпрос. С термините на численния анализ задачата е добре обусловена, а
+      постоянното започване от ${tex('q_4')} е неустойчив алгоритъм за нея близо до половин оборот.`,
+    )}</p>
+
+    <h4>${L('Why every single set has such a place', 'Защо всеки отделен набор има такова място')}</h4>
+    <p>${L(
+      `Each equation set takes its pivot positive, which picks one of ${tex('q')} and ${tex('-q')}. Where the pivot passes
+      through zero, that choice jumps from ${tex('q')} to ${tex('-q')}, so the formula cannot be continuous there, and the
+      division by the pivot is where it shows. No choice of sign is continuous over all rotations, so every single set
+      has such a place: set 1 at the half turns (${tex('q_4 = 0')}), set 2 where ${tex('q_1 = 0')}, and so on. A rule
+      therefore has to switch between sets, and the same switch is what makes a sequence of quaternions jump
+      (<a href="#x-continuity">Quaternion continuity</a>).`,
+      `Всеки набор уравнения взема опорния си компонент положителен, с което избира едно от ${tex('q')} и ${tex('-q')}.
+      Където опорният компонент минава през нула, този избор прескача от ${tex('q')} към ${tex('-q')}, така че формулата
+      не може да е непрекъсната там, а делението на опорния компонент е мястото, където това се вижда. Никой избор на
+      знак не е непрекъснат за всички завъртания, затова всеки отделен набор има такова място: набор 1 при половин
+      оборот (${tex('q_4 = 0')}), набор 2 където ${tex('q_1 = 0')} и т.н. Затова правилото трябва да сменя наборите, и
+      същата смяна кара поредица от кватерниони да скача (<a href="#x-continuity">„Непрекъснатост на кватерниона“</a>).`,
+    )}</p>`,
+    { id: 'a-small', meta: `4 ${MIN()}` },
+  );
 }
 
 /** Why Shepperd's comparisons find the largest candidate: a short derivation, folded away. */

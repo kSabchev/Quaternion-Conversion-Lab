@@ -205,7 +205,36 @@ const kMarkerPlugin: Plugin = {
   },
 };
 
-Chart.register(surfacePlugin, barValuePlugin, endLabelPlugin, kMarkerPlugin, crosshairPlugin);
+/** A #rrggbb colour at the given opacity, for canvas fills (which do not take color-mix()). */
+function translucent(hex: string, alpha: number): string {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
+  return m ? `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})` : hex;
+}
+
+/** A shaded band from x = `from` to the right edge (the axis is reversed): where q4 first loses the rotation. */
+const failBandPlugin: Plugin = {
+  id: 'failBand',
+  beforeDatasetsDraw(chart, _args, opts: { from?: number; color?: string; ink?: string; label?: string }) {
+    if (opts.from == null) return;
+    const { ctx, chartArea } = chart;
+    const x0 = Math.max(chartArea.left, Math.min(chartArea.right, chart.scales.x.getPixelForValue(opts.from)));
+    const x1 = chartArea.right;
+    if (x1 - x0 < 2) return;
+    ctx.save();
+    ctx.fillStyle = opts.color ?? 'rgba(220, 60, 60, 0.12)';
+    ctx.fillRect(x0, chartArea.top, x1 - x0, chartArea.bottom - chartArea.top);
+    if (opts.label) {
+      ctx.fillStyle = opts.ink ?? '#333';
+      ctx.font = `600 11px ${readTheme().font}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(opts.label, x1 - 6, chartArea.bottom - 6);
+    }
+    ctx.restore();
+  },
+};
+
+Chart.register(surfacePlugin, barValuePlugin, endLabelPlugin, kMarkerPlugin, crosshairPlugin, failBandPlugin);
 
 /* ------------------------------------------------------------------ */
 /* Shared options                                                       */
@@ -516,6 +545,10 @@ function drawStability(t: Theme): void {
   const { points, k, precision, c: modelC } = lastStability;
   const u = UNIT_ROUNDOFF[precision];
   const base = baseOptions(t);
+  // the largest q4 at which "always set 1" loses the rotation (median error at the ceiling of 2, or at least 1)
+  const lostFrom = points
+    .filter((p) => p.forced1 >= 1)
+    .reduce<number | undefined>((a, p) => Math.max(a ?? 0, p.q4), undefined);
   const series = [
     {
       key: 'forced1' as const,
@@ -619,7 +652,10 @@ function drawStability(t: Theme): void {
           },
           title: {
             display: true,
-            text: L('error ‖q − q_true‖ (median, log scale)', 'грешка ‖q − q_true‖ (медиана, логаритмична скала)'),
+            text: L(
+              'error ‖q − q_true‖ of the components (median, log scale)',
+              'грешка ‖q − q_true‖ на компонентите (медиана, логаритмична скала)',
+            ),
             color: t.text2,
             font: { family: t.font, size: 11 },
           },
@@ -630,6 +666,12 @@ function drawStability(t: Theme): void {
         ...base.plugins,
         // two lines run together at machine precision, so end labels would collide: legend + marker shapes identify them
         legend: { ...base.plugins.legend, labels: { ...base.plugins.legend.labels, usePointStyle: true } },
+        failBand: {
+          from: lostFrom,
+          color: translucent(t.naive, 0.14),
+          ink: t.text2,
+          label: L('q4 first: rotation lost', 'първо q4: завъртането е загубено'),
+        },
         tooltip: {
           ...base.plugins.tooltip,
           callbacks: {

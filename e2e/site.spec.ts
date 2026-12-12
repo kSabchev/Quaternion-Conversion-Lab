@@ -200,6 +200,29 @@ test('Bulgarian: the problem, the rules, the results and the language choice', a
   expect(errors).toEqual([]);
 });
 
+test('why a small pivot fails: the problem links to the worked example, findings and chart agree', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const panel = page.locator('#a-small');
+  await expect(panel).not.toHaveAttribute('open', '');
+  await page.locator('#problem-body a[href="#a-small"]').click();
+  await expect(panel).toHaveAttribute('open', '');
+  await expect(panel).toBeInViewport();
+  // eight digits in: q4 first leaves three and gives q1 > 1; the largest first keeps them
+  await expect(panel.locator('.worked-pivot')).toContainText('1.0043');
+  await expect(panel.locator('.worked-pivot')).toContainText('179.9000000°');
+  await expect(panel).toContainText('well-conditioned');
+  await expect(page.locator('.findings__answer')).toContainText('well-conditioned');
+  // on a phone the open panel scrolls its table in place: the page does not scroll sideways
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  // single precision: the note names the band where the rotation is lost
+  await page.locator('[data-precision="single"]').click();
+  await expect(page.locator('#stability-note')).toContainText('lost altogether');
+  expect(errors).toEqual([]);
+});
+
 test('the top bar fits at every width, in both languages', async ({ page }) => {
   await page.goto('/');
   for (const lang of ['en', 'bg']) {
