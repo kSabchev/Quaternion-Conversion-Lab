@@ -2,6 +2,7 @@ import { $ } from '../util/dom';
 import { onLangChange } from '../i18n';
 import { renderMoreMath } from '../prose/background';
 import { renderProblem } from '../prose/problem';
+import { renderLibraries, renderWhere } from '../prose/beyond';
 import { renderAlgorithms } from '../prose/algorithms';
 import { calculatorHtml, methodPanel, sharesDerivation } from '../prose/experiment';
 
@@ -41,6 +42,7 @@ function rerender(el: HTMLElement, html: string): void {
 const VIEWS: [string, () => string][] = [
   ['#problem-body', renderProblem],
   ['#algorithms-body', renderAlgorithms],
+  ['#beyond-context', () => renderWhere() + renderLibraries()],
   ['#beyond-math', renderMoreMath],
   ['#cost-derivation', sharesDerivation],
   ['#method-panels', renderMethodPanels],

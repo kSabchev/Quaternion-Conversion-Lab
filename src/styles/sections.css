@@ -584,7 +584,8 @@ pre.code {
 }
 .conv-dl {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  /* labels take what they need, up to 60 %: long (Bulgarian) labels wrap instead of widening the page on phones */
+  grid-template-columns: fit-content(60%) minmax(0, 1fr);
   gap: 0.25rem 1rem;
   margin: 0.9rem 0;
   font-size: 0.86rem;
@@ -1345,5 +1346,15 @@ table.data.worked-pivot .katex {
 .worked-pivot .bad {
   color: var(--critical);
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- beyond: where it runs, what libraries do ---------- */
+.beyond__note {
+  max-width: var(--measure);
+  margin-top: 1rem;
+}
+table.data.where th[scope='row'],
+table.data.libraries th[scope='row'] {
   white-space: nowrap;
 }

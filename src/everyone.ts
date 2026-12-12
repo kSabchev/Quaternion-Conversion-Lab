@@ -118,6 +118,19 @@ function bottom(): string {
     сигурните правила са точни до последната цифра навсякъде, а постоянното започване от четвъртото число губи
     точност близо до половин оборот и се проваля при него.`,
   )}
+  ${h2('p-where', 'Where this step runs', 'Къде се изпълнява тази стъпка')}
+  ${p(
+    `A drone works out which way it faces hundreds of times a second. A VR headset updates the direction of your head
+    every thousandth of a second, so the picture follows before you notice a lag. A game turns every bone of every
+    character, every frame. A satellite does it on a computer slower than an old phone, often with fewer digits than a
+    desktop uses. In all of them the four numbers come back from the table of nine, and the first one has to be the
+    largest.`,
+    `Дронът изчислява накъде е обърнат стотици пъти в секунда. VR очилата обновяват посоката на главата ви всяка
+    хилядна от секундата, за да следва картината, преди да усетите забавяне. Играта завърта всяка кост на всеки герой
+    във всеки кадър. Спътникът го прави на компютър, по-бавен от стар телефон, често с по-малко цифри, отколкото
+    използва настолният компютър. Навсякъде четирите числа се връщат от таблицата с девет, и първото трябва да е
+    най-голямото.`,
+  )}
   </div>
   <p class="hero__actions">
     <a class="btn btn--primary" href="./#converter">${L('Try the converter', 'Опитайте преобразувателя')}</a>

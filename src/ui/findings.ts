@@ -196,6 +196,10 @@ function findingsHtml(): string {
     <li>I. Y. Bar-Itzhack, <em>New Method for Extracting the Quaternion from a Rotation Matrix</em>, Journal of Guidance, Control, and Dynamics 23 (2000), 1085–1087.</li>
     <li>F. L. Markley, <em>Unit Quaternion from Rotation Matrix</em>, Journal of Guidance, Control, and Dynamics 31 (2008), 440–442.</li>
     <li>K. A. Motekew, <em>Quaternion to DCM and Back Again</em>, 2014.</li>
+    <li>K. Shoemake, <em>Quaternion Calculus and Fast Animation</em>, SIGGRAPH course notes, 1987.</li>
+    <li>B. K. P. Horn, <em>Closed-form solution of absolute orientation using unit quaternions</em>, Journal of the Optical Society of America A 4 (1987), 629–642.</li>
+    <li>D. Goldberg, <em>What Every Computer Scientist Should Know About Floating-Point Arithmetic</em>, ACM Computing Surveys 23 (1991), 5–48.</li>
+    <li>S. Sarabandi, F. Thomas, <em>A Survey on the Computation of Quaternions From Rotation Matrices</em>, Journal of Mechanisms and Robotics 11 (2019), 021006.</li>
   </ol>
 
   ${sub('r-source', 'Source code and data', 'Изходен код и данни')}

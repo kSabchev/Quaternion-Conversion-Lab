@@ -130,6 +130,10 @@ test('mobile layout does not scroll sideways', async ({ page }) => {
   await page.goto('/');
   await quickRun(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // Bulgarian labels are longer: they wrap instead of widening the page
+  await page.locator('#lang-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test('presentation mode at 1280×720: sections fit and arrow keys step through them', async ({ page }) => {
@@ -220,6 +224,22 @@ test('why a small pivot fails: the problem links to the worked example, findings
   // single precision: the note names the band where the rotation is lost
   await page.locator('[data-precision="single"]').click();
   await expect(page.locator('#stability-note')).toContainText('lost altogether');
+  expect(errors).toEqual([]);
+});
+
+test('beyond the main question: where it runs and what libraries do', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.locator('#problem-body a[href="#b-where"]').click();
+  await expect(page.locator('#b-where')).toBeInViewport();
+  await expect(page.locator('#beyond table.where tbody tr')).toHaveCount(5);
+  await expect(page.locator('#beyond table.libraries')).toContainText('k = 1');
+  // the extras come after the answer
+  const answerY = await page.locator('.findings__answer').evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const whereY = await page.locator('#b-where').evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  expect(whereY).toBeGreaterThan(answerY);
+  await page.goto('/everyone.html');
+  await expect(page.locator('#p-where')).toHaveText('Where this step runs');
   expect(errors).toEqual([]);
 });
 

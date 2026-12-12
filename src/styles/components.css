@@ -141,6 +141,18 @@ figure.card {
   border-radius: 999px;
   cursor: pointer;
 }
+/* phones (and longer Bulgarian labels): the switch shrinks to the card and its labels may wrap */
+@media (max-width: 440px) {
+  .seg {
+    max-width: 100%;
+    flex-shrink: 1;
+  }
+  .seg button {
+    min-width: 0;
+    padding: 0.3rem 0.6rem;
+    line-height: 1.25;
+  }
+}
 .seg button[aria-checked='true'] {
   background: var(--surface-1);
   color: var(--text-primary);

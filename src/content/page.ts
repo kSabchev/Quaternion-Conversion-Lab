@@ -53,8 +53,8 @@ export const PAGE: Record<string, [en: string, bg: string]> = {
   'section.findings': ['Findings', 'Изводи'],
   'section.beyond': ['Beyond the main question', 'Отвъд основния въпрос'],
   'beyond.lede': [
-    '<strong>Not needed for the answer above.</strong> The rest of the mathematics, and three questions next to the main one: what changes when the matrix is measured rather than exact, why a sequence of quaternions can jump, and what each rule spends on its choice.',
-    '<strong>Не е нужно за отговора по-горе.</strong> Останалата математика и три въпроса до основния: какво се променя, когато матрицата е измерена, а не точна, защо поредица от кватерниони може да скача и колко изразходва всяко правило за избора си.',
+    '<strong>Not needed for the answer above.</strong> Where the conversion runs and what widely used libraries do, the rest of the mathematics, and three questions next to the main one: what changes when the matrix is measured rather than exact, why a sequence of quaternions can jump, and what each rule spends on its choice.',
+    '<strong>Не е нужно за отговора по-горе.</strong> Къде работи преобразуването и какво правят широко използваните библиотеки, останалата математика и три въпроса до основния: какво се променя, когато матрицата е измерена, а не точна, защо поредица от кватерниони може да скача и колко изразходва всяко правило за избора си.',
   ],
   'toc.title': ['Contents', 'Съдържание'],
   'foot.1': [
