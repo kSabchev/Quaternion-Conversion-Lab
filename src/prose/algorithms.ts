@@ -293,7 +293,7 @@ function smallPivotPanel(): string {
       )}</li>
       <li>${L(
         `<strong>Square root.</strong> It halves the relative error: ${tex('q_4')} is off by about ${tex('u/(8q_4^2)')} of itself.`,
-        `<strong>Квадратен корен.</strong> Той намалява относителната грешка наполовина: относителната грешка на
+        `<strong>Корен квадратен.</strong> Той намалява относителната грешка наполовина: относителната грешка на
         ${tex('q_4')} е около ${tex('u/(8q_4^2)')}.`,
       )}</li>
       <li>${L(
