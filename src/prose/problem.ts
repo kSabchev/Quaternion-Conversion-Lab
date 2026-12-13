@@ -61,13 +61,13 @@ export function renderProblem(): string {
 
   <p class="problem__why">${L(
     `<strong>Why it matters.</strong> A satellite's flight computer converts attitudes inside a control loop that runs
-    several times a second, often in single precision, on a processor of a few hundred MHz shared with everything else.
+    several times a second, often in single precision, on a processor of 100–200 MHz shared with everything else.
     A bad first component does not crash there: it returns a plausible, wrong attitude, or a NaN that flows on into the
     controller. Half turns are not rare: about 1 in 90 random rotations lies within 1° of one, and a sensor mounted
     upside down is exactly one. The same conversion runs in drones, VR headsets, game engines and robot arms
     (<a href="#b-where">where it runs</a>).`,
     `<strong>Защо е важно.</strong> Бордовият компютър на спътник преобразува ориентации в контур за управление, който
-    се изпълнява няколко пъти в секунда, често с единична точност, на процесор от няколкостотин MHz, споделен с всичко
+    се изпълнява няколко пъти в секунда, често с единична точност, на процесор от 100–200 MHz, споделен с всичко
     останало. Лошият първи компонент не предизвиква срив там: той връща правдоподобна, но грешна ориентация или NaN,
     който продължава към регулатора. Завъртанията с половин оборот не са редки: около 1 от 90 случайни завъртания е на по-малко от
     1° от такова, а сензор, монтиран наобратно, дава точно такова. Същото преобразуване работи в дронове, VR очила, игрови

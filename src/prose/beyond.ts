@@ -12,12 +12,12 @@ const a = (href: string, text: string) => `<a href="${href}" target="_blank" rel
 const SRC = {
   mms: 'https://ntrs.nasa.gov/api/citations/20150019870/downloads/20150019870.pdf',
   isc: 'https://www.jpl.nasa.gov/nmp/st6/TECHNOLOGY/AAS_03_003_FINAL.pdf',
-  cpus: 'https://www.ee.technion.ac.il/~ran/papers/SurveySpaceProcessors.DASIA2012.pdf',
+  rad750: 'https://en.wikipedia.org/wiki/RAD750',
   esa: 'https://www.esa.int/articles/microprocessors',
   px4: 'https://docs.px4.io/main/en/flight_stack/controller_diagrams',
   meta: 'https://developers.meta.com/horizon/blog/the-latent-power-of-prediction/',
   qcom: 'https://www.qualcomm.com/news/onq/2016/06/29/keeping-virtual-world-stable-vr',
-  riot: 'https://technology.riotgames.com/node/15',
+  riot: 'https://www.riotgames.com/en/news/compressing-skeletal-animation-data',
   simt: 'https://cvw.cac.cornell.edu/gpu-architecture/gpu-characteristics/simt_warp',
   horn: 'https://people.csail.mit.edu/bkph/papers/Absolute_Orientation',
   ceres: 'https://github.com/ceres-solver/ceres-solver/blob/master/include/ceres/rotation.h',
@@ -26,7 +26,7 @@ const SRC = {
   scipy: 'https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.from_matrix.html',
   spice: 'https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/FORTRAN/spicelib/m2q.html',
   blender: 'https://archive.blender.org/lists/bf-blender-cvs/2022-August/177198.html',
-  survey: 'https://core.ac.uk/download/288624706.pdf',
+  survey: 'https://www.iri.upc.edu/publications/show/2083',
 };
 
 const tr = (cells: string[]) =>
@@ -48,8 +48,8 @@ function whereTable(): string {
           `Звездните датчици подават ориентацията няколко пъти в секунда (0.5–4 Hz при ${a(SRC.mms, 'MMS')} на НАСА); жироскопите се четат стотици пъти в секунда (320 Hz при ${a(SRC.isc, 'Inertial Stellar Compass')}).`,
         ),
         L(
-          `Radiation-hardened processors: RAD750 at 133–166 MHz (${a(SRC.cpus, 'survey')}), LEON3 GR712RC at 100 MHz (${a(SRC.esa, 'ESA')}).`,
-          `Радиационно устойчиви процесори: RAD750 при 133–166 MHz (${a(SRC.cpus, 'обзор')}), LEON3 GR712RC при 100 MHz (${a(SRC.esa, 'ESA')}).`,
+          `Radiation-hardened processors: RAD750 at 110–200 MHz (${a(SRC.rad750, 'Wikipedia')}), LEON3 GR712RC at 100 MHz (${a(SRC.esa, 'ESA')}).`,
+          `Радиационно устойчиви процесори: RAD750 при 110–200 MHz (${a(SRC.rad750, 'Wikipedia')}), LEON3 GR712RC при 100 MHz (${a(SRC.esa, 'ESA')}).`,
         ),
         L(
           'Accuracy, often in single precision; a wrong attitude or a NaN goes straight into the controller.',
@@ -179,14 +179,14 @@ export function renderLibraries(): string {
     (${a(SRC.blender, 'commit')}), and a trace of −1 is a half turn. A report on Eigen (${a(SRC.eigen1318, 'issue 1318')}) shows the
     other side, a matrix that is slightly off giving a quaternion that is not of length 1, which is the subject of
     <a href="#x-imperfect">Imperfect rotation matrices</a>. A ${a(SRC.survey, 'survey by Sarabandi and Thomas (2019)')}
-    compares the published methods in detail: Shepperd's rule had long been regarded as the most reliable, and they found
-    Cayley's factorisation more robust still, at a higher cost.`,
+    compares the published methods in detail: Shepperd's is the one most applications use, and they found Cayley's
+    factorisation, a single formula with no first component to choose, both more accurate and faster.`,
     `Нито една от тях не започва винаги от ${tex('q_4')}. Капанът е известен на практика: кодът на Blender за
     преобразуване на матрица в кватернион съдържа коментара, че формулата, основана на следата, „има лоша точност
     близо до −1“ (${a(SRC.blender, 'промяна в кода')}), а следа −1 е половин оборот. Доклад за Eigen (${a(SRC.eigen1318, '№ 1318')})
     показва другата страна: леко неточна матрица дава кватернион с дължина, различна от 1, което е темата на
     <a href="#x-imperfect">„Неточни матрици на завъртане“</a>. ${a(SRC.survey, 'Обзор на Сарабанди и Томас (2019)')}
-    сравнява подробно публикуваните методи: правилото на Шепърд дълго е било смятано за най-надеждното, а те установяват, че
-    разлагането на Кейли е още по-устойчиво, на по-висока цена.`,
+    сравнява подробно публикуваните методи: методът на Шепърд е най-разпространеният в приложенията, а те установяват, че
+    разлагането на Кейли, една формула без избор на първи компонент, е едновременно по-точно и по-бързо.`,
   )}</p>`;
 }
