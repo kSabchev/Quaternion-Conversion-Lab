@@ -13,8 +13,8 @@ export type Level = 'basic' | 'advanced';
 export const LEVELS: readonly Level[] = ['basic', 'advanced'];
 
 const NAMES: Record<Level, () => string> = {
-  basic: () => L('Basic', 'Основно'),
-  advanced: () => L('Advanced', 'Напреднало'),
+  basic: () => L('Basic', 'За начинаещ'),
+  advanced: () => L('Advanced', 'За напреднали'),
 };
 
 const BARS: Record<Level, number> = { basic: 1, advanced: 2 };

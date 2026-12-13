@@ -379,7 +379,7 @@ test('deep-dive panels are labelled by reader and the level filter hides them', 
 
   // Bulgarian names on the chips, also for panels written in index.html
   await page.locator('#lang-toggle').click();
-  await expect(page.locator('#insights-extras .lvl__name').first()).toHaveText('Напреднало');
+  await expect(page.locator('#insights-extras .lvl__name').first()).toHaveText('За напреднали');
   await expect(page.locator('#insights-extras .extra__title').first()).toContainText('дяловете');
   expect(errors).toEqual([]);
 });
