@@ -13,19 +13,19 @@ const SRC = {
   mms: 'https://ntrs.nasa.gov/api/citations/20150019870/downloads/20150019870.pdf',
   isc: 'https://www.jpl.nasa.gov/nmp/st6/TECHNOLOGY/AAS_03_003_FINAL.pdf',
   cpus: 'https://www.ee.technion.ac.il/~ran/papers/SurveySpaceProcessors.DASIA2012.pdf',
-  esa: 'https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Onboard_Computers_and_Data_Handling/Microprocessors',
-  px4: 'https://docs.px4.io/main/en/flight_stack/controller_diagrams.html',
+  esa: 'https://www.esa.int/articles/microprocessors',
+  px4: 'https://docs.px4.io/main/en/flight_stack/controller_diagrams',
   meta: 'https://developers.meta.com/horizon/blog/the-latent-power-of-prediction/',
   qcom: 'https://www.qualcomm.com/news/onq/2016/06/29/keeping-virtual-world-stable-vr',
   riot: 'https://technology.riotgames.com/node/15',
   simt: 'https://cvw.cac.cornell.edu/gpu-architecture/gpu-characteristics/simt_warp',
   horn: 'https://people.csail.mit.edu/bkph/papers/Absolute_Orientation',
-  ceres: 'https://ceres-solver.googlesource.com/ceres-solver/+/730aa537cde7891a4951f6554110b4619f624efd%5E%21/',
+  ceres: 'https://github.com/ceres-solver/ceres-solver/blob/master/include/ceres/rotation.h',
   eigen: 'https://gitlab.com/libeigen/eigen/-/blob/master/Eigen/src/Geometry/Quaternion.h',
   eigen1318: 'https://gitlab.com/libeigen/eigen/-/issues/1318',
   scipy: 'https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.from_matrix.html',
   spice: 'https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/FORTRAN/spicelib/m2q.html',
-  blender: 'https://lists.blender.org/pipermail/bf-blender-cvs/2022-August/177198.html',
+  blender: 'https://archive.blender.org/lists/bf-blender-cvs/2022-August/177198.html',
   survey: 'https://core.ac.uk/download/288624706.pdf',
 };
 
@@ -116,8 +116,8 @@ function librariesTable(): string {
       ${tr([
         `${a(SRC.eigen, 'Eigen')}, ${a(SRC.ceres, 'Ceres Solver')}`,
         L(
-          `Shoemake's rule: ${tex('q_4')} if the trace is positive, otherwise the largest of ${tex('q_1, q_2, q_3')} (from the largest diagonal element).`,
-          `Правилото на Шумейк: ${tex('q_4')}, ако следата е положителна, иначе най-големият от ${tex('q_1, q_2, q_3')} (по най-големия диагонален елемент).`,
+          `Shoemake's rule: ${tex('q_4')} if the trace is positive (Ceres: or zero), otherwise the largest of ${tex('q_1, q_2, q_3')} (from the largest diagonal element).`,
+          `Правилото на Шумейк: ${tex('q_4')}, ако следата е положителна (при Ceres: или нула), иначе най-големият от ${tex('q_1, q_2, q_3')} (по най-големия диагонален елемент).`,
         ),
         L(
           `The norm constraint's first test with ${tex('k = 1')}, then max value among the other three. The pivot is always at least ½.`,

@@ -16,8 +16,8 @@ import { mountHeroDemo } from './ui/hero';
  */
 
 /** Apollo Lunar Surface Journal: "Gimbal Angles, Gimbal Lock, and a Fourth Gimbal for Christmas" (quotes 105:00:30). */
-const APOLLO_GIMBALS = 'https://www.nasa.gov/history/alsj/sd.html';
-const HOAG_1963 = 'https://www.nasa.gov/wp-content/uploads/static/history/alsj/e-1344.htm';
+const APOLLO_GIMBALS = 'https://apollojournals.org/alsj/gimbals.html';
+const HOAG_1963 = 'https://apollojournals.org/alsj/e-1344.htm';
 
 const h2 = (id: string, en: string, bg: string) => `<h2 class="subhead" id="${id}">${L(en, bg)}</h2>`;
 const p = (en: string, bg: string) => `<p>${L(en, bg)}</p>`;

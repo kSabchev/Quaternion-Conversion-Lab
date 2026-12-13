@@ -24,9 +24,9 @@ import { fmtNum, fmtSci } from './util/format';
  */
 
 const deg = Math.PI / 180;
-const HOAG_1963 = 'https://www.nasa.gov/wp-content/uploads/static/history/alsj/e-1344.htm';
+const HOAG_1963 = 'https://apollojournals.org/alsj/e-1344.htm';
 /** Apollo Lunar Surface Journal: "Gimbal Angles, Gimbal Lock, and a Fourth Gimbal for Christmas". */
-const ALSJ_GIMBALS = 'https://www.nasa.gov/history/alsj/sd.html';
+const ALSJ_GIMBALS = 'https://apollojournals.org/alsj/gimbals.html';
 const PIVOT: Record<EquationSet, [string, number]> = { 1: ['q_4', 3], 2: ['q_1', 0], 3: ['q_2', 1], 4: ['q_3', 2] };
 
 const angles = { psi: 30, theta: 20, phi: 10 };
