@@ -56,7 +56,7 @@ function render(points: StabilityPoint[], k: number): void {
     const edge = lost ? (points[points.indexOf(lost) + 1] ?? lost) : null;
     const lostDeg = edge ? offDeg(edge.q4).toPrecision(1) : '';
     const lostAt = lost ? `; within about ${lostDeg}° (the shaded band) the rotation is lost altogether` : '';
-    const lostAtBg = lost ? `; на около ${lostDeg}° (защрихованата ивица) завъртането се губи напълно` : '';
+    const lostAtBg = lost ? `; в рамките на около ${lostDeg}° (засенчената ивица) завъртането се губи напълно` : '';
     $('#stability-note').innerHTML = withMore(
       L(
         `In single precision (float32, as on many flight computers and GPUs) the same growth starts from
@@ -64,7 +64,7 @@ function render(points: StabilityPoint[], k: number): void {
         within ${db}° of a 180° turn${lostAt}. The other methods stay at float32 precision everywhere.`,
         `С единична точност (float32, както в много бордови компютри и графични процесори) същият растеж започва от
         ${tex('u \\approx 6 \\times 10^{-8}')}: медианната грешка на набор 1 надхвърля ${tex('10^{-4}')} под ${q4b},
-        т.е. на ${db}° от завъртане на 180°${lostAtBg}. Другите методи остават на точността на float32 навсякъде.`,
+        т.е. в рамките на ${db}° от завъртане на 180°${lostAtBg}. Другите методи остават на точността на float32 навсякъде.`,
       ),
       L(
         `The worst of the 400 axes exceeds ${tex('10^{-4}')} already below ${q4w} (${dw}°). ${modelLine}`,
