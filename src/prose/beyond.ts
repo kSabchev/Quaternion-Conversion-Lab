@@ -21,8 +21,7 @@ const SRC = {
   simt: 'https://cvw.cac.cornell.edu/gpu-architecture/gpu-characteristics/simt_warp',
   horn: 'https://people.csail.mit.edu/bkph/papers/Absolute_Orientation',
   ceres: 'https://ceres-solver.googlesource.com/ceres-solver/+/730aa537cde7891a4951f6554110b4619f624efd%5E%21/',
-  eigen:
-    'https://eigen.googlesource.com/mirror/+/366971bea41c6af940b87d79122727bfc793cdac/Eigen/src/Geometry/Quaternion.h',
+  eigen: 'https://gitlab.com/libeigen/eigen/-/blob/master/Eigen/src/Geometry/Quaternion.h',
   eigen1318: 'https://gitlab.com/libeigen/eigen/-/issues/1318',
   scipy: 'https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.from_matrix.html',
   spice: 'https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/FORTRAN/spicelib/m2q.html',
