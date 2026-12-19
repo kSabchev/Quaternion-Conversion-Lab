@@ -107,6 +107,32 @@ test('converter: the rules break ties as documented', async ({ page }) => {
   expect(await sets()).toEqual(['2', '2', '1']);
 });
 
+test('rotation playground keeps quaternion, DCM and Euler readouts in sync', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#play-axis').selectOption('x');
+  await page.locator('#play-angle').evaluate((node) => {
+    const input = node as HTMLInputElement;
+    input.value = '180';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  await expect(page.locator('#play-q')).toContainText('q = (1.00000, 0.00000, 0.00000, 0.00000)');
+  await expect(page.locator('#play-q-norm')).toContainText('1.00000000');
+  await expect(page.locator('#play-euler')).toContainText('φ roll = 180.00°');
+  await expect(page.locator('#play-matrix')).toContainText('-1.0000');
+  await expect(page.locator('#play-continuity-value')).toContainText('At 180°');
+
+  await page.locator('[data-play-answer="q₁"]').click();
+  await expect(page.locator('#play-feedback')).toContainText('Correct.');
+  await page.locator('#play-axis').selectOption('y');
+  await page.locator('#play-angle').evaluate((node) => {
+    const input = node as HTMLInputElement;
+    input.value = '90';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('#play-q')).toContainText('q = (0.00000, 0.70711, 0.00000, 0.70711)');
+});
+ 
 test('CSV export contains every section', async ({ page }) => {
   await page.goto('/');
   await quickRun(page);
