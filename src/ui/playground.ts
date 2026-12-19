@@ -21,7 +21,7 @@ let angle = 90;
 
 /** Return the canonical representative with q4 >= 0. Both q and -q encode the same physical attitude. */
 function canonical(q: Quat): Quat {
-  return q[3] < 0 ? q.map((v) => -v) as unknown as Quat : q;
+  return q[3] < 0 ? (q.map((v) => -v) as unknown as Quat) : q;
 }
 
 function matrixMarkup(m: Dcm): string {
@@ -194,12 +194,19 @@ function update(): void {
 
   $('#play-angle-out').textContent = `${angle}°`;
   $('#play-q').textContent = `q = ${vec(q)}`;
-  $('#play-q-norm').textContent = L(`‖q‖ = ${fmt(quatNorm(q), 8)} (unit quaternion)`, `‖q‖ = ${fmt(quatNorm(q), 8)} (единичен кватернион)`);
+  $('#play-q-norm').textContent = L(
+    `‖q‖ = ${fmt(quatNorm(q), 8)} (unit quaternion)`,
+    `‖q‖ = ${fmt(quatNorm(q), 8)} (единичен кватернион)`,
+  );
   $('#play-matrix').innerHTML = matrixMarkup(m);
-  $('#play-euler').textContent = `ψ yaw = ${fmt(e.psi / DEG, 2)}°\nθ pitch = ${fmt(e.theta / DEG, 2)}°\nφ roll = ${fmt(e.phi / DEG, 2)}°`;
+  $('#play-euler').textContent =
+    `ψ yaw = ${fmt(e.psi / DEG, 2)}°\nθ pitch = ${fmt(e.theta / DEG, 2)}°\nφ roll = ${fmt(e.phi / DEG, 2)}°`;
   $('#play-euler').style.whiteSpace = 'pre-line';
   $('#play-lock').textContent = e.locked
-    ? L('Gimbal lock: yaw and roll are not separately determined.', 'Блокиране на кардана: курсът и кренът не са определени поотделно.')
+    ? L(
+        'Gimbal lock: yaw and roll are not separately determined.',
+        'Блокиране на кардана: курсът и кренът не са определени поотделно.',
+      )
     : L('No 3–2–1 gimbal lock at this attitude.', 'Няма блокиране на кардана при тази ориентация.');
   drawContinuity(angle);
 }
@@ -207,8 +214,8 @@ function update(): void {
 function render(): void {
   const host = $('#playground-body');
   host.innerHTML = shell();
-  ( $('#play-axis') as HTMLSelectElement ).value = axis;
-  ( $('#play-angle') as HTMLInputElement ).value = String(angle);
+  ($('#play-axis') as HTMLSelectElement).value = axis;
+  ($('#play-angle') as HTMLInputElement).value = String(angle);
   attitude = new AttitudeView($('#play-canvas') as HTMLCanvasElement);
   update();
 }
@@ -241,8 +248,14 @@ export function mountPlayground(): void {
     if (answer) {
       $('#play-feedback').textContent =
         answer.dataset.playAnswer === 'q₁'
-          ? L('Correct. At 180° about x, q = (1, 0, 0, 0): the scalar part q₄ is zero and the x-axis component carries the half-turn.', 'Правилно. При 180° около x, q = (1, 0, 0, 0): скаларната част q₄ е нула, а компонентът по оста x описва половин оборот.')
-          : L('Not this time. For a half-turn about x, the quaternion vector part points along x and q₄ = cos(90°) = 0.', 'Не този път. При половин оборот около x векторната част на кватерниона сочи по x, а q₄ = cos(90°) = 0.');
+          ? L(
+              'Correct. At 180° about x, q = (1, 0, 0, 0): the scalar part q₄ is zero and the x-axis component carries the half-turn.',
+              'Правилно. При 180° около x, q = (1, 0, 0, 0): скаларната част q₄ е нула, а компонентът по оста x описва половин оборот.',
+            )
+          : L(
+              'Not this time. For a half-turn about x, the quaternion vector part points along x and q₄ = cos(90°) = 0.',
+              'Не този път. При половин оборот около x векторната част на кватерниона сочи по x, а q₄ = cos(90°) = 0.',
+            );
     }
   });
   window.addEventListener('resize', () => drawContinuity(angle), { passive: true });

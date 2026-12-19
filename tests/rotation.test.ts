@@ -60,7 +60,6 @@ describe('quatToDcm (eq. 15, corrected)', () => {
     expect(isRotation(quatToDcm(q))).toBe(true);
   });
 
-
   it('preserves the double-cover sign ambiguity across a full turn', () => {
     const halfTurn = axisAngleToQuat([1, 0, 0], Math.PI);
     const opposite = halfTurn.map((v) => -v) as unknown as typeof halfTurn;
