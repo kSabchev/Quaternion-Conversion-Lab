@@ -510,15 +510,15 @@ test('navigation: one top link per section, contents panel and the comparison ta
   const errors = watchErrors(page);
   await page.goto('/');
   const links = page.locator('.topnav a');
-  await expect(links).toHaveText(['Problem', 'Rules', 'Converter', 'Experiment', 'Findings', 'Beyond']);
+  await expect(links).toHaveText(['Problem', 'Rules', 'Converter', 'Playground', 'Experiment', 'Findings', 'Beyond']);
   // each top link is a word of its section's heading
-  for (const id of ['problem', 'algorithms', 'converter', 'experiment', 'findings', 'beyond']) {
+  for (const id of ['problem', 'algorithms', 'converter', 'playground', 'experiment', 'findings', 'beyond']) {
     const word = (await page.locator(`.topnav a[data-group="${id}"]`).textContent())!;
     await expect(page.locator(`#${id} h2`)).toContainText(new RegExp(word, 'i'));
   }
   // the problem comes first, the extras last
   const order = await page.locator('main > section').evaluateAll((s) => s.map((e) => e.id));
-  expect(order).toEqual(['top', 'problem', 'algorithms', 'converter', 'experiment', 'findings', 'beyond']);
+  expect(order).toEqual(['top', 'problem', 'algorithms', 'converter', 'playground', 'experiment', 'findings', 'beyond']);
   await expect(page.locator('#findings-body > :first-child + .findings__answer')).toContainText(
     'Compute the largest component first',
   );
