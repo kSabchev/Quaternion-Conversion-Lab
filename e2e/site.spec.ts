@@ -421,7 +421,7 @@ test('phone: the demo is on the first screen; the section menu jumps and closes'
   const menu = page.locator('.mobile-nav');
   await expect(menu).toBeVisible();
   await menu.locator('summary').click();
-  await expect(menu.locator('a')).toHaveCount(6);
+  await expect(menu.locator('a')).toHaveCount(7);
   await menu.locator('a[href="#experiment"]').click();
   await expect(menu).not.toHaveAttribute('open', '');
   await expect(page).toHaveURL(/#experiment$/);
