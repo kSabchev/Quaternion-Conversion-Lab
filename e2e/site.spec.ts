@@ -25,11 +25,32 @@ async function horizontalOverflow(page: Page) {
           clientWidth: el.clientWidth,
           overflowX: style.overflowX,
           position: style.position,
+          ancestors: (() => {
+            const out: { tag: string; id: string; className: string; left: number; right: number; width: number; scrollWidth: number; clientWidth: number; overflowX: string }[] = [];
+            let parent = el.parentElement;
+            while (parent && out.length < 5) {
+              const r = parent.getBoundingClientRect();
+              const s = getComputedStyle(parent);
+              out.push({
+                tag: parent.tagName.toLowerCase(),
+                id: parent.id,
+                className: typeof parent.className === 'string' ? parent.className : '',
+                left: Math.round(r.left * 10) / 10,
+                right: Math.round(r.right * 10) / 10,
+                width: Math.round(r.width * 10) / 10,
+                scrollWidth: parent.scrollWidth,
+                clientWidth: parent.clientWidth,
+                overflowX: s.overflowX,
+              });
+              parent = parent.parentElement;
+            }
+            return out;
+          })(),
         };
       })
       .filter((el) => el.right > window.innerWidth + 0.5 || el.left < -0.5)
       .sort((a, b) => b.right - a.right)
-      .slice(0, 30),
+      .slice(0, 12),
   );
 }
 
