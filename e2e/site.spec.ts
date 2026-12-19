@@ -26,7 +26,7 @@ async function horizontalOverflow(page: Page) {
           overflowX: style.overflowX,
           position: style.position,
           ancestors: (() => {
-            const out: { tag: string; id: string; className: string; left: number; right: number; width: number; scrollWidth: number; clientWidth: number; overflowX: string }[] = [];
+            const out: Record<string, unknown>[] = [];
             let parent = el.parentElement;
             while (parent && out.length < 5) {
               const r = parent.getBoundingClientRect();
