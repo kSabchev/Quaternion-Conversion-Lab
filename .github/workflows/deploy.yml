@@ -7,33 +7,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Temporary formatter output
-        run: npx prettier --write src/ui/playground.ts src/styles/sections.css tests/rotation.test.ts e2e/site.spec.ts
-      - name: Commit formatted files back to the feature branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/ui/playground.ts src/styles/sections.css tests/rotation.test.ts e2e/site.spec.ts
-          if git diff --cached --quiet; then
-            echo "Files are already formatted."
-          else
-            git commit -m "Format guided rotation playground"
-            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"
-          fi
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
@@ -45,16 +30,6 @@ jobs:
         env:
           PW_CHANNEL: '' # bundled Chromium instead of a local Chrome
           CI: 'true'
-      - name: Export formatted source for the pull request
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: formatted-source
-          path: |
-            src/ui/playground.ts
-            src/styles/sections.css
-            tests/rotation.test.ts
-          retention-days: 1
       - name: Keep browser-test screenshots on failure
         if: failure()
         uses: actions/upload-artifact@v4
