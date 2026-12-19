@@ -1,0 +1,28 @@
+name: Temporary formatting helper
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Format changed source files
+        run: npx prettier --write src/ui/playground.ts src/styles/sections.css tests/rotation.test.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatted-source
+          path: |
+            src/ui/playground.ts
+            src/styles/sections.css
+            tests/rotation.test.ts
+          retention-days: 1
