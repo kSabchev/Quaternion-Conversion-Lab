@@ -119,6 +119,21 @@ body.present .hero__sub {
 }
 /* phones: the satellite and the bars stay side by side, smaller, so the result is on the first screen */
 @media (max-width: 440px) {
+  .hero-demo {
+    padding: 0.7rem 0.8rem;
+  }
+  .hero-demo__hint,
+  .hero-demo__foot,
+  .hero-demo__scale {
+    display: none;
+  }
+  .hero-demo__out {
+    font-size: 0.82rem;
+    gap: 0.3rem 0.6rem;
+  }
+  .hero-demo__out dd {
+    font-size: 0.82rem;
+  }
   .hero-demo__view {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
     gap: 0.5rem;
