@@ -132,7 +132,7 @@ test('rotation playground keeps quaternion, DCM and Euler readouts in sync', asy
   });
   await expect(page.locator('#play-q')).toContainText('q = (0.00000, 0.70711, 0.00000, 0.70711)');
 });
- 
+
 test('CSV export contains every section', async ({ page }) => {
   await page.goto('/');
   await quickRun(page);
@@ -544,7 +544,16 @@ test('navigation: one top link per section, contents panel and the comparison ta
   }
   // the problem comes first, the extras last
   const order = await page.locator('main > section').evaluateAll((s) => s.map((e) => e.id));
-  expect(order).toEqual(['top', 'problem', 'algorithms', 'converter', 'playground', 'experiment', 'findings', 'beyond']);
+  expect(order).toEqual([
+    'top',
+    'problem',
+    'algorithms',
+    'converter',
+    'playground',
+    'experiment',
+    'findings',
+    'beyond',
+  ]);
   await expect(page.locator('#findings-body > :first-child + .findings__answer')).toContainText(
     'Compute the largest component first',
   );
