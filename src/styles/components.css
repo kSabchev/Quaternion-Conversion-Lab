@@ -328,25 +328,7 @@ input[type='range'] {
 
 /* ---------- tables ---------- */
 .table-wrap {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
-}
-
-/* Intrinsic table widths must be absorbed by the scroll container, not the page. */
-.extras-stack,
-.extra,
-.extra__body,
-.extra__body .table-wrap,
-.chart-card,
-.chart-box {
-  min-width: 0;
-  max-width: 100%;
-}
-.chart-box canvas {
-  max-width: 100%;
 }
 table.data {
   width: 100%;
