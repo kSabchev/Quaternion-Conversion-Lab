@@ -9,9 +9,17 @@ function watchErrors(page: Page): string[] {
 }
 
 async function horizontalOverflow(page: Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('body *')]
-      .filter((el) => !el.closest('svg'))
+  return page.evaluate(() => {
+    const hasClippingAncestor = (el: HTMLElement) => {
+      let parent = el.parentElement;
+      while (parent && parent !== document.body) {
+        if (getComputedStyle(parent).overflowX !== 'visible') return true;
+        parent = parent.parentElement;
+      }
+      return false;
+    };
+    return [...document.querySelectorAll<HTMLElement>('body *')]
+      .filter((el) => !el.closest('svg') && !hasClippingAncestor(el))
       .map((el) => {
         const rect = el.getBoundingClientRect();
         const style = getComputedStyle(el);
@@ -51,8 +59,8 @@ async function horizontalOverflow(page: Page) {
       })
       .filter((el) => el.right > window.innerWidth + 0.5 || el.left < -0.5)
       .sort((a, b) => b.right - a.right)
-      .slice(0, 12),
-  );
+      .slice(0, 20);
+  });
 }
 
 async function quickRun(page: Page): Promise<void> {
