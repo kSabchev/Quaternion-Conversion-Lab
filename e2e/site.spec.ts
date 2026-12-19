@@ -185,8 +185,8 @@ test('mobile layout does not scroll sideways', async ({ page }) => {
   // Bulgarian labels are longer: they wrap instead of widening the page
   await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width, JSON.stringify(await horizontalOverflow(page), null, 2)).toBeLessThanOrEqual(390);
+  const widthBg = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(widthBg, JSON.stringify(await horizontalOverflow(page), null, 2)).toBeLessThanOrEqual(390);
 });
 
 test('presentation mode at 1280×720: sections fit and arrow keys step through them', async ({ page }) => {
