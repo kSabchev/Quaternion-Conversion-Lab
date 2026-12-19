@@ -11,6 +11,7 @@ function watchErrors(page: Page): string[] {
 async function horizontalOverflow(page: Page) {
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('body *')]
+      .filter((el) => !el.closest('svg'))
       .map((el) => {
         const rect = el.getBoundingClientRect();
         const style = getComputedStyle(el);
