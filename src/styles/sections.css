@@ -1358,3 +1358,29 @@ table.data.where th[scope='row'],
 table.data.libraries th[scope='row'] {
   white-space: nowrap;
 }
+
+
+/* ---------- guided rotation playground ---------- */
+.playground { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:1rem; margin-top:1.25rem; }
+.playground__controls { display:grid; gap:1rem; align-content:start; }
+.playground__field { display:grid; gap:.35rem; font-size:.9rem; }
+.playground__field output { font-family:var(--font-mono); color:var(--text-primary); font-weight:650; }
+.playground__field input[type=range] { width:100%; accent-color:var(--accent); }
+.playground__presets { display:flex; flex-wrap:wrap; gap:.4rem; }
+.playground__presets button[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--text-primary); }
+.playground__visual { display:grid; grid-template-columns:minmax(0,1fr); gap:.5rem; }
+.playground__canvas { width:100%; height:310px; display:block; background:var(--surface-2); border-radius:var(--radius-sm); }
+.playground__readouts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.playground__readout { min-width:0; padding:.75rem; background:var(--surface-2); border-radius:var(--radius-sm); }
+.playground__readout h3 { font-family:var(--font-sans); font-size:.78rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.05em; margin:0 0 .45rem; }
+.playground__values { font: .82rem/1.7 var(--font-mono); overflow-wrap:anywhere; margin:0; }
+.playground__matrix { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.25rem; }
+.playground__matrix span { padding:.28rem .15rem; text-align:center; background:var(--surface-1); border-radius:4px; font: .78rem var(--font-mono); }
+.playground__continuity { grid-column:1/-1; }
+.playground__chart { width:100%; height:110px; display:block; }
+.playground__question { margin-top:1rem; padding:1rem 1.1rem; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface-1); }
+.playground__question p { margin:0 0 .55rem; font-weight:650; }
+.playground__feedback { min-height:1.5em; margin:.6rem 0 0; color:var(--text-secondary); font-size:.88rem; }
+.playground__foot { color:var(--text-secondary); font-size:.82rem; margin:.5rem 0 0; }
+@media(max-width:850px) { .playground { grid-template-columns:minmax(0,1fr); } .playground__canvas { height:270px; } }
+@media(max-width:520px) { .playground__readouts { grid-template-columns:minmax(0,1fr); } .playground__canvas { height:230px; } }
