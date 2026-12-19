@@ -7,13 +7,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -21,6 +23,17 @@ jobs:
       - run: npm ci
       - name: Temporary formatter output
         run: npx prettier --write src/ui/playground.ts src/styles/sections.css tests/rotation.test.ts
+      - name: Commit formatted files back to the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/ui/playground.ts src/styles/sections.css tests/rotation.test.ts
+          if git diff --cached --quiet; then
+            echo "Files are already formatted."
+          else
+            git commit -m "Format guided rotation playground"
+            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"
+          fi
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
