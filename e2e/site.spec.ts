@@ -107,6 +107,32 @@ test('converter: the rules break ties as documented', async ({ page }) => {
   expect(await sets()).toEqual(['2', '2', '1']);
 });
 
+test('rotation playground keeps quaternion, DCM and Euler readouts in sync', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#play-axis').selectOption('x');
+  await page.locator('#play-angle').evaluate((node) => {
+    const input = node as HTMLInputElement;
+    input.value = '180';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  await expect(page.locator('#play-q')).toContainText('q = (1.00000, 0.00000, 0.00000, 0.00000)');
+  await expect(page.locator('#play-q-norm')).toContainText('1.00000000');
+  await expect(page.locator('#play-euler')).toContainText('φ roll = 180.00°');
+  await expect(page.locator('#play-matrix')).toContainText('-1.0000');
+  await expect(page.locator('#play-continuity-value')).toContainText('At 180°');
+
+  await page.locator('[data-play-answer="q₁"]').click();
+  await expect(page.locator('#play-feedback')).toContainText('Correct.');
+  await page.locator('#play-axis').selectOption('y');
+  await page.locator('#play-angle').evaluate((node) => {
+    const input = node as HTMLInputElement;
+    input.value = '90';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('#play-q')).toContainText('q = (0.00000, 0.70711, 0.00000, 0.70711)');
+});
+
 test('CSV export contains every section', async ({ page }) => {
   await page.goto('/');
   await quickRun(page);
@@ -510,15 +536,24 @@ test('navigation: one top link per section, contents panel and the comparison ta
   const errors = watchErrors(page);
   await page.goto('/');
   const links = page.locator('.topnav a');
-  await expect(links).toHaveText(['Problem', 'Rules', 'Converter', 'Experiment', 'Findings', 'Beyond']);
+  await expect(links).toHaveText(['Problem', 'Rules', 'Converter', 'Playground', 'Experiment', 'Findings', 'Beyond']);
   // each top link is a word of its section's heading
-  for (const id of ['problem', 'algorithms', 'converter', 'experiment', 'findings', 'beyond']) {
+  for (const id of ['problem', 'algorithms', 'converter', 'playground', 'experiment', 'findings', 'beyond']) {
     const word = (await page.locator(`.topnav a[data-group="${id}"]`).textContent())!;
     await expect(page.locator(`#${id} h2`)).toContainText(new RegExp(word, 'i'));
   }
   // the problem comes first, the extras last
   const order = await page.locator('main > section').evaluateAll((s) => s.map((e) => e.id));
-  expect(order).toEqual(['top', 'problem', 'algorithms', 'converter', 'experiment', 'findings', 'beyond']);
+  expect(order).toEqual([
+    'top',
+    'problem',
+    'algorithms',
+    'converter',
+    'playground',
+    'experiment',
+    'findings',
+    'beyond',
+  ]);
   await expect(page.locator('#findings-body > :first-child + .findings__answer')).toContainText(
     'Compute the largest component first',
   );

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Dcm } from '../src/core/types';
 import { Rng } from '../src/core/rng';
 import {
   axisAngleToQuat,
@@ -57,6 +58,19 @@ describe('quatToDcm (eq. 15, corrected)', () => {
     expect(q[3]).toBeCloseTo(0.86603, 4);
     expect(q[0]).toBeCloseTo(0.313754, 4);
     expect(isRotation(quatToDcm(q))).toBe(true);
+  });
+
+  it('preserves the double-cover sign ambiguity across a full turn', () => {
+    const halfTurn = axisAngleToQuat([1, 0, 0], Math.PI);
+    const opposite = halfTurn.map((v) => -v) as unknown as typeof halfTurn;
+    expect(halfTurn[0]).toBeCloseTo(1, 14);
+    expect(halfTurn[3]).toBeCloseTo(0, 14);
+    expect(dcmDistanceF(quatToDcm(halfTurn), quatToDcm(opposite))).toBeLessThan(1e-14);
+
+    const fullTurn = axisAngleToQuat([1, 0, 0], 2 * Math.PI);
+    const identity: Dcm = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    expect(fullTurn[3]).toBeCloseTo(-1, 14);
+    expect(dcmDistanceF(quatToDcm(fullTurn), identity)).toBeLessThan(1e-14);
   });
 
   it('rejects non-rotations', () => {

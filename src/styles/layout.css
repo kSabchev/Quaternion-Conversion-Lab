@@ -15,7 +15,7 @@
   padding: 0.55rem 1.5rem;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 .brand {
   display: flex;
@@ -323,14 +323,13 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* The top bar needs about 1100 px with the site name (in Bulgarian): below that the name goes, and below 900 px the six
-   links fold into the Sections menu (and the floating contents button takes over). */
-@media (max-width: 1120px) {
+/* Keep the brand mark visible; the wordmark gives way to navigation room on medium screens. */
+@media (max-width: 1300px) {
   .brand span {
     display: none;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .topnav {
     display: none;
   }
@@ -404,7 +403,7 @@ main {
 .mobile-nav a.is-active {
   background: var(--accent-soft);
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .mobile-nav {
     display: block;
   }
@@ -598,7 +597,25 @@ body.present .slide .card {
   }
 }
 body.present .hero h1 {
-  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 0.45rem;
+}
+body.present .hero__sub {
+  font-size: 1rem;
+  line-height: 1.3;
+  margin-bottom: 0.6rem;
+}
+body.present .hero .lede {
+  font-size: 0.92rem;
+  line-height: 1.35;
+  margin-bottom: 0.5rem;
+}
+body.present .hero__actions {
+  margin: 0.75rem 0;
+  gap: 0.5rem;
+}
+body.present .hero__grid {
+  gap: 0.75rem;
 }
 body.present .slide {
   min-height: calc(100vh - var(--topbar-h, 64px));

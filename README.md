@@ -18,6 +18,7 @@ The site has:
 
 - the conversion in six steps, followed on one running example (a half turn about x, where q4 = 0), and a proof that
   max value and Shepperd always choose the same pivot (they differ only on exact ties);
+- a guided rotation playground: one axis-and-angle control synchronises the 3D attitude, scalar-last quaternion, passive DCM and 3-2-1 Euler angles; a full-turn plot contrasts canonical sign selection (q4 >= 0) with a sign-continuous quaternion sequence;
 - an interactive converter: presets (including a spacecraft attitude, a noisy matrix and a rotation of 179.999999°),
   an axis-and-angle slider, a validity check (det C, ε_orth = ‖CᵀC − I‖_F, ε_det), any of the three rules or the naive
   "always q4 first" for comparison, the reconstructed matrix C(q), the four candidates with every step of the selected
