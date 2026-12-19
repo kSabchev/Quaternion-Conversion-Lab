@@ -59,6 +59,20 @@ describe('quatToDcm (eq. 15, corrected)', () => {
     expect(isRotation(quatToDcm(q))).toBe(true);
   });
 
+
+  it('preserves the double-cover sign ambiguity across a full turn', () => {
+    const halfTurn = axisAngleToQuat([1, 0, 0], Math.PI);
+    const opposite = halfTurn.map((v) => -v) as unknown as typeof halfTurn;
+    expect(halfTurn[0]).toBeCloseTo(1, 14);
+    expect(halfTurn[3]).toBeCloseTo(0, 14);
+    expect(dcmDistanceF(quatToDcm(halfTurn), quatToDcm(opposite))).toBeLessThan(1e-14);
+
+    const fullTurn = axisAngleToQuat([1, 0, 0], 2 * Math.PI);
+    const identity = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    expect(fullTurn[3]).toBeCloseTo(-1, 14);
+    expect(dcmDistanceF(quatToDcm(fullTurn), identity)).toBeLessThan(1e-14);
+  });
+
   it('rejects non-rotations', () => {
     expect(isRotation([1, 0, 0, 0, 1, 0, 0, 0, -1])).toBe(false); // reflection
     expect(isRotation([2, 0, 0, 0, 1, 0, 0, 0, 1])).toBe(false);
