@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Dcm } from '../src/core/types';
 import { Rng } from '../src/core/rng';
 import {
   axisAngleToQuat,
@@ -68,7 +69,7 @@ describe('quatToDcm (eq. 15, corrected)', () => {
     expect(dcmDistanceF(quatToDcm(halfTurn), quatToDcm(opposite))).toBeLessThan(1e-14);
 
     const fullTurn = axisAngleToQuat([1, 0, 0], 2 * Math.PI);
-    const identity = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    const identity: Dcm = [1, 0, 0, 0, 1, 0, 0, 0, 1];
     expect(fullTurn[3]).toBeCloseTo(-1, 14);
     expect(dcmDistanceF(quatToDcm(fullTurn), identity)).toBeLessThan(1e-14);
   });
