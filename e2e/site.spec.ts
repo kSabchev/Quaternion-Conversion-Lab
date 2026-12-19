@@ -8,6 +8,31 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
+async function horizontalOverflow(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('body *')]
+      .map((el) => {
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          tag: el.tagName.toLowerCase(),
+          id: el.id,
+          className: typeof el.className === 'string' ? el.className : '',
+          left: Math.round(rect.left * 10) / 10,
+          right: Math.round(rect.right * 10) / 10,
+          width: Math.round(rect.width * 10) / 10,
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          overflowX: style.overflowX,
+          position: style.position,
+        };
+      })
+      .filter((el) => el.right > window.innerWidth + 0.5 || el.left < -0.5)
+      .sort((a, b) => b.right - a.right)
+      .slice(0, 30),
+  );
+}
+
 async function quickRun(page: Page): Promise<void> {
   await page.locator('.hero [data-action="quick-run"]').click();
   await expect(page.locator('#results-body')).toBeVisible();
@@ -155,11 +180,13 @@ test('mobile layout does not scroll sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await quickRun(page);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width, JSON.stringify(await horizontalOverflow(page), null, 2)).toBeLessThanOrEqual(390);
   // Bulgarian labels are longer: they wrap instead of widening the page
   await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width, JSON.stringify(await horizontalOverflow(page), null, 2)).toBeLessThanOrEqual(390);
 });
 
 test('presentation mode at 1280×720: sections fit and arrow keys step through them', async ({ page }) => {
