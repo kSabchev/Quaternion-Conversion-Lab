@@ -338,6 +338,12 @@ main {
   }
 }
 @media (max-width: 760px) {
+  .hero__actions > .btn {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
   .grid-4 {
     grid-template-columns: minmax(0, 1fr);
   }
