@@ -31,11 +31,7 @@ The site has:
   conversion's choice of pivot;
 - a full Bulgarian version of the site (БГ button).
 
-The main page has six parts: 00 Introduction → 01 Mathematical background (quaternions, rotation matrices, sign
-ambiguity, conventions) → 02 Conversion algorithms (the six steps, the three rules, a comparison table) → 03 Convert a
-matrix, step by step → 04 Numerical experiment (run and results, numerical stability, imperfect matrices, quaternion
-continuity, selection and cost) → 05 Conclusions (findings, limitations, references, source code). The top
-bar has four links (Learn, Convert, Experiment, Findings); a floating Contents panel lists every subsection. Optional
+The main page follows a guided sequence: 00 Introduction → 01 The problem → 02 Conversion algorithms → 03 Convert a matrix → 04 Rotation playground → 05 Numerical experiment → 06 Findings → Beyond (additional mathematics and experiments). The top bar links to the main sections; a floating Contents panel lists every subsection. Optional
 depth is a folded panel marked **Basic** (intuition, worked examples, interactive studies) or **Advanced**
 (derivations, proofs, code and benchmarking detail). A filter in the top bar hides a level; the choice is remembered.
 Jargon is defined on hover.
