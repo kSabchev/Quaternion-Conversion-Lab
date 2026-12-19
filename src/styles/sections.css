@@ -1384,3 +1384,17 @@ table.data.libraries th[scope='row'] {
 .playground__foot { color:var(--text-secondary); font-size:.82rem; margin:.5rem 0 0; }
 @media(max-width:850px) { .playground { grid-template-columns:minmax(0,1fr); } .playground__canvas { height:270px; } }
 @media(max-width:520px) { .playground__readouts { grid-template-columns:minmax(0,1fr); } .playground__canvas { height:230px; } }
+
+.playground__legend {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.4rem 1.1rem;
+  font-size:.8rem;
+  color:var(--text-secondary);
+  margin-top:.5rem;
+}
+.playground__legend > span { display:inline-flex; align-items:center; gap:.4rem; }
+.playground__swatch { display:inline-block; width:1.1rem; height:3px; border-radius:2px; background:var(--sw); }
+.playground__swatch--canonical { --sw:var(--m-shepperd); }
+.playground__swatch--continuous { --sw:var(--accent); }
