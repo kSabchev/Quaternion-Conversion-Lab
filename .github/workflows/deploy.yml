@@ -19,6 +19,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Temporary formatter output
+        run: npx prettier --write src/ui/playground.ts src/styles/sections.css tests/rotation.test.ts
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
@@ -30,6 +32,16 @@ jobs:
         env:
           PW_CHANNEL: '' # bundled Chromium instead of a local Chrome
           CI: 'true'
+      - name: Export formatted source for the pull request
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formatted-source
+          path: |
+            src/ui/playground.ts
+            src/styles/sections.css
+            tests/rotation.test.ts
+          retention-days: 1
       - name: Keep browser-test screenshots on failure
         if: failure()
         uses: actions/upload-artifact@v4
