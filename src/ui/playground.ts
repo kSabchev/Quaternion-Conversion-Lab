@@ -2,7 +2,7 @@ import { eulerFromDcm } from '../core/euler';
 import { axisAngleToQuat, quatNorm, quatToDcm } from '../core/rotation';
 import type { Dcm, Quat } from '../core/types';
 import { $ } from '../util/dom';
-import { L } from '../i18n';
+import { L, onLangChange } from '../i18n';
 import { AttitudeView } from './attitude3d';
 
 type AxisId = 'x' | 'y' | 'z';
@@ -25,9 +25,7 @@ function canonical(q: Quat): Quat {
 }
 
 function matrixMarkup(m: Dcm): string {
-  return [0, 1, 2]
-    .map((r) => `<div class="playground__matrix-row">${[0, 1, 2].map((c) => `<span>${fmt(m[r * 3 + c], 4)}</span>`).join('')}</div>`)
-    .join('');
+  return m.map((value) => `<span>${fmt(value, 4)}</span>`).join('');
 }
 
 function shell(): string {
@@ -248,18 +246,7 @@ export function mountPlayground(): void {
     }
   });
   window.addEventListener('resize', () => drawContinuity(angle), { passive: true });
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!motion.matches) {
-    // Redraw the small plot when a user changes browser zoom or moves the window between displays.
-    const observer = new ResizeObserver(() => drawContinuity(angle));
-    observer.observe(host);
-  }
-  // The page's language switch replaces static copy; rebuilding this isolated panel keeps all labels translated.
-  // Importing the callback here avoids coupling the shared math model to the document frame.
-  const languageEvents = document.documentElement;
-  const observer = new MutationObserver(() => {
-    const currentHost = document.getElementById('playground-body');
-    if (currentHost && !currentHost.contains(document.getElementById('play-canvas'))) render();
-  });
-  observer.observe(languageEvents, { attributes: true, attributeFilter: ['lang'] });
+  const resizeObserver = new ResizeObserver(() => drawContinuity(angle));
+  resizeObserver.observe(host);
+  onLangChange(render);
 }
