@@ -8,61 +8,6 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-async function horizontalOverflow(page: Page) {
-  return page.evaluate(() => {
-    const hasClippingAncestor = (el: HTMLElement) => {
-      let parent = el.parentElement;
-      while (parent && parent !== document.body) {
-        if (getComputedStyle(parent).overflowX !== 'visible') return true;
-        parent = parent.parentElement;
-      }
-      return false;
-    };
-    return [...document.querySelectorAll<HTMLElement>('body *')]
-      .filter((el) => !el.closest('svg') && !hasClippingAncestor(el))
-      .map((el) => {
-        const rect = el.getBoundingClientRect();
-        const style = getComputedStyle(el);
-        return {
-          tag: el.tagName.toLowerCase(),
-          id: el.id,
-          className: typeof el.className === 'string' ? el.className : '',
-          left: Math.round(rect.left * 10) / 10,
-          right: Math.round(rect.right * 10) / 10,
-          width: Math.round(rect.width * 10) / 10,
-          scrollWidth: el.scrollWidth,
-          clientWidth: el.clientWidth,
-          overflowX: style.overflowX,
-          position: style.position,
-          ancestors: (() => {
-            const out: Record<string, unknown>[] = [];
-            let parent = el.parentElement;
-            while (parent && out.length < 5) {
-              const r = parent.getBoundingClientRect();
-              const s = getComputedStyle(parent);
-              out.push({
-                tag: parent.tagName.toLowerCase(),
-                id: parent.id,
-                className: typeof parent.className === 'string' ? parent.className : '',
-                left: Math.round(r.left * 10) / 10,
-                right: Math.round(r.right * 10) / 10,
-                width: Math.round(r.width * 10) / 10,
-                scrollWidth: parent.scrollWidth,
-                clientWidth: parent.clientWidth,
-                overflowX: s.overflowX,
-              });
-              parent = parent.parentElement;
-            }
-            return out;
-          })(),
-        };
-      })
-      .filter((el) => el.right > window.innerWidth + 0.5 || el.left < -0.5)
-      .sort((a, b) => b.right - a.right)
-      .slice(0, 20);
-  });
-}
-
 async function quickRun(page: Page): Promise<void> {
   await page.locator('.hero [data-action="quick-run"]').click();
   await expect(page.locator('#results-body')).toBeVisible();
@@ -210,13 +155,11 @@ test('mobile layout does not scroll sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await quickRun(page);
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width, JSON.stringify(await horizontalOverflow(page), null, 2)).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // Bulgarian labels are longer: they wrap instead of widening the page
   await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
-  const widthBg = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(widthBg, JSON.stringify(await horizontalOverflow(page), null, 2)).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test('presentation mode at 1280×720: sections fit and arrow keys step through them', async ({ page }) => {
