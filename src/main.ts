@@ -32,6 +32,7 @@ import { mountNav } from './ui/nav';
 import { mountCopy } from './ui/copy';
 import { mountSortable } from './ui/sortable';
 import { mountFindings, updateFindings } from './ui/findings';
+import { mountPlayground } from './ui/playground';
 
 const client = new BenchmarkClient();
 let lastResult: RunResult | null = null;
@@ -272,6 +273,7 @@ renderSweepTable(null, SWEEP_KS);
 withCharts((c) => c.initCharts());
 mountExplorer(currentK);
 mountHeroDemo();
+mountPlayground();
 updateStability(currentK(), true);
 mountPrecisionToggle(currentK);
 mountNoisy(currentK);
